@@ -1686,6 +1686,11 @@ function renderTeamControls() {
 // ============================================================
 
 function renderOperationPanel() {
+  if (scenarioGameActive && activeCampaign?.reward) {
+    renderCampaignReward();
+    return;
+  }
+
   participants.forEach(ensureEquipment);
 
   // 將原本的結果區嵌入操作區。
@@ -1708,7 +1713,7 @@ function renderOperationPanel() {
   }
   addStartButton();
   renderEquipmentDiscardPanel();
-  renderStage();
+  if (!scenarioGameActive || !activeCampaign?.reward) renderStage();
 }
 
 function isHeadcountFrozen(participant) {
@@ -5972,7 +5977,7 @@ function renderEquipmentDiscardPanel() {
       renderOperationPanel();
       renderStats();
       renderEquipmentDiscardPanel();
-      animateStage([participant.id], "shake");
+      if (!scenarioGameActive || !activeCampaign?.reward) animateStage([participant.id], "shake");
 
       saveCurrentTournamentRoundSnapshot();
       await saveGameState();
@@ -6414,7 +6419,7 @@ function enableStagePortraitZoom(portrait, image) {
   });
 }
 
-function renderStage() {
+function renderStage({ cast, renderStatus } = {}) {
   let stage = document.getElementById("participantStage");
   if (!stage) {
     stage = element("section", undefined, "participant-stage");
@@ -6424,18 +6429,18 @@ function renderStage() {
   }
   const previousScroll = stage.querySelector(".participant-stage__track")?.scrollLeft || 0;
   stage.replaceChildren();
-  const cast = participants.filter(p => isOnStage(p) && getStageImage(p));
-  if (gameConfig.teamMode) {
+  const stageCast = cast ?? participants.filter(p => isOnStage(p) && getStageImage(p));
+  if (!cast && gameConfig.teamMode) {
     const teamOrder = new Map(teams.map((team, index) => [team.id, index]));
     // Sort only the stage cast; stable sorting preserves each team's member order.
     // Unassigned participants stay in their original order after the known teams.
-    cast.sort((a, b) =>
+    stageCast.sort((a, b) =>
       (teamOrder.get(a.teamId) ?? teams.length) -
       (teamOrder.get(b.teamId) ?? teams.length)
     );
   }
-  stage.hidden = cast.length === 0;
-  if (!cast.length) return;
+  stage.hidden = stageCast.length === 0;
+  if (!stageCast.length) return stage;
   const header = element("div", undefined, "participant-stage__header");
   header.appendChild(element("h3", "Game Stage"));
   const navigation = element("div", undefined, "participant-stage__navigation");
@@ -6452,7 +6457,7 @@ function renderStage() {
     navigation.appendChild(button);
   }
   header.appendChild(navigation);
-  cast.forEach(p => {
+  stageCast.forEach(p => {
     const figure = element("figure", undefined, "participant-stage__person");
     figure.dataset.participantId = String(p.id);
     const portrait = element("div", undefined, "participant-stage__portrait");
@@ -6460,18 +6465,33 @@ function renderStage() {
     image.src = getStageImage(p);
     image.alt = getParticipantDisplayName(p);
     image.loading = "lazy";
-    image.addEventListener("error", () => { figure.hidden = true; }, {once: true});
+    image.addEventListener("error", () => {
+      if (!renderStatus) {
+        figure.hidden = true;
+      } else if (p.avatar && image.getAttribute("src") !== p.avatar) {
+        image.src = p.avatar;
+      } else {
+        image.hidden = true;
+      }
+    });
     enableStagePortraitZoom(portrait, image);
     portrait.appendChild(image);
     const status = element("div", undefined, "participant-stage__status");
-    const statusLine = element("div", undefined, "participant-stage__status-line");
-    statusLine.dataset.participantId = String(p.id);
-    status.append(statusLine, element("div", undefined, "participant-stage__status-reserved"));
+    if (renderStatus) {
+      renderStatus(status, p);
+    } else {
+      const statusLine = element("div", undefined, "participant-stage__status-line");
+      statusLine.dataset.participantId = String(p.id);
+      status.append(statusLine, element("div", undefined, "participant-stage__status-reserved"));
+    }
     figure.append(portrait, element("figcaption", getParticipantDisplayName(p)), status);
     track.appendChild(figure);
   });
-  stage.append(header, track, createStageNote());
-  updateStageStatus();
+  stage.append(header, track);
+  if (!renderStatus) {
+    stage.appendChild(createStageNote());
+    updateStageStatus();
+  }
   track.scrollLeft = previousScroll;
   const updateNavigation = () => {
     const overflow = track.scrollWidth > track.clientWidth + 1;
@@ -6484,6 +6504,7 @@ function renderStage() {
   stageResizeObserver.disconnect();
   stageResizeObserver.observe(track);
   requestAnimationFrame(updateNavigation);
+  return stage;
 }
 var stageResizeObserver;
 

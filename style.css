@@ -545,7 +545,7 @@ body.scenario-game {
   display: flow-root;
 }
 
-.campaign-reward :is(#participantStage, #roundActions) {
+.campaign-reward #roundActions {
   display: none !important;
 }
 
@@ -553,11 +553,23 @@ body.scenario-game {
   width: 100%;
 }
 
-.campaign-reward__roster {
-  display: grid;
-  width: 100%;
-  gap: 10px;
-  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+.campaign-reward .participant-stage__status {
+  height: auto;
+  min-height: 48px;
+}
+
+.campaign-reward__select {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.campaign-reward__response {
+  font-weight: 700;
+  color: #9c2431;
+  overflow-wrap: anywhere;
 }
 
 .campaign-reward .button-discard:disabled {
