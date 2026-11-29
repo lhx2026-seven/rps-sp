@@ -491,7 +491,7 @@ teamModeInput.addEventListener("change", function () {
     renderOperationPanel();
     renderStats();
     saveCurrentTournamentRoundSnapshot();
-    void saveGameState();
+    void saveGameState({ snapshotSaved: true });
   }
 });
 
@@ -545,7 +545,7 @@ if (teamEquipmentSolidarityInput) {
         teamEquipmentSolidarityInput.checked;
 
       saveCurrentTournamentRoundSnapshot();
-      void saveGameState();
+      void saveGameState({ snapshotSaved: true });
     }
   );
 }
@@ -566,7 +566,7 @@ if (equipmentRuleInput) {
           : "normal";
 
       saveCurrentTournamentRoundSnapshot();
-      void saveGameState();
+      void saveGameState({ snapshotSaved: true });
     }
   );
 }
@@ -1248,7 +1248,7 @@ function renderParticipantSettings() {
       participant.age = normalizeParticipantAge(age.value);
       age.value = participant.age;
       saveCurrentTournamentRoundSnapshot();
-      await saveGameState();
+      await saveGameState({ snapshotSaved: true });
     });
     field("年紀", age);
 
@@ -1326,7 +1326,7 @@ function renderParticipantSettings() {
           renderOperationPanel();
           renderTeamControls();
           saveCurrentTournamentRoundSnapshot();
-          await saveGameState();
+          await saveGameState({ snapshotSaved: true });
         } catch (error) {
           alert(error.message || "無法處理頭貼，請重新選擇圖片。");
         } finally {
@@ -1396,7 +1396,7 @@ function renderParticipantSettings() {
         renderOperationPanel();
         renderTeamControls();
         saveCurrentTournamentRoundSnapshot();
-        await saveGameState();
+        await saveGameState({ snapshotSaved: true });
       } catch (error) {
         urlStatus.textContent = error.message || "無法載入圖片，請確認網址。";
       } finally {
@@ -1761,12 +1761,14 @@ function createMatchupThrowButtons(throwKey) {
       playerThrows[throwKey] = fist;
       const playerControls = operationList.querySelectorAll("[data-throw-key]");
       if ([...playerControls].every(control => playerThrows[control.dataset.throwKey])) {
-        void startRound();
+        startRound();
       } else {
-        renderOperationPanel();
+        for (const option of buttons.children) {
+          option.setAttribute("aria-pressed", String(option === button));
+        }
       }
     });
-    if (playerThrows[throwKey] === fist) button.style.outline = "3px solid #222";
+    button.setAttribute("aria-pressed", String(playerThrows[throwKey] === fist));
     buttons.appendChild(button);
   }
   return buttons;
@@ -1882,7 +1884,7 @@ function isStartRoundBlocked() {
     gameConfig.manualSettlementState || getRoundEndResult());
 }
 
-async function startRound() {
+function startRound() {
   if (isStartRoundBlocked()) return;
 
   roundBusy = true;
@@ -1905,22 +1907,15 @@ async function startRound() {
 
   try {
     if (gameConfig.zenraPlayoff?.remaining) {
-      await startZenraPlayoff();
+      startZenraPlayoff();
     } else if (gameConfig.teamMode) {
-      await startTeamRound();
+      startTeamRound();
     } else {
-      await startNormalRound();
+      startNormalRound();
     }
   } finally {
     roundBusy = false;
     renderEquipmentDiscardPanel();
-
-    const start =
-      document.getElementById("startRoundBtn");
-
-    if (start) {
-      start.disabled = isStartRoundBlocked();
-    }
 
     const reset =
       document.getElementById("resetCurrentRoundBtn");
@@ -1931,7 +1926,7 @@ async function startRound() {
   }
 }
 
-async function startNormalRound() {
+function startNormalRound() {
   const activeParticipants =
     participants.filter(isParticipantEligibleToAct);
 
@@ -1952,8 +1947,7 @@ async function startNormalRound() {
   beginZenraHand();
   roundNumber++;
 
-  const throws =
-    generateNormalThrows(activeParticipants);
+  const throws = generateCrossThrows(activeParticipants, playerThrows);
 
   const results = calculateNormalResults(
     activeParticipants,
@@ -1972,12 +1966,7 @@ async function startNormalRound() {
 
   playerThrows = {};
 
-  renderParticipantSettings();
-  renderOperationPanel();
-  renderStats();
-  animateStage(activeParticipants.map(p => p.id), "glow");
-
-  await saveRoundToHistory({
+  saveRoundToHistory({
     mode: "normal",
     round: roundNumber,
     throws: copyObject(throws),
@@ -1991,24 +1980,10 @@ async function startNormalRound() {
     appendEquipmentDiscardMessage
   );
 
-  checkGameEnd();
-}
-
-function generateNormalThrows(activeParticipants) {
-  return generateCrossThrows(
-    activeParticipants,
-    playerThrows
-  );
-}
-
-function generateTwoPlayerThrows(
-  activeParticipants,
-  throws
-) {
-  Object.assign(
-    throws,
-    generateCrossThrows(activeParticipants, playerThrows)
-  );
+  renderParticipantSettings();
+  renderOperationPanel();
+  renderStats();
+  animateStage(activeParticipants.map(p => p.id), "glow");
 }
 
 function computerFistAgainst(
@@ -2242,7 +2217,7 @@ function renderZenraPlayoff() {
   }
 }
 
-async function startZenraPlayoff() {
+function startZenraPlayoff() {
   const playoff = gameConfig.zenraPlayoff;
   const byTeam = usesTeamElimination("equipment");
   const entries = getZenraPlayoffEntries();
@@ -2301,11 +2276,10 @@ async function startZenraPlayoff() {
     representatives: byTeam ? copyObject(teamRepresentatives) : undefined
   };
   if (eliminated.length) recordZenraEliminations(history, eliminated);
+  saveRoundToHistory(history);
   renderParticipantSettings();
   renderOperationPanel();
   renderStats();
-  await saveRoundToHistory(history);
-  checkGameEnd();
 }
 
 function renderNormalResults(
@@ -2413,7 +2387,7 @@ eliminatedBox.style.cssText =
 // 隊伍出拳與勝負判定
 // ============================================================
 
-async function startTeamRound() {
+function startTeamRound() {
   const activeTeams = teams.filter(team => getTeamRoundMembers(team).length > 0);
 
   if (activeTeams.length < 2) {
@@ -2473,21 +2447,15 @@ async function startTeamRound() {
   );
 
   playerThrows = {};
+  const representatives = copyObject(teamRepresentatives);
 
-  renderParticipantSettings();
-  renderTeamControls();
-  renderOperationPanel();
-  renderStats();
-  animateStage(activeTeams.map(t => teamRepresentatives[`team-${t.id}`]), "glow");
-
-  await saveRoundToHistory({
+  saveRoundToHistory({
     mode: "team",
     round: roundNumber,
     throws: copyObject(throws),
     results: copyObject(results),
 
-    representatives:
-      copyObject(teamRepresentatives),
+    representatives,
 
     eliminatedTeams:
       eliminationResult.eliminatedTeams.map(
@@ -2504,7 +2472,11 @@ async function startTeamRound() {
     appendEquipmentDiscardMessage
   );
 
-  checkGameEnd();
+  renderParticipantSettings();
+  renderTeamControls();
+  renderOperationPanel();
+  renderStats();
+  animateStage(activeTeams.map(t => representatives[`team-${t.id}`]), "glow");
 }
 
 function calculateTeamResults(activeTeams, throws) {
@@ -3170,50 +3142,40 @@ function calculateActualWinRate(item) {
 // 儲存 JSON
 // ============================================================
 
-async function saveGameState() {
-  if (!gameConfig.saveResults) return;
-  if (!saveDirectoryHandle) return;
+let pendingGameSave = Promise.resolve();
+
+async function saveGameState({ snapshotSaved = false } = {}) {
+  if (!gameConfig.saveResults || !saveDirectoryHandle) return;
 
   try {
-    saveCurrentTournamentRoundSnapshot();
+    if (!snapshotSaved) saveCurrentTournamentRoundSnapshot();
 
-    const data = {
+    const directory = saveDirectoryHandle;
+    const filename = saveFileName ||= createJsonFileName();
+    const json = JSON.stringify({
       version: "gamma",
       savedAt: new Date().toISOString(),
-      gameConfig: copyObject(gameConfig),
-      participants: copyObject(participants),
-      teams: copyObject(teams),
-      roundNumber: roundNumber,
-      roundHistory: copyObject(roundHistory),
-      tournamentRoundNumber: tournamentRoundNumber,
-      tournamentRounds: copyObject(tournamentRounds)
-    };
+      gameConfig,
+      participants,
+      teams,
+      roundNumber,
+      roundHistory,
+      tournamentRoundNumber,
+      tournamentRounds
+    }, null, 2);
 
-    if (!saveFileName) {
-      saveFileName = createJsonFileName();
-    }
-
-    const filename = saveFileName;
-
-    const fileHandle =
-      await saveDirectoryHandle.getFileHandle(
-        filename,
-        { create: true }
-      );
-
-    const writable =
-      await fileHandle.createWritable();
-
-    await writable.write(
-      JSON.stringify(data, null, 2)
-    );
-
-    await writable.close();
+    // Capture the current state immediately and write saves in the order requested.
+    const save = pendingGameSave.then(async () => {
+      const fileHandle = await directory.getFileHandle(filename, { create: true });
+      const writable = await fileHandle.createWritable();
+      await writable.write(json);
+      await writable.close();
+    });
+    pendingGameSave = save.catch(() => {});
+    await save;
 
     if (storageStatus) {
-      storageStatus.textContent =
-        `已儲存：${filename}`;
-
+      storageStatus.textContent = `已儲存：${filename}`;
       storageStatus.style.color = "green";
     }
   } catch (error) {
@@ -3226,7 +3188,7 @@ async function saveGameState() {
   }
 }
 
-async function saveRoundToHistory(roundData) {
+function saveRoundToHistory(roundData) {
   const eliminatedIds = [];
 
   if (Array.isArray(roundData.eliminated)) {
@@ -3258,15 +3220,9 @@ async function saveRoundToHistory(roundData) {
       gameConfig.eliminationPenalty
   });
 
-  updateStageStatus();
-  if (gameConfig.zenraHandBefore && !hasPendingEquipment()) {
-    resolveZenraHand();
-    renderParticipantSettings();
-    renderOperationPanel();
-    renderStats();
-  }
+  if (gameConfig.zenraHandBefore && !hasPendingEquipment()) resolveZenraHand();
   saveCurrentTournamentRoundSnapshot();
-  await saveGameState();
+  void saveGameState({ snapshotSaved: true });
 }
 
 function createJsonFileName() {
@@ -4789,7 +4745,6 @@ function addStartButton() {
   start.onclick = startRound;
   start.textContent = gameConfig.zenraPlayoff?.remaining ? "開始加賽" : "START！";
   start.hidden = !!operationList.querySelector("[data-throw-key]");
-  start.disabled = isStartRoundBlocked();
 
   let reset =
     document.getElementById("resetCurrentRoundBtn");
@@ -4894,7 +4849,7 @@ async function resetCurrentRound() {
     resultPanel.classList.add("hidden");
 
     saveCurrentTournamentRoundSnapshot();
-    await saveGameState();
+    await saveGameState({ snapshotSaved: true });
   } finally {
     roundBusy = false;
 
@@ -5438,7 +5393,7 @@ async function startEquipmentSettlement() {
   renderOperationPanel();
   renderStats();
   saveCurrentTournamentRoundSnapshot();
-  await saveGameState();
+  await saveGameState({ snapshotSaved: true });
 }
 
 function isUnlimitedEquipmentDiscard() {
@@ -5636,7 +5591,7 @@ function renderEquipmentSettings(participant, card) {
       renderParticipantSettings();
       renderStats();
       saveCurrentTournamentRoundSnapshot();
-      void saveGameState();
+      void saveGameState({ snapshotSaved: true });
     });
 
     label.append(
@@ -5699,7 +5654,7 @@ function initializeEquipmentControls() {
       renderParticipantSettings();
       renderStats();
       saveCurrentTournamentRoundSnapshot();
-      void saveGameState();
+      void saveGameState({ snapshotSaved: true });
     });
   }
 
@@ -5716,7 +5671,7 @@ function initializeEquipmentControls() {
               : "manual";
 
           saveCurrentTournamentRoundSnapshot();
-          void saveGameState();
+          void saveGameState({ snapshotSaved: true });
         }
       });
     });
@@ -5875,12 +5830,10 @@ function renderEquipmentDiscardPanel() {
       renderParticipantSettings();
       renderOperationPanel();
       renderStats();
-      renderEquipmentDiscardPanel();
       if (!scenarioGameActive || !activeCampaign?.reward) animateStage([participant.id], "shake");
 
       saveCurrentTournamentRoundSnapshot();
-      await saveGameState();
-      checkGameEnd();
+      await saveGameState({ snapshotSaved: true });
     });
 
     box.appendChild(confirm);
@@ -5903,11 +5856,9 @@ function renderEquipmentDiscardPanel() {
         renderParticipantSettings();
         renderOperationPanel();
         renderStats();
-        renderEquipmentDiscardPanel();
 
         saveCurrentTournamentRoundSnapshot();
-        await saveGameState();
-        checkGameEnd();
+        await saveGameState({ snapshotSaved: true });
       });
 
       box.appendChild(finish);
@@ -6197,20 +6148,16 @@ function getStageStatusMessages(participant, data) {
 // Reveal state follows participant objects and resets when a round is restarted.
 const stagePenaltyReveals = new WeakMap();
 
-function getStagePenalty(participant) {
+function getRoundStagePenalty() {
   const penalty = gameConfig.eliminationPenalty?.trim() || "";
   if (!penalty || hasPendingEquipment() || gameConfig.zenraHandBefore) return "";
   const completed = gameConfig.manualSettlementState === "completed" ||
     (!gameConfig.manualSettlementState && !!getRoundEndResult());
-  if (!completed) return "";
-  const team = gameConfig.teamMode
-    ? teams.find(item => item.id === participant.teamId) : null;
-  return participant.eliminated || team?.eliminated ? penalty : "";
+  return completed ? penalty : "";
 }
 
-function updateStagePenalty(figure, participant) {
+function updateStagePenalty(figure, participant, penalty) {
   figure.querySelector(".participant-stage__penalty")?.remove();
-  const penalty = getStagePenalty(participant);
   if (!penalty) {
     stagePenaltyReveals.delete(participant);
     return;
@@ -6244,9 +6191,18 @@ function getStageEquipmentStatus(participant) {
 }
 
 function updateStageStatus() {
+  const lines = document.querySelectorAll(".participant-stage__status-line");
+  if (!lines.length) return;
+
   const data = getStageStatusData();
-  document.querySelectorAll(".participant-stage__status-line").forEach(line => {
-    const participant = participants.find(p => String(p.id) === line.dataset.participantId);
+  const byId = new Map(participants.map(person => [String(person.id), person]));
+  const roundPenalty = getRoundStagePenalty();
+  const eliminatedTeamIds = roundPenalty && gameConfig.teamMode
+    ? new Set(teams.filter(team => team.eliminated).map(team => team.id))
+    : null;
+
+  lines.forEach(line => {
+    const participant = byId.get(line.dataset.participantId);
     const text = participant ? getStageStatusMessages(participant, data).join("；") : "";
     line.textContent = text;
     line.title = text;
@@ -6254,7 +6210,10 @@ function updateStageStatus() {
     const equipmentText = participant ? getStageEquipmentStatus(participant) : "";
     equipmentLine.textContent = equipmentText;
     equipmentLine.title = equipmentText;
-    if (participant) updateStagePenalty(line.closest(".participant-stage__person"), participant);
+    if (participant) {
+      const penalty = participant.eliminated || eliminatedTeamIds?.has(participant.teamId) ? roundPenalty : "";
+      updateStagePenalty(line.closest(".participant-stage__person"), participant, penalty);
+    }
   });
 }
 

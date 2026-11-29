@@ -333,6 +333,7 @@ button:disabled { opacity: .5; cursor: default; }
   line-height: 1;
 }
 .throw-buttons { flex-wrap: wrap; }
+.throw-btn[aria-pressed="true"] { outline: 3px solid #222; }
 #createGameBtn:hover:not(:disabled), #confirmScenarioBtn:hover:not(:disabled), #createNextRoundBtn:hover:not(:disabled),
 #confirmNextRoundBtn:hover:not(:disabled) {
   background: #333;
