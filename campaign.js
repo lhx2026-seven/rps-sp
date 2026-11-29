@@ -81,8 +81,13 @@ function initScenarioMenu() {
 
   function openCampaign(levelCount, saved) {
     const url = new URL(window.location.href);
-    url.search = new URLSearchParams({scenario: campaignScenario, levels: levelCount}).toString();
-    if (saved) url.searchParams.set("restore", "1");
+    url.searchParams.set("scenario", campaignScenario);
+    url.searchParams.set("levels", levelCount);
+    if (saved) {
+      url.searchParams.set("restore", "1");
+    } else {
+      url.searchParams.delete("restore");
+    }
     url.hash = "";
     exportButton.disabled = true;
     status.textContent = "";
@@ -315,7 +320,7 @@ function renderCampaignOutcome() {
   }
 
   const result = document.getElementById("roundEndMessage");
-  result.appendChild(element("p", finished ? "全部通關！" : cleared ? "本關通過！" : "你已歸零，闖關結束。"));
+  result.appendChild(element("p", finished ? "全部通關！" : cleared ? "恭喜" : `可惜，第${index + 1}關止步`));
   if (!cleared || finished) return;
 
   const next = element("button", "下一關");
