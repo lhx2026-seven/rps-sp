@@ -268,7 +268,12 @@
 
     <!-- 遊戲初始設定 -->
     <div id="gameSettingsPanel" class="panel">
-      <h2>遊戲初始回合設定</h2>
+      <div class="game-mode-heading">
+        <h2 id="gameSettingsHeading">遊戲初始回合設定</h2>
+        <button type="button" id="gameModeToggle" aria-controls="customSetup scenarioSetup">劇本</button>
+      </div>
+
+      <div id="customSetup">
 
       <div class="setting-row">
         <div class="setting-title">主題</div>
@@ -410,7 +415,29 @@
       </div>
 
       <button type="button" id="createGameBtn">建立遊戲</button>
+      </div>
+
+      <form id="scenarioSetup" class="hidden">
+        <label for="scenarioSelection">劇本</label>
+        <select id="scenarioSelection" name="scenario">
+          <option value="campaign">闖關模式</option>
+        </select>
+        <label for="campaignLevelCount">關數</label>
+        <select id="campaignLevelCount" name="levels">
+          <option value="5">5 關</option>
+          <option value="6">6 關</option>
+          <option value="7">7 關</option>
+          <option value="8">8 關</option>
+          <option value="9">9 關</option>
+        </select>
+        <button type="submit">確定劇本</button>
+        <button type="button" id="exportCampaignBtn" disabled>匯出 JSON</button>
+        <button type="button" id="importCampaignBtn">匯入 JSON</button>
+        <input type="file" id="importCampaignInput" accept=".json,application/json" hidden>
+        <span id="campaignStorageStatus" role="status"></span>
+      </form>
     </div>
+    <div id="scenarioGame" class="hidden"></div>
 
     <!-- 回合設定 -->
     <div id="roundManagementPanel" class="panel hidden">
@@ -769,7 +796,7 @@
          ===================================================== -->
 
     <div id="operationPanel" class="panel hidden">
-      <h2>比賽</h2>
+      <h2 id="operationHeading">比賽</h2>
 
       <div id="operationList" class="operation-matchup" role="group" aria-label="本回合對戰陣容"></div>
 
@@ -811,6 +838,7 @@
   </div>
 
   <script src="game.js"></script>
+  <script src="campaign.js"></script>
 </body>
 
 </html>

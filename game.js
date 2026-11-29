@@ -207,6 +207,8 @@ function generateCrossThrows(items, manual) {
     return throws;
   }
 
+  const controlledRate = item => scenarioGameActive ? item.winRate : 50;
+
   if (items.length === 2) {
     const [first, second] = items;
 
@@ -214,13 +216,13 @@ function generateCrossThrows(items, manual) {
       throws[second.id] = computerFistAgainst(
         throws[first.id],
         second.winRate,
-        50
+        controlledRate(first)
       );
     } else if (second.controlled) {
       throws[first.id] = computerFistAgainst(
         throws[second.id],
         first.winRate,
-        50
+        controlledRate(second)
       );
     } else {
       throws[first.id] = randomFist();
@@ -243,7 +245,7 @@ function generateCrossThrows(items, manual) {
   }
 
   const referenceRate = reference.controlled
-    ? 50
+    ? controlledRate(reference)
     : normalizeConfiguredWinRate(reference.winRate);
 
   computers.forEach(item => {
@@ -277,6 +279,7 @@ let gameConfig = {
   eliminationPenalty: ""
 };
 
+let scenarioGameActive = false;
 let playerThrows = {};
 let teamRepresentatives = {};
 let roundNumber = 0;
@@ -1123,6 +1126,7 @@ if (gameConfig.saveResults) {
 // ============================================================
 
 function renderParticipantSettings() {
+  if (scenarioGameActive) return;
   participantList.innerHTML = "";
 
   gameConfig.equipmentDiscardMode =
@@ -1736,7 +1740,8 @@ function createMatchupCard(participant, team) {
   avatar.addEventListener("error", () => {
     avatar.src = createDefaultAvatar(participant.name);
   }, { once: true });
-  card.append(avatar, element("strong", name, "participant-name"));
+  if (!scenarioGameActive || participant.avatar) card.appendChild(avatar);
+  card.appendChild(element("strong", name, "participant-name"));
   return card;
 }
 
@@ -1756,6 +1761,11 @@ function createMatchupThrowButtons(throwKey) {
 function renderNormalOperation() {
   for (const participant of participants.filter(person => !person.eliminated)) {
     const card = createMatchupCard(participant);
+    if (scenarioGameActive && !isParticipantEligibleToAct(participant)) {
+      card.appendChild(element("div", "衣物歸零，暫停出拳。", "small"));
+      operationList.appendChild(card);
+      continue;
+    }
     card.appendChild(participant.controlled
       ? createMatchupThrowButtons(participant.id)
       : element("div", `電腦將依照勝率 ${participant.winRate}% 自動出拳`, "small"));
@@ -1809,6 +1819,13 @@ function renderTeamOperation() {
 // ============================================================
 
 function getRoundEndResult() {
+  if (scenarioGameActive && participants[0]?.equipment?.length === 0) {
+    return {
+      winners: participants.slice(1).filter(person => person.equipment.length > 0).map(getParticipantDisplayName),
+      losers: [getParticipantDisplayName(participants[0])],
+      winnerLabel: "獲勝者", loserLabel: "淘汰者"
+    };
+  }
   if (gameConfig.zenraHandBefore || gameConfig.zenraPlayoff?.remaining) return null;
   if (!participants.length) return null;
   const lossReached = gameConfig.eliminationMode === "loss" && lossEliminationReached();
@@ -2099,6 +2116,7 @@ function applyNormalResults(results) {
 }
 
 function eliminateFullyStrippedParticipants() {
+  if (scenarioGameActive && participants[0]?.eliminated) return [];
   if (gameConfig.eliminationMode !== "equipment" || gameConfig.zenraHandBefore || gameConfig.zenraPlayoff) return [];
   participants.forEach(ensureEquipment);
   if (!equipmentEliminationReached()) return [];
@@ -2148,6 +2166,19 @@ function restoreZenraPlayoff() {
 }
 
 function resolveZenraHand() {
+  if (scenarioGameActive && participants[0]?.equipment?.length === 0) {
+    if (participants[0].eliminated) return;
+    markParticipantEliminated(participants[0]);
+    delete gameConfig.zenraHandBefore;
+    for (const person of participants) {
+      person.pendingEquipmentLoss = false;
+      person.pendingEquipmentDiscards = 0;
+      person.pendingEquipmentSettlement = false;
+    }
+    const history = roundHistory[roundHistory.length - 1];
+    if (history) recordZenraEliminations(history, [participants[0]]);
+    return;
+  }
   if (!gameConfig.zenraHandBefore || hasPendingEquipment()) return;
   delete gameConfig.zenraHandBefore;
 
@@ -2335,7 +2366,7 @@ function renderNormalResults(
     info.appendChild(name);
     info.appendChild(status);
 
-    card.appendChild(avatar);
+    if (!scenarioGameActive || participant.avatar) card.appendChild(avatar);
     card.appendChild(fist);
     card.appendChild(info);
 
@@ -3142,7 +3173,9 @@ const output = tournamentRounds.map(snapshot => {
   document.getElementById("tournamentSummaryControl")?.classList.add("hidden");
 
   document.querySelectorAll("button, input, select, textarea").forEach(control => {
-    if (control.id !== "frozenSummaryOutput") control.disabled = true;
+    if (!["frozenSummaryOutput", "gameModeToggle"].includes(control.id) && !control.closest("#scenarioSetup")) {
+      control.disabled = true;
+    }
   });
 
   summaryOutput?.focus();
@@ -4829,6 +4862,7 @@ function checkGameEnd() {
     element("div", `${outcome.winnerLabel}：${outcome.winners.join("、") || "無"}`),
     element("div", `${outcome.loserLabel}：${outcome.losers.join("、") || "無"}`)
   );
+  if (scenarioGameActive) renderCampaignOutcome();
 }
 
 // ============================================================
@@ -4899,7 +4933,7 @@ function addStartButton() {
 }
 
 async function resetCurrentRound() {
-  if (tournamentFrozen) return;
+  if (scenarioGameActive || tournamentFrozen) return;
   if (roundBusy || !participants.length) return;
 
   if (
@@ -4964,7 +4998,7 @@ async function resetCurrentRound() {
   }
 }
 async function deleteCurrentTournamentRound() {
-  if (tournamentFrozen) return;
+  if (scenarioGameActive || tournamentFrozen) return;
   if (roundBusy || !participants.length) return;
   if (blockPendingEquipment()) return;
 

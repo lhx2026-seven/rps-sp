@@ -502,3 +502,50 @@ html:has(#operationPanel:not(.hidden)) { overflow-anchor: none; }
 .elimination-unit-options input { margin: 0; }
 .elimination-unit-options label:has(input:disabled) { color: #999; cursor: not-allowed; }
 .elimination-unit-options input:disabled { opacity: .5; cursor: not-allowed; }
+
+.game-mode-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 16px;
+}
+
+#gameModeToggle {
+  color: white;
+  background: #b91c1c;
+  border-color: #991b1b;
+}
+
+#gameModeToggle:hover {
+  background: #991b1b;
+}
+
+#scenarioSetup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+#scenarioGame iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+}
+
+.scenario-menu :is(#roundManagementPanel, #nextRoundSettingsPanel, #participantSettingsPanel,
+  #teamControlPanel, #operationPanel, #resultPanel, #statsPanel, .game-event-effect),
+.scenario-game :is(h1, #gameSettingsPanel, #roundManagementPanel, #nextRoundSettingsPanel,
+  #participantSettingsPanel, #teamControlPanel, #statsPanel, #resetCurrentRoundBtn,
+  #deleteCurrentRoundBtn, .participant-stage__note) {
+  display: none !important;
+}
+
+body.scenario-game {
+  background: transparent;
+  padding: 0;
+}
+
+.scenario-game .container {
+  display: flow-root;
+}
