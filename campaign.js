@@ -1,5 +1,6 @@
 const campaignScenario = "campaign";
 const campaignMilestones = [5, 10, 15, 20];
+const campaignRewardPenalty = "插入";
 const campaignRewardResponses = [
   "為什麼是我！",
   "拜託，可以不要選我嗎",
@@ -253,7 +254,9 @@ function validateCampaignState(state) {
       (!Array.isArray(state.completedLevels) || state.completedLevels.length > state.index + 1 ||
         state.completedLevels.some(level => level !== null && (!level ||
           ["hands", "wins", "losses", "ties", "remaining"].some(key =>
-            !Number.isInteger(level[key]) || level[key] < 0))))) {
+            !Number.isInteger(level[key]) || level[key] < 0) ||
+          (level.summaryLines !== undefined &&
+            (!Array.isArray(level.summaryLines) || level.summaryLines.some(line => typeof line !== "string"))))))) {
     throw Error("Invalid campaign level summary");
   }
   if (state.reward !== undefined) {
@@ -337,7 +340,9 @@ function recordCampaignLevel() {
     wins: player.wins,
     losses: player.losses,
     ties: player.ties,
-    remaining: player.equipment.length
+    remaining: player.equipment.length,
+    summaryLines: participants.flatMap(person =>
+      getRoundParticipantSummaryLines({ gameConfig, roundHistory }, person))
   };
 }
 
@@ -353,6 +358,11 @@ function validateCampaignReward(reward, count) {
       reward.revealed.some(index => reward.duels[reward.selected.indexOf(index)] !== "win") ||
       (reward.locked ? reward.selected.length !== quota : reward.duels.length > 0) ||
       (reward.revealed.length && reward.duels.length !== quota) ||
+      (reward.duelThrows !== undefined && (!Array.isArray(reward.duelThrows) ||
+        reward.duelThrows.length !== reward.duels.length ||
+        reward.duelThrows.some(hand => hand !== null && (!hand ||
+          !["rock", "paper", "scissors"].includes(hand.player) ||
+          !["rock", "paper", "scissors"].includes(hand.opponent))))) ||
       (reward.response !== undefined &&
         (!reward.locked || reward.duels.length === quota || !campaignRewardResponses.includes(reward.response)))) {
     throw Error("Invalid campaign reward state");
@@ -451,7 +461,7 @@ function renderCampaignRewardStage({ levels, reward, quota, current, finished, f
       status.appendChild(response);
     } else if (reward.duels[duel] === "win") {
       if (reward.revealed.includes(index)) {
-        status.appendChild(element("span", "插入", "participant-stage__penalty-text"));
+        status.appendChild(element("span", campaignRewardPenalty, "participant-stage__penalty-text"));
       } else {
         const penalty = element("button", "罰", "button-discard");
         penalty.type = "button";
@@ -459,7 +469,7 @@ function renderCampaignRewardStage({ levels, reward, quota, current, finished, f
         penalty.setAttribute("aria-label", `${opponent.name}：罰`);
         penalty.addEventListener("click", () => {
           reward.revealed.push(index);
-          queueGameEffect("penalty", "插入", opponent);
+          queueGameEffect("penalty", campaignRewardPenalty, opponent);
           renderCampaignReward();
         });
         status.appendChild(penalty);
@@ -484,6 +494,8 @@ function playCampaignRewardDuel(fist) {
     renderCampaignReward(`${detail}　平手，再猜一把。`);
     return;
   }
+  reward.duelThrows ||= Array(reward.duels.length).fill(null);
+  reward.duelThrows.push({ player: fist, opponent: opponentFist });
   reward.duels.push(result);
   delete reward.response;
   renderCampaignReward(`${detail}　${result === "win" ? "我獲勝" : "對手獲勝"}。`);
@@ -495,16 +507,21 @@ function renderCampaignSummary() {
   const lines = [`闖關模式 · 全部 ${levels.length} 關通過`, ""];
   levels.forEach(([opponent], index) => {
     const stats = completedLevels[index];
-    const result = stats ? `${stats.hands} 把 · ${stats.wins} 勝 ${stats.losses} 敗 ${stats.ties} 平 · 我剩 ${stats.remaining} 件`
+    const result = stats ? `${stats.wins + stats.losses} 把（不含和局） · ${stats.wins} 勝 ${stats.losses} 敗 · 我剩 ${stats.remaining} 件`
       : "通過";
     lines.push(`第 ${index + 1} 關 · ${getParticipantDisplayName(opponent)} · ${result}`);
+    if (stats?.summaryLines) lines.push(...stats.summaryLines, "");
   });
 
   lines.push("", "獎懲關");
   reward.selected.forEach((index, duel) => {
     const opponent = levels[index][0];
-    const result = reward.duels[duel] === "win" ? "我獲勝（已揭曉處罰）" : "對手獲勝";
-    lines.push(`第 ${duel + 1} 場 · ${getParticipantDisplayName(opponent)} · ${result}`);
+    const result = reward.duels[duel] === "win" ? "我獲勝" : "對手獲勝";
+    const hand = reward.duelThrows?.[duel];
+    const throws = hand ? ` · 我出${fistName(hand.player)} · 對手出${fistName(hand.opponent)}` : "";
+    const penalty = reward.revealed.includes(index) ? ` · 已揭曉處罰：${campaignRewardPenalty}` : "";
+    lines.push(`第 ${duel + 1} 場 · ${getParticipantDisplayName(opponent)}${throws} · ${result}${penalty}`);
+
   });
 
   const section = element("details", undefined, "campaign-summary");
