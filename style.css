@@ -337,8 +337,8 @@ button:disabled { opacity: .5; cursor: default; }
 #confirmNextRoundBtn:hover:not(:disabled) {
   background: #333;
 }
-#startRoundBtn, .button-discard { background: #9c2431; border-color: #9c2431; color: #fff; font-weight: 700; }
-#startRoundBtn:hover:not(:disabled), .button-discard:hover:not(:disabled) { background: #7f1d28; }
+button#startRoundBtn, button#gameModeToggle, .button-discard { background: #9c2431; border-color: #9c2431; color: #fff; font-weight: 700; }
+#startRoundBtn:hover:not(:disabled), #gameModeToggle:hover:not(:disabled), .button-discard:hover:not(:disabled) { background: #7f1d28; }
 #deleteCurrentRoundBtn { color: #a4262c; }
 
 /* Explicit line breaks remain; narrow screens scroll instead of splitting words. */
@@ -508,16 +508,6 @@ html:has(#operationPanel:not(.hidden)) { overflow-anchor: none; }
   flex-wrap: wrap;
   align-items: baseline;
   gap: 8px 16px;
-}
-
-#gameModeToggle {
-  color: white;
-  background: #b91c1c;
-  border-color: #991b1b;
-}
-
-#gameModeToggle:hover {
-  background: #991b1b;
 }
 
 #scenarioSetup {
