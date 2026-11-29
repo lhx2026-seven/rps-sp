@@ -511,6 +511,11 @@ html:has(#operationPanel:not(.hidden)) { overflow-anchor: none; }
 }
 
 #scenarioSetup {
+  display: grid;
+  gap: 14px;
+}
+
+.scenario-setup__row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -557,4 +562,21 @@ body.scenario-game {
 
 .campaign-reward .button-discard:disabled {
   opacity: 1;
+}
+
+
+.campaign-summary {
+  width: 100%;
+  margin-top: 14px;
+}
+
+.campaign-summary summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.campaign-summary pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
 }
