@@ -115,7 +115,7 @@ function createCampaignLevels(levelCount) {
   const levels = Array.from({ length: levelCount }, (_, index) => {
     const pool = index === levelCount - 1 ? international : local;
     const opponentCount = index >= 5 ? 2 : 1;
-    const winRate = firstWinRate * Math.sqrt(index + 1);
+    const winRate = Math.round(firstWinRate * Math.sqrt(index + 1));
     const opponents = Array.from({ length: opponentCount }, () => ({
       avatar: pool.splice(Math.floor(Math.random() * pool.length), 1)[0],
       winRate
@@ -142,7 +142,8 @@ function startCampaignLevel(levels, index) {
     age: participant.age,
     winRate: participant.winRate,
     controlled: position === 0,
-    initialEquipment: getInitialEquipmentForAvatar(participant.avatar),
+    initialEquipment: position === 0 ? ["外套", "上衣", "褲子", "內褲"]
+      : getInitialEquipmentForAvatar(participant.avatar),
     teamId: null,
     wins: 0,
     losses: 0,
@@ -234,9 +235,16 @@ function validateCampaignState(state) {
 }
 
 function restoreCampaignState(state) {
-  startCampaignLevel(state.levels, state.index);
+  const levels = state.levels.map(opponents => opponents.map(opponent => ({
+    ...opponent, winRate: Math.round(opponent.winRate)
+  })));
+  startCampaignLevel(levels, state.index);
   participants.forEach((person, index) => {
     const saved = state.participants[index];
+    if (index === 0 && Array.isArray(saved.initialEquipment) &&
+        saved.initialEquipment.every(item => EQUIPMENT_TYPES.includes(item))) {
+      person.initialEquipment = saved.initialEquipment;
+    }
     for (const key of ["equipment", "equipmentHistory", "pendingEquipmentLoss", "pendingEquipmentDiscards",
       "eliminated", "wins", "losses", "ties", "roundLosses"]) {
       person[key] = saved[key];
