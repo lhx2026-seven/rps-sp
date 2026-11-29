@@ -1819,6 +1819,13 @@ function renderTeamOperation() {
 // ============================================================
 
 function getRoundEndResult() {
+  if (scenarioGameActive && participants[0]?.equipment?.length === 0) {
+    return {
+      winners: participants.slice(1).filter(person => person.equipment.length > 0).map(getParticipantDisplayName),
+      losers: [getParticipantDisplayName(participants[0])],
+      winnerLabel: "獲勝者", loserLabel: "淘汰者"
+    };
+  }
   if (gameConfig.zenraHandBefore || gameConfig.zenraPlayoff?.remaining) return null;
   if (!participants.length) return null;
   const lossReached = gameConfig.eliminationMode === "loss" && lossEliminationReached();
@@ -2109,6 +2116,7 @@ function applyNormalResults(results) {
 }
 
 function eliminateFullyStrippedParticipants() {
+  if (scenarioGameActive && participants[0]?.eliminated) return [];
   if (gameConfig.eliminationMode !== "equipment" || gameConfig.zenraHandBefore || gameConfig.zenraPlayoff) return [];
   participants.forEach(ensureEquipment);
   if (!equipmentEliminationReached()) return [];
@@ -2158,6 +2166,19 @@ function restoreZenraPlayoff() {
 }
 
 function resolveZenraHand() {
+  if (scenarioGameActive && participants[0]?.equipment?.length === 0) {
+    if (participants[0].eliminated) return;
+    markParticipantEliminated(participants[0]);
+    delete gameConfig.zenraHandBefore;
+    for (const person of participants) {
+      person.pendingEquipmentLoss = false;
+      person.pendingEquipmentDiscards = 0;
+      person.pendingEquipmentSettlement = false;
+    }
+    const history = roundHistory[roundHistory.length - 1];
+    if (history) recordZenraEliminations(history, [participants[0]]);
+    return;
+  }
   if (!gameConfig.zenraHandBefore || hasPendingEquipment()) return;
   delete gameConfig.zenraHandBefore;
 
@@ -4912,7 +4933,7 @@ function addStartButton() {
 }
 
 async function resetCurrentRound() {
-  if (tournamentFrozen) return;
+  if (scenarioGameActive || tournamentFrozen) return;
   if (roundBusy || !participants.length) return;
 
   if (
@@ -4977,7 +4998,7 @@ async function resetCurrentRound() {
   }
 }
 async function deleteCurrentTournamentRound() {
-  if (tournamentFrozen) return;
+  if (scenarioGameActive || tournamentFrozen) return;
   if (roundBusy || !participants.length) return;
   if (blockPendingEquipment()) return;
 

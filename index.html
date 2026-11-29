@@ -431,6 +431,10 @@
           <option value="9">9 關</option>
         </select>
         <button type="submit">確定劇本</button>
+        <button type="button" id="exportCampaignBtn" disabled>匯出 JSON</button>
+        <button type="button" id="importCampaignBtn">匯入 JSON</button>
+        <input type="file" id="importCampaignInput" accept=".json,application/json" hidden>
+        <span id="campaignStorageStatus" role="status"></span>
       </form>
     </div>
     <div id="scenarioGame" class="hidden"></div>
