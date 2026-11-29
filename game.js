@@ -1766,9 +1766,10 @@ function renderNormalOperation() {
       operationList.appendChild(card);
       continue;
     }
+    const winRate = scenarioGameActive ? Number(participant.winRate.toFixed(2)) : participant.winRate;
     card.appendChild(participant.controlled
       ? createMatchupThrowButtons(participant.id)
-      : element("div", `電腦將依照勝率 ${participant.winRate}% 自動出拳`, "small"));
+      : element("div", `電腦將依照勝率 ${winRate}% 自動出拳`, "small"));
     operationList.appendChild(card);
   }
 }

@@ -111,13 +111,14 @@ function initScenarioMenu() {
 function createCampaignLevels(levelCount) {
   const local = DEFAULT_PARTICIPANT_AVATARS.filter(avatar => !getInternationalParticipantIdentity(avatar));
   const international = DEFAULT_PARTICIPANT_AVATARS.filter(getInternationalParticipantIdentity);
-  const firstWinRate = Math.floor(Math.random() * 11);
+  const firstWinRate = 1 + Math.floor(Math.random() * 9);
   const levels = Array.from({ length: levelCount }, (_, index) => {
     const pool = index === levelCount - 1 ? international : local;
     const opponentCount = index >= 5 ? 2 : 1;
+    const winRate = firstWinRate * Math.sqrt(index + 1);
     const opponents = Array.from({ length: opponentCount }, () => ({
       avatar: pool.splice(Math.floor(Math.random() * pool.length), 1)[0],
-      winRate: firstWinRate + index * 8 + (index ? Math.floor(Math.random() * 5) : 0)
+      winRate
     }));
     return opponents;
   });
@@ -213,7 +214,7 @@ function validateCampaignState(state) {
           used.has(opponent.avatar) ||
           !!getInternationalParticipantIdentity(opponent.avatar) !== (index === count - 1) ||
           typeof opponent.name !== "string" || !Number.isInteger(opponent.age) ||
-          opponent.age < 18 || opponent.age > 120 || !Number.isInteger(opponent.winRate) ||
+          opponent.age < 18 || opponent.age > 120 || !Number.isFinite(opponent.winRate) ||
           opponent.winRate < 0 || opponent.winRate > 100) {
         throw Error("Invalid campaign opponent");
       }
