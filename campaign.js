@@ -363,8 +363,10 @@ function renderCampaignReward(message = "", focusIndex) {
   const { levels, reward } = activeCampaign;
   const quota = levels.length / 5;
   const finished = reward.duels.length === quota;
-  const totalWins = reward.duels.filter(result => result === "win").length;
-  const rewardComplete = finished && reward.revealed.length === totalWins;
+  const penalizedNames = reward.selected
+    .filter((_, duel) => reward.duels[duel] === "win")
+    .map(index => levels[index][0].name);
+  const rewardComplete = finished && reward.revealed.length === penalizedNames.length;
   const current = reward.locked && !finished ? reward.selected[reward.duels.length] : -1;
   if (current >= 0 && !reward.response) {
     reward.response = campaignRewardResponses[Math.floor(Math.random() * campaignRewardResponses.length)];
@@ -376,7 +378,10 @@ function renderCampaignReward(message = "", focusIndex) {
 
   const controls = element("div", undefined, "campaign-reward__controls");
   if (!reward.locked) {
-    controls.appendChild(element("p", `全部通關！選擇 ${quota} 名對手（已選 ${reward.selected.length} 名）`));
+    controls.append(
+      element("p", "恭喜闖關成功，獲得獎勵機會！"),
+      element("p", `選擇 ${quota}名對手（已選 ${reward.selected.length}名）`)
+    );
     const confirm = element("button", "確定對手");
     confirm.type = "button";
     confirm.disabled = reward.selected.length !== quota;
@@ -396,7 +401,7 @@ function renderCampaignReward(message = "", focusIndex) {
   } else {
     controls.appendChild(element("p", rewardComplete
       ? "獎懲關結束。"
-      : "對決結束，可點亮起的「罰」。"));
+      : `恭喜，${penalizedNames.join("、")}將接受處罰`));
     if (rewardComplete) controls.appendChild(renderCampaignSummary());
   }
   if (message) {
