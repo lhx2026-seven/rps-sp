@@ -369,7 +369,7 @@ function validateCampaignReward(reward, count) {
   }
 }
 
-function renderCampaignReward(message = "", focusIndex) {
+function renderCampaignReward(message = "") {
   const { levels, reward } = activeCampaign;
   const quota = levels.length / 5;
   const finished = reward.duels.length === quota;
@@ -387,14 +387,21 @@ function renderCampaignReward(message = "", focusIndex) {
   operationList.replaceChildren();
 
   const controls = element("div", undefined, "campaign-reward__controls");
+  let updateSelection;
   if (!reward.locked) {
-    controls.append(
-      element("p", "恭喜闖關成功，獲得獎勵機會！"),
-      element("p", `選擇 ${quota}名對手（已選 ${reward.selected.length}名）`)
-    );
+    const progress = element("p");
+    controls.append(element("p", "恭喜闖關成功，獲得獎勵機會！"), progress);
     const confirm = element("button", "確定對手");
     confirm.type = "button";
-    confirm.disabled = reward.selected.length !== quota;
+    updateSelection = () => {
+      const selected = reward.selected.length;
+      const isFull = selected === quota;
+      progress.textContent = `選擇 ${quota}名對手（已選 ${selected}名）`;
+      confirm.disabled = !isFull;
+      document.querySelectorAll("#participantStage .campaign-reward__select input").forEach(checkbox => {
+        checkbox.disabled = isFull && !checkbox.checked;
+      });
+    };
     confirm.addEventListener("click", () => {
       reward.locked = true;
       renderCampaignReward();
@@ -421,10 +428,11 @@ function renderCampaignReward(message = "", focusIndex) {
   }
   operationList.appendChild(controls);
 
-  renderCampaignRewardStage({ levels, reward, quota, current, finished, focusIndex });
+  renderCampaignRewardStage({ levels, reward, current, finished, updateSelection });
+  updateSelection?.();
 }
 
-function renderCampaignRewardStage({ levels, reward, quota, current, finished, focusIndex }) {
+function renderCampaignRewardStage({ levels, reward, current, finished, updateSelection }) {
   const cast = levels.map(([opponent], index) => ({ ...opponent, id: index + 1 }));
   const stage = renderStage({ cast, renderStatus });
   if (stage.nextElementSibling !== operationList) operationList.before(stage);
@@ -433,9 +441,6 @@ function renderCampaignRewardStage({ levels, reward, quota, current, finished, f
   if (current >= 0) {
     const figure = track.children[current];
     track.scrollLeft = figure.offsetLeft - (track.clientWidth - figure.clientWidth) / 2;
-  }
-  if (focusIndex !== undefined) {
-    track.children[focusIndex].querySelector("input")?.focus({preventScroll: true});
   }
 
   function renderStatus(status, opponent) {
@@ -447,11 +452,10 @@ function renderCampaignRewardStage({ levels, reward, quota, current, finished, f
       const checkbox = element("input");
       checkbox.type = "checkbox";
       checkbox.checked = duel >= 0;
-      checkbox.disabled = duel < 0 && reward.selected.length >= quota;
       checkbox.addEventListener("change", () => {
         reward.selected = checkbox.checked ? [...reward.selected, index]
           : reward.selected.filter(selected => selected !== index);
-        renderCampaignReward("", index);
+        updateSelection();
       });
       label.append(checkbox, document.createTextNode(` 選擇${opponent.name}`));
       status.appendChild(label);
