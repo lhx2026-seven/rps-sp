@@ -1259,6 +1259,7 @@ function renderParticipantSettings() {
 
     controlled.addEventListener("change", () => {
       participant.controlled = controlled.checked;
+      delete playerThrows[participant.id];
 
       renderParticipantSettings();
       renderOperationPanel();
@@ -1630,6 +1631,7 @@ function renderTeamControls() {
 
     checkbox.addEventListener("change", function () {
       team.controlled = checkbox.checked;
+      delete playerThrows[`team-${team.id}`];
 
       renderTeamControls();
       renderOperationPanel();
@@ -1747,10 +1749,17 @@ function createMatchupCard(participant, team) {
 
 function createMatchupThrowButtons(throwKey) {
   const buttons = element("div", undefined, "throw-buttons");
+  buttons.dataset.throwKey = throwKey;
   for (const fist of ["rock", "paper", "scissors"]) {
     const button = createThrowButton(fist, () => {
+      if (isStartRoundBlocked()) return;
       playerThrows[throwKey] = fist;
-      renderOperationPanel();
+      const playerControls = operationList.querySelectorAll("[data-throw-key]");
+      if ([...playerControls].every(control => playerThrows[control.dataset.throwKey])) {
+        void startRound();
+      } else {
+        renderOperationPanel();
+      }
     });
     if (playerThrows[throwKey] === fist) button.style.outline = "3px solid #222";
     buttons.appendChild(button);
@@ -1761,7 +1770,7 @@ function createMatchupThrowButtons(throwKey) {
 function renderNormalOperation() {
   for (const participant of participants.filter(person => !person.eliminated)) {
     const card = createMatchupCard(participant);
-    if (scenarioGameActive && !isParticipantEligibleToAct(participant)) {
+    if (!isParticipantEligibleToAct(participant)) {
       card.appendChild(element("div", "衣物歸零，暫停出拳。", "small"));
       operationList.appendChild(card);
       continue;
@@ -1805,6 +1814,7 @@ function renderTeamOperation() {
     select.value = representative.id;
     select.addEventListener("change", () => {
       teamRepresentatives[key] = Number(select.value);
+      delete playerThrows[key];
       renderOperationPanel();
     });
     label.appendChild(select);
@@ -2219,16 +2229,7 @@ function renderZenraPlayoff() {
     const card = element("div", undefined, "operation-card");
     card.appendChild(element("strong", entry.name));
     if (entry.controlled) {
-      const buttons = element("div", undefined, "throw-buttons");
-      for (const fist of ["rock", "paper", "scissors"]) {
-        const button = createThrowButton(fist, () => {
-          playerThrows[entry.id] = fist;
-          renderOperationPanel();
-        });
-        if (playerThrows[entry.id] === fist) button.style.outline = "3px solid #222";
-        buttons.appendChild(button);
-      }
-      card.appendChild(buttons);
+      card.appendChild(createMatchupThrowButtons(entry.id));
     } else {
       card.appendChild(element("div", "電腦自動出拳", "small"));
     }
@@ -4882,6 +4883,7 @@ function addStartButton() {
 
   start.onclick = startRound;
   start.textContent = gameConfig.zenraPlayoff?.remaining ? "開始加賽" : "START！";
+  start.hidden = !!operationList.querySelector("[data-throw-key]");
   start.disabled = isStartRoundBlocked();
 
   let reset =
@@ -5829,9 +5831,11 @@ function renderEquipmentDiscardPanel() {
   const start =
     document.getElementById("startRoundBtn");
 
-  if (start) {
-    start.disabled = isStartRoundBlocked();
-  }
+  const blocked = isStartRoundBlocked();
+  if (start) start.disabled = blocked;
+  operationList.querySelectorAll(".throw-btn").forEach(button => {
+    button.disabled = blocked;
+  });
 
   if (!pending.length) {
     return;
