@@ -317,7 +317,7 @@ button {
 button:hover:not(:disabled) { background: #f3f3f3; }
 button:focus-visible { outline: 2px solid #555; outline-offset: 3px; }
 button:disabled { opacity: .5; cursor: default; }
-#createGameBtn, #createNextRoundBtn, #confirmNextRoundBtn, #startRoundBtn, .button-secondary {
+#createGameBtn, #confirmScenarioBtn, #createNextRoundBtn, #confirmNextRoundBtn, #startRoundBtn, .button-secondary {
   min-height: 40px;
   padding: 8px 16px;
   font-size: 16px;
@@ -333,7 +333,7 @@ button:disabled { opacity: .5; cursor: default; }
   line-height: 1;
 }
 .throw-buttons { flex-wrap: wrap; }
-#createGameBtn:hover:not(:disabled), #createNextRoundBtn:hover:not(:disabled),
+#createGameBtn:hover:not(:disabled), #confirmScenarioBtn:hover:not(:disabled), #createNextRoundBtn:hover:not(:disabled),
 #confirmNextRoundBtn:hover:not(:disabled) {
   background: #333;
 }
@@ -538,4 +538,23 @@ body.scenario-game {
 
 .scenario-game .container {
   display: flow-root;
+}
+
+.campaign-reward :is(#participantStage, #roundActions) {
+  display: none !important;
+}
+
+.campaign-reward__controls {
+  width: 100%;
+}
+
+.campaign-reward__roster {
+  display: grid;
+  width: 100%;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+}
+
+.campaign-reward .button-discard:disabled {
+  opacity: 1;
 }

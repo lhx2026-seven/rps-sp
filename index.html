@@ -51,6 +51,7 @@
     button { cursor: pointer; }
 
     #createGameBtn,
+    #confirmScenarioBtn,
     #startRoundBtn,
     #gameModeToggle,
     #createNextRoundBtn,
@@ -64,6 +65,7 @@
     }
 
     #createGameBtn:hover,
+    #confirmScenarioBtn:hover,
     #startRoundBtn:hover,
     #gameModeToggle:hover,
     #createNextRoundBtn:hover,
@@ -427,12 +429,11 @@
         <label for="campaignLevelCount">關數</label>
         <select id="campaignLevelCount" name="levels">
           <option value="5">5 關</option>
-          <option value="6">6 關</option>
-          <option value="7">7 關</option>
-          <option value="8">8 關</option>
-          <option value="9">9 關</option>
+          <option value="10">10 關</option>
+          <option value="15">15 關</option>
+          <option value="20">20 關</option>
         </select>
-        <button type="submit">確定劇本</button>
+        <button type="submit" id="confirmScenarioBtn">確定劇本</button>
         <button type="button" id="exportCampaignBtn" disabled>匯出 JSON</button>
         <button type="button" id="importCampaignBtn">匯入 JSON</button>
         <input type="file" id="importCampaignInput" accept=".json,application/json" hidden>
