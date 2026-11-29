@@ -1,13 +1,15 @@
 const campaignScenario = "campaign";
+const campaignMilestones = [5, 10, 15, 20];
 const campaignParameters = new URLSearchParams(window.location.search);
 const campaignLevelCount = Number(campaignParameters.get("levels"));
 let activeCampaign;
 
 if (campaignParameters.get("scenario") === campaignScenario &&
-    Number.isInteger(campaignLevelCount) && campaignLevelCount >= 5 && campaignLevelCount <= 9) {
+    (campaignMilestones.includes(campaignLevelCount) ||
+      (campaignParameters.has("restore") && isLegacyCampaignCount(campaignLevelCount)))) {
   scenarioGameActive = true;
   document.body.classList.add("scenario-game");
-  const levels = createCampaignLevels(campaignLevelCount);
+  const levels = createCampaignLevels(campaignMilestones.includes(campaignLevelCount) ? campaignLevelCount : 5);
   startCampaignLevel(levels, 0);
 } else {
   initScenarioMenu();
@@ -64,7 +66,7 @@ function initScenarioMenu() {
     try {
       const state = JSON.parse(await file.text());
       validateCampaignState(state);
-      levelSelect.value = String(state.levels.length);
+      if (campaignMilestones.includes(state.levels.length)) levelSelect.value = String(state.levels.length);
       openCampaign(state.levels.length, state);
     } catch {
       status.textContent = "無法匯入。請選擇闖關模式匯出的 JSON。";
@@ -74,6 +76,7 @@ function initScenarioMenu() {
   function openCampaign(levelCount, saved) {
     const url = new URL(window.location.href);
     url.search = new URLSearchParams({scenario: campaignScenario, levels: levelCount}).toString();
+    if (saved) url.searchParams.set("restore", "1");
     url.hash = "";
     exportButton.disabled = true;
     status.textContent = "";
@@ -113,14 +116,9 @@ function createCampaignLevels(levelCount) {
   const international = DEFAULT_PARTICIPANT_AVATARS.filter(getInternationalParticipantIdentity);
   const firstWinRate = 1 + Math.floor(Math.random() * 9);
   const levels = Array.from({ length: levelCount }, (_, index) => {
-    const pool = index === levelCount - 1 ? international : local;
-    const opponentCount = index >= 5 ? 2 : 1;
+    const pool = campaignMilestones.includes(index + 1) ? international : local;
     const winRate = Math.round(firstWinRate * Math.sqrt(index + 1));
-    const opponents = Array.from({ length: opponentCount }, () => ({
-      avatar: pool.splice(Math.floor(Math.random() * pool.length), 1)[0],
-      winRate
-    }));
-    return opponents;
+    return [{avatar: pool.splice(Math.floor(Math.random() * pool.length), 1)[0], winRate}];
   });
   const opponents = levels.flat();
   const names = createRandomParticipantNames(opponents.length, opponents.map(opponent => opponent.avatar));
@@ -131,7 +129,11 @@ function createCampaignLevels(levelCount) {
   return levels;
 }
 
-function startCampaignLevel(levels, index) {
+function isLegacyCampaignCount(count) {
+  return Number.isInteger(count) && count >= 5 && count <= 9;
+}
+
+function startCampaignLevel(levels, index, version = 2) {
   const opponents = levels[index];
   const cast = [{name: "我", avatar: "", age: "", winRate: 33}, ...opponents];
   participants = cast.map((participant, position) => ({
@@ -164,7 +166,8 @@ function startCampaignLevel(levels, index) {
     teamMode: false,
     saveResults: false
   };
-  activeCampaign = { levels, index };
+  activeCampaign = { version, levels, index };
+  document.body.classList.remove("campaign-reward");
   playerThrows = {};
   roundNumber = 0;
   roundHistory = [];
@@ -182,7 +185,6 @@ function startCampaignLevel(levels, index) {
 function exportCampaignState() {
   if (!activeCampaign || roundBusy) return null;
   return {
-    version: 1,
     scenario: campaignScenario,
     ...activeCampaign,
     participants,
@@ -195,8 +197,10 @@ function exportCampaignState() {
 
 function validateCampaignState(state) {
   const count = state?.levels?.length;
-  if (state?.version !== 1 || state.scenario !== campaignScenario ||
-      !Array.isArray(state.levels) || count < 5 || count > 9 ||
+  const legacy = state?.version === 1;
+  const validCount = legacy ? isLegacyCampaignCount(count) : campaignMilestones.includes(count);
+  if ((!legacy && state?.version !== 2) || state.scenario !== campaignScenario ||
+      !Array.isArray(state.levels) || !validCount ||
       !Number.isInteger(state.index) || state.index < 0 || state.index >= count ||
       !Number.isInteger(state.roundNumber) || state.roundNumber < 0 ||
       !Array.isArray(state.roundHistory) || state.roundHistory.length !== state.roundNumber ||
@@ -207,13 +211,15 @@ function validateCampaignState(state) {
 
   const used = new Set();
   state.levels.forEach((opponents, index) => {
-    if (!Array.isArray(opponents) || opponents.length !== (index >= 5 ? 2 : 1)) {
+    const expectedOpponents = legacy && index >= 5 ? 2 : 1;
+    const international = legacy ? index === count - 1 : campaignMilestones.includes(index + 1);
+    if (!Array.isArray(opponents) || opponents.length !== expectedOpponents) {
       throw Error("Invalid campaign roster");
     }
     for (const opponent of opponents) {
       if (!opponent || !DEFAULT_PARTICIPANT_AVATARS.includes(opponent.avatar) ||
           used.has(opponent.avatar) ||
-          !!getInternationalParticipantIdentity(opponent.avatar) !== (index === count - 1) ||
+          !!getInternationalParticipantIdentity(opponent.avatar) !== international ||
           typeof opponent.name !== "string" || !Number.isInteger(opponent.age) ||
           opponent.age < 18 || opponent.age > 120 || !Number.isFinite(opponent.winRate) ||
           opponent.winRate < 0 || opponent.winRate > 100) {
@@ -232,13 +238,20 @@ function validateCampaignState(state) {
         ["wins", "losses", "ties", "roundLosses"].some(key => !Number.isInteger(person[key]) || person[key] < 0))) {
     throw Error("Invalid campaign participants");
   }
+  if (state.reward !== undefined) {
+    if (legacy || state.index !== count - 1 || !state.participants[0].equipment.length ||
+        state.participants.slice(1).some(person => person.equipment.length > 0)) {
+      throw Error("Campaign reward stage is not unlocked");
+    }
+    validateCampaignReward(state.reward, count);
+  }
 }
 
 function restoreCampaignState(state) {
   const levels = state.levels.map(opponents => opponents.map(opponent => ({
     ...opponent, winRate: Math.round(opponent.winRate)
   })));
-  startCampaignLevel(levels, state.index);
+  startCampaignLevel(levels, state.index, state.version);
   participants.forEach((person, index) => {
     const saved = state.participants[index];
     if (index === 0 && Array.isArray(saved.initialEquipment) &&
@@ -259,6 +272,12 @@ function restoreCampaignState(state) {
   }
   if (Array.isArray(state.zenraHandBefore)) gameConfig.zenraHandBefore = state.zenraHandBefore;
 
+  if (state.reward) {
+    activeCampaign.reward = state.reward;
+    renderCampaignReward();
+    return;
+  }
+
   const lastHand = roundHistory[roundHistory.length - 1];
   if (lastHand) {
     renderNormalResults(participants.filter(person => lastHand.throws[person.id]),
@@ -271,15 +290,144 @@ function restoreCampaignState(state) {
 
 function renderCampaignOutcome() {
   if (!activeCampaign) return;
-  const { levels, index } = activeCampaign;
-  const result = document.getElementById("roundEndMessage");
+  const { levels, index, version } = activeCampaign;
   const cleared = participants[0].equipment.length > 0;
   const finished = cleared && index === levels.length - 1;
+  if (finished && version === 2) {
+    activeCampaign.reward = { selected: [], locked: false, duels: [], revealed: [] };
+    renderCampaignReward();
+    return;
+  }
+
+  const result = document.getElementById("roundEndMessage");
   result.appendChild(element("p", finished ? "全部通關！" : cleared ? "本關通過！" : "你已歸零，闖關結束。"));
   if (!cleared || finished) return;
 
   const next = element("button", "下一關");
   next.type = "button";
-  next.addEventListener("click", () => startCampaignLevel(levels, index + 1));
+  next.addEventListener("click", () => startCampaignLevel(levels, index + 1, version));
   result.appendChild(next);
+}
+
+
+function validateCampaignReward(reward, count) {
+  const quota = count / 5;
+  if (!reward || typeof reward.locked !== "boolean" ||
+      !Array.isArray(reward.selected) || reward.selected.length > quota ||
+      new Set(reward.selected).size !== reward.selected.length ||
+      reward.selected.some(index => !Number.isInteger(index) || index < 0 || index >= count) ||
+      !Array.isArray(reward.duels) || reward.duels.length > reward.selected.length ||
+      reward.duels.some(result => result !== "win" && result !== "loss") ||
+      !Array.isArray(reward.revealed) || new Set(reward.revealed).size !== reward.revealed.length ||
+      reward.revealed.some(index => reward.duels[reward.selected.indexOf(index)] !== "win") ||
+      (reward.locked ? reward.selected.length !== quota : reward.duels.length > 0) ||
+      (reward.revealed.length && reward.duels.length !== quota)) {
+    throw Error("Invalid campaign reward state");
+  }
+}
+
+function renderCampaignReward(message = "") {
+  const { levels, reward } = activeCampaign;
+  const quota = levels.length / 5;
+  const finished = reward.duels.length === quota;
+  const current = reward.locked && !finished ? reward.selected[reward.duels.length] : -1;
+  document.body.classList.add("campaign-reward");
+  document.getElementById("operationHeading").textContent = "獎懲關";
+  resultPanel.classList.add("hidden");
+  operationList.replaceChildren();
+
+  const controls = element("div", undefined, "campaign-reward__controls");
+  if (!reward.locked) {
+    controls.appendChild(element("p", `全部通關！選擇 ${quota} 名對手（已選 ${reward.selected.length} 名）`));
+    const confirm = element("button", "確定對手");
+    confirm.type = "button";
+    confirm.disabled = reward.selected.length !== quota;
+    confirm.addEventListener("click", () => {
+      reward.locked = true;
+      renderCampaignReward();
+    });
+    controls.appendChild(confirm);
+  } else if (!finished) {
+    const opponent = levels[current][0];
+    controls.appendChild(element("p", `第 ${reward.duels.length + 1}／${quota} 場 · 對手：${getParticipantDisplayName(opponent)}`));
+    const throws = element("div", undefined, "throw-buttons");
+    for (const fist of ["rock", "paper", "scissors"]) {
+      throws.appendChild(createThrowButton(fist, () => playCampaignRewardDuel(fist)));
+    }
+    controls.appendChild(throws);
+  } else {
+    controls.appendChild(element("p", reward.duels.includes("win")
+      ? "對決結束，可點亮起的「罰」。"
+      : "對決結束，沒有對手需要受罰。"));
+  }
+  if (message) {
+    const feedback = element("p", message);
+    feedback.setAttribute("role", "status");
+    controls.appendChild(feedback);
+  }
+  operationList.appendChild(controls);
+
+  const roster = element("div", undefined, "campaign-reward__roster");
+  levels.forEach(([opponent], index) => {
+    const card = createMatchupCard(opponent);
+    card.appendChild(element("span", `第 ${index + 1} 關 · 剩 0 件`, "small"));
+    const duel = reward.selected.indexOf(index);
+    if (!reward.locked) {
+      const label = element("label", undefined, "campaign-reward__select");
+      const checkbox = element("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = duel >= 0;
+      checkbox.disabled = duel < 0 && reward.selected.length >= quota;
+      checkbox.addEventListener("change", () => {
+        reward.selected = checkbox.checked ? [...reward.selected, index]
+          : reward.selected.filter(selected => selected !== index);
+        renderCampaignReward();
+        rosterFocus(index);
+      });
+      label.append(checkbox, document.createTextNode(` 選擇${opponent.name}`));
+      card.appendChild(label);
+    } else if (reward.duels[duel] === "win") {
+      if (reward.revealed.includes(index)) {
+        card.appendChild(element("span", "插入", "participant-stage__penalty-text"));
+      } else {
+        const penalty = element("button", "罰", "button-discard");
+        penalty.type = "button";
+        penalty.disabled = !finished;
+        penalty.setAttribute("aria-label", `${opponent.name}：罰`);
+        penalty.addEventListener("click", () => {
+          reward.revealed.push(index);
+          queueGameEffect("penalty", "插入", opponent);
+          renderCampaignReward();
+        });
+        card.appendChild(penalty);
+      }
+    } else if (duel >= 0) {
+      card.appendChild(element("span", duel === reward.duels.length ? "對決中" :
+        reward.duels[duel] === "loss" ? "對手獲勝" : "等待對決", "small"));
+    }
+    roster.appendChild(card);
+  });
+  operationList.appendChild(roster);
+
+  function rosterFocus(index) {
+    operationList.querySelector(".campaign-reward__roster")?.children[index]
+      ?.querySelector("input")?.focus();
+  }
+}
+
+function playCampaignRewardDuel(fist) {
+  const { levels, reward } = activeCampaign;
+  const index = reward.selected[reward.duels.length];
+  if (!reward.locked || index === undefined) return;
+  const opponent = levels[index][0];
+  const opponentFist = computerFistAgainst(fist, opponent.winRate, participants[0].winRate);
+  const outcomes = calculateNormalResults([{id: 1}, {id: 2}], {1: fist, 2: opponentFist});
+  const result = outcomes[1];
+  const detail = `我 ${fistEmoji(fist)}　${opponent.name} ${fistEmoji(opponentFist)}`;
+  if (result === "tie") {
+    renderCampaignReward(`${detail}　平手，再猜一把。`);
+    return;
+  }
+  reward.duels.push(result);
+  renderCampaignReward(`${detail}　${result === "win" ? "我獲勝" : "對手獲勝"}。`);
 }

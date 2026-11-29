@@ -4832,6 +4832,7 @@ newParticipants.forEach(participant => {
 // ============================================================
 
 function checkGameEnd() {
+  if (scenarioGameActive && activeCampaign?.reward) return;
   if (gameConfig.manualSettlementState) {
     if (hasPendingEquipment()) return;
     gameConfig.manualSettlementState = "completed";
