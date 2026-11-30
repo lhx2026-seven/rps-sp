@@ -25,7 +25,13 @@ const campaignStageReplies = {
   firstLoss: ["呃...為什麼", "可惡！居然..."],
   firstStreak: ["怎麼會這樣？", "很開心嘛"],
   firstLastItem: ["不會吧!?我就要沒了嗎", "等一下，再輸就沒了耶", "下一把讓我一下嘛"],
-  caughtAtLastItem: ["太扯了，你運氣也太好", "不對啊，剛才不是都你輸嗎"]
+  caughtAtLastItem: ["太扯了，你運氣也太好", "不對啊，剛才不是都你輸嗎"],
+  rewardDefeat: [
+    "我放棄了，要就快點吧",
+    "早知道今天不要來...",
+    "我媽知道的話會殺了我",
+    "那個...至少會戴套吧？"
+  ]
 };
 
 const campaignRewardResponses = [
@@ -527,6 +533,10 @@ function renderCampaignRewardStage({ levels, reward, current, finished, updateSe
           renderCampaignReward();
         });
         status.appendChild(penalty);
+        if (!getInternationalParticipantIdentity(opponent.avatar)) {
+          const reply = campaignStageReplies.rewardDefeat[opponent.responseChoices?.rewardDefeat];
+          if (reply) status.appendChild(createCampaignStageResponse(reply));
+        }
       }
     } else if (duel >= 0) {
       status.appendChild(element("div", reward.duels[duel] === "loss" ? "對手獲勝" : "等待對決"));
