@@ -26,6 +26,18 @@ const campaignStageReplies = {
   firstStreak: ["怎麼會這樣？", "很開心嘛"],
   firstLastItem: ["不會吧!?我就要沒了嗎", "等一下，再輸就沒了耶", "下一把讓我一下嘛"],
   caughtAtLastItem: ["太扯了，你運氣也太好", "不對啊，剛才不是都你輸嗎"],
+  upperExposure: [
+    "我的沒有很大...",
+    "我會害差",
+    "變態！",
+    "不要看啦",
+    "轉過去喔",
+    "煩耶！",
+    "看什麼!?沒看過你媽的是不是？",
+    "你自己也有奶頭啊",
+    "沒事，只是胸部而已",
+    "老娘沒在怕的"
+  ],
   rewardDefeat: [
     "我放棄了，要就快點吧",
     "早知道今天不要來...",
@@ -43,6 +55,7 @@ const campaignRewardResponses = [
 const campaignParameters = new URLSearchParams(window.location.search);
 const campaignLevelCount = Number(campaignParameters.get("levels"));
 let activeCampaign;
+const readyCampaignExposureReplies = new Set();
 
 if (campaignParameters.get("scenario") === campaignScenario &&
     (campaignMilestones.includes(campaignLevelCount) ||
@@ -226,6 +239,7 @@ function startCampaignLevel(levels, index, version = 2, completedLevels = []) {
     saveResults: false
   };
   activeCampaign = { version, levels, index, completedLevels };
+  readyCampaignExposureReplies.clear();
   document.body.classList.remove("campaign-reward");
   playerThrows = {};
   roundNumber = 0;
@@ -307,6 +321,14 @@ function validateCampaignState(state) {
             (!Array.isArray(level.summaryLines) || level.summaryLines.some(line => typeof line !== "string"))))))) {
     throw Error("Invalid campaign level summary");
   }
+  if (state.exposureReplies !== undefined) {
+    const exposure = state.exposureReplies;
+    if (!exposure || !Number.isInteger(exposure.round) || exposure.round < 1 ||
+        exposure.round > state.roundNumber || !Array.isArray(exposure.participantIds) ||
+        exposure.participantIds.some(id => !Number.isInteger(id) || id < 2 || id > state.participants.length)) {
+      throw Error("Invalid campaign exposure replies");
+    }
+  }
   if (state.reward !== undefined) {
     if (legacy || state.index !== count - 1 || !state.participants[0].equipment.length ||
         state.participants.slice(1).some(person => person.equipment.length > 0)) {
@@ -340,6 +362,10 @@ function restoreCampaignState(state) {
   });
   roundNumber = state.roundNumber;
   roundHistory = state.roundHistory;
+  if (state.exposureReplies?.round === roundNumber) {
+    activeCampaign.exposureReplies = state.exposureReplies;
+    state.exposureReplies.participantIds.forEach(id => readyCampaignExposureReplies.add(id));
+  }
   for (const person of participants) {
     const fist = state.playerThrows?.[person.id];
     if (["rock", "paper", "scissors"].includes(fist)) playerThrows[person.id] = fist;
@@ -553,11 +579,34 @@ function sampleCampaignStageReplies(saved = {}) {
   }));
 }
 
+function prepareCampaignExposureReply(participant) {
+  const campaign = activeCampaign;
+  if (!campaign || campaign.reward || participant.controlled ||
+      getInternationalParticipantIdentity(participant.avatar)) return;
+
+  if (campaign.exposureReplies?.round !== roundNumber) {
+    campaign.exposureReplies = { round: roundNumber, participantIds: [] };
+    readyCampaignExposureReplies.clear();
+  }
+  const exposure = campaign.exposureReplies;
+  if (!exposure.participantIds.includes(participant.id)) exposure.participantIds.push(participant.id);
+
+  return () => {
+    if (activeCampaign !== campaign || campaign.reward || roundNumber !== exposure.round) return;
+    readyCampaignExposureReplies.add(participant.id);
+    updateStageStatus();
+  };
+}
+
 function getCampaignStageResponse(opponent) {
   if (!opponent?.responseChoices || opponent.controlled ||
       getInternationalParticipantIdentity(opponent.avatar)) return "";
 
-  const situation = getCampaignStageSituation(opponent, participants[0], roundHistory);
+  const exposureReady = activeCampaign?.exposureReplies?.round === roundNumber &&
+    readyCampaignExposureReplies.has(opponent.id) && !opponent.eliminated &&
+    opponent.equipment.length > 0 && participants[0].equipment.length > 0;
+  const situation = exposureReady ? "upperExposure" :
+    getCampaignStageSituation(opponent, participants[0], roundHistory);
   return campaignStageReplies[situation]?.[opponent.responseChoices[situation]] ?? "";
 }
 
