@@ -6213,6 +6213,16 @@ function updateStageStatus() {
     if (participant) {
       const penalty = participant.eliminated || eliminatedTeamIds?.has(participant.teamId) ? roundPenalty : "";
       updateStagePenalty(line.closest(".participant-stage__person"), participant, penalty);
+      if (scenarioGameActive) {
+        const text = getCampaignStageResponse(participant);
+        const existing = line.parentElement.querySelector(".campaign-stage__response");
+        if (text && existing?.textContent !== text) {
+          existing?.remove();
+          line.parentElement.appendChild(createCampaignStageResponse(text));
+        } else if (!text) {
+          existing?.remove();
+        }
+      }
     }
   });
 }

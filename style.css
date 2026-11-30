@@ -567,7 +567,12 @@ body.scenario-game {
   overflow-wrap: anywhere;
 }
 
-.campaign-reward__response {
+.participant-stage__status:has(.campaign-stage__response) {
+  height: auto;
+  min-height: 36px;
+}
+
+.campaign-stage__response {
   margin-top: 4px;
   padding: 4px 6px;
   border: 1px solid #b8b8b8;
