@@ -74,8 +74,12 @@ if (campaignParameters.get("scenario") === campaignScenario &&
       (campaignParameters.has("restore") && isLegacyCampaignCount(campaignLevelCount)))) {
   scenarioGameActive = true;
   document.body.classList.add("scenario-game");
-  const levels = createCampaignLevels(campaignMilestones.includes(campaignLevelCount) ? campaignLevelCount : 5);
-  startCampaignLevel(levels, 0);
+  const frame = window.frameElement;
+  if (!frame?.hasAttribute("data-restore-save")) {
+    const levels = createCampaignLevels(campaignMilestones.includes(campaignLevelCount) ? campaignLevelCount : 5);
+    startCampaignLevel(levels, 0);
+  }
+  frame?.dispatchEvent(new Event("campaign-ready"));
 } else {
   initScenarioMenu();
 }
@@ -149,32 +153,45 @@ function initScenarioMenu() {
     }
     url.hash = "";
     exportButton.disabled = true;
-    status.textContent = "";
+    status.textContent = saved ? "正在匯入闖關紀錄…" : "正在載入劇本…";
 
     resizeObserver?.disconnect();
     const frame = document.createElement("iframe");
     frame.title = "闖關模式";
-    frame.addEventListener("load", () => {
-      if (scenarioGame.firstElementChild !== frame) return;
+    frame.toggleAttribute("data-restore-save", !!saved);
+    frame.style.height = "0px";
+    let connected = false;
+
+    const connect = () => {
+      if (connected || scenarioGame.firstElementChild !== frame) return;
       const content = frame.contentDocument?.querySelector(".container");
-      if (!content || !frame.contentWindow.exportCampaignState?.()) {
+      if (!content || typeof frame.contentWindow.exportCampaignState !== "function") {
         status.textContent = "無法載入闖關模式。";
         return;
       }
+
+      connected = true;
       if (saved) {
-        frame.contentWindow.restoreCampaignState(saved);
-        status.textContent = "已匯入闖關紀錄。";
+        try {
+          frame.contentWindow.restoreCampaignState(saved);
+        } catch {
+          status.textContent = "無法匯入闖關紀錄。";
+          return;
+        }
       }
-      exportButton.disabled = false;
 
       const resize = () => {
         const height = Math.ceil(content.getBoundingClientRect().height);
-        if (height > 0) frame.style.height = `${height}px`;
+        if (height > 0 && frame.style.height !== `${height}px`) frame.style.height = `${height}px`;
       };
       resizeObserver = new ResizeObserver(resize);
       resizeObserver.observe(content);
       resize();
-    }, { once: true });
+      exportButton.disabled = false;
+      status.textContent = saved ? "已匯入闖關紀錄。" : "";
+    };
+    frame.addEventListener("campaign-ready", connect, { once: true });
+    frame.addEventListener("load", connect, { once: true });
     frame.src = url.href;
     scenarioGame.replaceChildren(frame);
     scenarioGame.classList.toggle("hidden", !document.body.classList.contains("scenario-menu"));
