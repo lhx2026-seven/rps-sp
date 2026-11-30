@@ -68,7 +68,7 @@ const campaignOpeningReplies33To64 = [
 
 const campaignStageReplies = {
   openingAdvantage: ["我這樣，應該不會輸吧！"],
-  openingDisadvantage: ["我沒有穿很多件，不要太狠"],
+  openingDisadvantage: ["可是，我沒有穿很多件，不要太狠"],
   firstLoss: ["呃...為什麼", "可惡！居然..."],
   firstStreak: ["怎麼會這樣？", "很開心嘛"],
   firstLastItem: ["不會吧!?我就要沒了嗎", "等一下，再輸就沒了耶", "下一把讓我一下嘛"],
