@@ -19,6 +19,15 @@ function getCampaignInternationalResponse(opponent) {
   return campaignInternationalResponses.get(getInternationalParticipantIdentity(opponent.avatar)?.country);
 }
 
+const campaignStageReplies = {
+  openingAdvantage: ["我這樣，應該不會輸吧！"],
+  openingDisadvantage: ["我沒有穿很多件，不要太狠"],
+  firstLoss: ["呃...為什麼", "可惡！居然..."],
+  firstStreak: ["怎麼會這樣？", "很開心嘛"],
+  firstLastItem: ["不會吧!?我就要沒了嗎", "等一下，再輸就沒了耶", "下一把讓我一下嘛"],
+  caughtAtLastItem: ["太扯了，你運氣也太好", "不對啊，剛才不是都你輸嗎"]
+};
+
 const campaignRewardResponses = [
   "為什麼是我！",
   "拜託，可以不要選我嗎",
@@ -163,7 +172,10 @@ function createCampaignLevels(levelCount) {
   opponents.forEach((opponent, index) => {
     opponent.name = names[index];
     opponent.age = createRandomParticipantAge(opponent.avatar);
-    if (!getInternationalParticipantIdentity(opponent.avatar)) opponent.origin = drawCampaignOrigin();
+    if (!getInternationalParticipantIdentity(opponent.avatar)) {
+      opponent.origin = drawCampaignOrigin();
+      opponent.responseChoices = sampleCampaignStageReplies();
+    }
   });
   return levels;
 }
@@ -182,6 +194,7 @@ function startCampaignLevel(levels, index, version = 2, completedLevels = []) {
     avatar: participant.avatar,
     age: participant.age,
     origin: participant.origin,
+    responseChoices: participant.responseChoices,
     winRate: participant.winRate,
     controlled: position === 0,
     initialEquipment: position === 0 ? ["外套", "上衣", "褲子", "內褲"]
@@ -300,8 +313,9 @@ function validateCampaignState(state) {
 function restoreCampaignState(state) {
   const levels = state.levels.map(opponents => opponents.map(opponent => {
     const restored = { ...opponent, winRate: Math.round(opponent.winRate) };
-    if (restored.origin === undefined && !getInternationalParticipantIdentity(restored.avatar)) {
-      restored.origin = drawCampaignOrigin();
+    if (!getInternationalParticipantIdentity(restored.avatar)) {
+      restored.origin ??= drawCampaignOrigin();
+      restored.responseChoices = sampleCampaignStageReplies(restored.responseChoices);
     }
     return restored;
   }));
@@ -434,7 +448,7 @@ function renderCampaignReward(message = "") {
       confirm.disabled = !isFull;
       document.querySelectorAll("#participantStage .campaign-reward__select input").forEach(checkbox => {
         checkbox.disabled = isFull && !checkbox.checked;
-        const response = checkbox.closest(".participant-stage__status").querySelector(".campaign-reward__response");
+        const response = checkbox.closest(".participant-stage__status").querySelector(".campaign-stage__response");
         if (response) response.hidden = !checkbox.checked;
       });
     };
@@ -496,9 +510,9 @@ function renderCampaignRewardStage({ levels, reward, current, finished, updateSe
       label.append(checkbox, document.createTextNode(` 選擇${opponent.name}`));
       status.appendChild(label);
       const nativeResponse = getCampaignInternationalResponse(opponent);
-      if (nativeResponse) status.appendChild(createCampaignRewardResponse(nativeResponse.text, nativeResponse.lang));
+      if (nativeResponse) status.appendChild(createCampaignStageResponse(nativeResponse.text, nativeResponse.lang));
     } else if (index === current) {
-      status.appendChild(createCampaignRewardResponse(internationalResponse?.text ?? reward.response, internationalResponse?.lang));
+      status.appendChild(createCampaignStageResponse(internationalResponse?.text ?? reward.response, internationalResponse?.lang));
     } else if (reward.duels[duel] === "win") {
       if (reward.revealed.includes(index)) {
         status.appendChild(element("span", campaignRewardPenalty, "participant-stage__penalty-text"));
@@ -521,8 +535,76 @@ function renderCampaignRewardStage({ levels, reward, current, finished, updateSe
 }
 
 
-function createCampaignRewardResponse(text, lang) {
-  const response = element("div", text, "campaign-reward__response");
+function sampleCampaignStageReplies(saved = {}) {
+  return Object.fromEntries(Object.entries(campaignStageReplies).map(([situation, replies]) => {
+    const index = saved?.[situation];
+    return [situation, Number.isInteger(index) && index >= 0 && index < replies.length
+      ? index : Math.floor(Math.random() * replies.length)];
+  }));
+}
+
+function getCampaignStageResponse(opponent) {
+  if (!opponent?.responseChoices || opponent.controlled ||
+      getInternationalParticipantIdentity(opponent.avatar)) return "";
+
+  const situation = getCampaignStageSituation(opponent, participants[0], roundHistory);
+  return campaignStageReplies[situation]?.[opponent.responseChoices[situation]] ?? "";
+}
+
+function getCampaignStageSituation(opponent, player, history) {
+  const opponentItems = new Set(opponent.initialEquipment);
+  const playerItems = new Set(player.initialEquipment);
+  if (!history.length) {
+    const difference = opponentItems.size - playerItems.size;
+    if (difference >= 2) return "openingAdvantage";
+    if (difference <= -2) return "openingDisadvantage";
+    return "";
+  }
+
+  let firstDefeat = false;
+  let firstStreak = false;
+  let firstAtLastItem;
+  let opponentStreak = 0;
+  let playerStreak = 0;
+  let situation = "";
+  const opponentId = String(opponent.id);
+  const playerId = String(player.id);
+
+  for (const hand of history) {
+    situation = "";
+    const opponentResult = hand.results?.[opponentId];
+    const playerResult = hand.results?.[playerId];
+    if (!firstDefeat && (opponentResult === "loss" || playerResult === "loss")) {
+      firstDefeat = true;
+      if (opponentResult === "loss" && playerResult !== "loss") situation = "firstLoss";
+    }
+
+    if (opponentResult === "loss") opponentStreak++;
+    if (opponentResult === "win") opponentStreak = 0;
+    if (playerResult === "loss") playerStreak++;
+    if (playerResult === "win") playerStreak = 0;
+    if (!firstStreak && (opponentStreak >= 2 || playerStreak >= 2)) {
+      firstStreak = true;
+      if (opponentStreak >= 2 && playerStreak < 2) situation = "firstStreak";
+    }
+
+    for (const discard of hand.equipmentDiscards || []) {
+      const id = String(discard.participantId);
+      const items = id === opponentId ? opponentItems : id === playerId ? playerItems : null;
+      if (!items?.delete(discard.equipment) || items.size !== 1) continue;
+      if (firstAtLastItem === undefined) {
+        firstAtLastItem = id;
+        if (id === opponentId) situation = "firstLastItem";
+      } else if (id === opponentId && firstAtLastItem === playerId && playerItems.size === 1) {
+        situation = "caughtAtLastItem";
+      }
+    }
+  }
+  return situation;
+}
+
+function createCampaignStageResponse(text, lang) {
+  const response = element("div", text, "campaign-stage__response");
   if (lang) response.lang = lang;
   response.setAttribute("role", "status");
   return response;
