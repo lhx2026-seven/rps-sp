@@ -1,6 +1,14 @@
 const campaignScenario = "campaign";
 const campaignMilestones = [5, 10, 15, 20];
 const campaignRewardPenalty = "插入";
+const campaignOriginWeights = new Map([
+  ["台北", 38], ["高雄", 10], ["桃園", 8],
+  ["基隆", 7.5], ["台中", 7.5], ["台南", 7.5],
+  ["新竹", 4], ["彰化", 4],
+  ["宜蘭", 2], ["雲林", 2], ["嘉義", 2], ["屏東", 2],
+  ["苗栗", 1], ["南投", 1], ["花蓮", 0.75], ["台東", 0.75],
+  ["澎湖", 0.5], ["金門", 0.5], ["馬祖", 0.5], ["美國", 0.5]
+]);
 const campaignInternationalResponses = new Map([
   ["日本", { lang: "ja", text: "無理無理、絶対無理！" }],
   ["韓國", { lang: "ko", text: "어? 내가 잘못 들었나?" }],
@@ -133,6 +141,14 @@ function initScenarioMenu() {
   }
 }
 
+function drawCampaignOrigin() {
+  let roll = Math.random() * 100;
+  for (const [origin, weight] of campaignOriginWeights) {
+    if (roll < weight) return origin;
+    roll -= weight;
+  }
+}
+
 function createCampaignLevels(levelCount) {
   const local = DEFAULT_PARTICIPANT_AVATARS.filter(avatar => !getInternationalParticipantIdentity(avatar));
   const international = DEFAULT_PARTICIPANT_AVATARS.filter(getInternationalParticipantIdentity);
@@ -147,6 +163,7 @@ function createCampaignLevels(levelCount) {
   opponents.forEach((opponent, index) => {
     opponent.name = names[index];
     opponent.age = createRandomParticipantAge(opponent.avatar);
+    if (!getInternationalParticipantIdentity(opponent.avatar)) opponent.origin = drawCampaignOrigin();
   });
   return levels;
 }
@@ -164,6 +181,7 @@ function startCampaignLevel(levels, index, version = 2, completedLevels = []) {
     name: participant.name,
     avatar: participant.avatar,
     age: participant.age,
+    origin: participant.origin,
     winRate: participant.winRate,
     controlled: position === 0,
     initialEquipment: position === 0 ? ["外套", "上衣", "褲子", "內褲"]
@@ -244,7 +262,8 @@ function validateCampaignState(state) {
           !!getInternationalParticipantIdentity(opponent.avatar) !== international ||
           typeof opponent.name !== "string" || !Number.isInteger(opponent.age) ||
           opponent.age < 18 || opponent.age > 120 || !Number.isFinite(opponent.winRate) ||
-          opponent.winRate < 0 || opponent.winRate > 100) {
+          opponent.winRate < 0 || opponent.winRate > 100 ||
+          (opponent.origin !== undefined && (international || !campaignOriginWeights.has(opponent.origin)))) {
         throw Error("Invalid campaign opponent");
       }
       used.add(opponent.avatar);
@@ -279,9 +298,13 @@ function validateCampaignState(state) {
 }
 
 function restoreCampaignState(state) {
-  const levels = state.levels.map(opponents => opponents.map(opponent => ({
-    ...opponent, winRate: Math.round(opponent.winRate)
-  })));
+  const levels = state.levels.map(opponents => opponents.map(opponent => {
+    const restored = { ...opponent, winRate: Math.round(opponent.winRate) };
+    if (restored.origin === undefined && !getInternationalParticipantIdentity(restored.avatar)) {
+      restored.origin = drawCampaignOrigin();
+    }
+    return restored;
+  }));
   startCampaignLevel(levels, state.index, state.version, state.completedLevels);
   participants.forEach((person, index) => {
     const saved = state.participants[index];
