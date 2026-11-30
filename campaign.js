@@ -19,6 +19,53 @@ function getCampaignInternationalResponse(opponent) {
   return campaignInternationalResponses.get(getInternationalParticipantIdentity(opponent.avatar)?.country);
 }
 
+const campaignOpeningReplies01To32 = [
+  "來都來了",
+  "獎金聽說很高，拚一個",
+  "不管啦！不試試怎知道不行",
+  "姐妹都說好玩，應該沒事",
+  "我才不會那麼倒楣呢",
+  "聽說玩這個很舒壓",
+  "規則看起來也還好啊",
+  "朋友說她上次也玩過",
+  "要勇敢冒險，才會有勝利的人生啊",
+  "拿到獎金就去買包包！",
+  "大家看起來有點嚴肅...",
+  "應該不會真的那樣吧？",
+  "聽說拿到獎金當下，一切都值得了",
+  "感覺有點刺激",
+  "反正又不一定會輸",
+  "報名的說明感覺很厲害",
+  "看到很好玩又有錢賺就來了",
+  "看起來沒有很可怕...是吧",
+  "很信任的朋友介紹，所以我有信心",
+  "只要不要全輸，聽說就不會怎樣",
+  "姐妹推薦的，總不會坑我吧"
+];
+
+const campaignOpeningReplies33To64 = [
+  "都這把年紀了，沒有膽小的本錢",
+  "真的很需要這筆錢",
+  "平常壓力夠大了，玩玩也好",
+  "我同事來過，說很讚",
+  "這個月卡費就靠今天了",
+  "對，我就不信邪",
+  "什麼場面我沒見過",
+  "聽說可以認識可愛的小男生就來了",
+  "有朋友說來了不會後悔",
+  "會怕就不會報名了",
+  "偶爾放縱一下也無妨",
+  "老實說，獎金真的很誘人",
+  "就當是來轉換心情",
+  "老娘心理素質很強的",
+  "不要被熟人知道就好了",
+  "當社畜也沒有比較輕鬆",
+  "我朋友玩過的說，刺激好玩",
+  "真那麼衰的話，當下海一天吧",
+  "唉，誰叫我最近手頭緊",
+  "就當是做了一件瘋狂的事"
+];
+
 const campaignStageReplies = {
   openingAdvantage: ["我這樣，應該不會輸吧！"],
   openingDisadvantage: ["我沒有穿很多件，不要太狠"],
@@ -222,7 +269,7 @@ function createCampaignLevels(levelCount) {
     opponent.age = createRandomParticipantAge(opponent.avatar);
     if (!getInternationalParticipantIdentity(opponent.avatar)) {
       opponent.origin = drawCampaignOrigin();
-      opponent.responseChoices = sampleCampaignStageReplies();
+      opponent.responseChoices = sampleCampaignStageReplies(opponent.avatar);
     }
   });
   return levels;
@@ -370,7 +417,7 @@ function restoreCampaignState(state) {
     const restored = { name, avatar, age, origin, winRate: Math.round(winRate) };
     if (!getInternationalParticipantIdentity(restored.avatar)) {
       restored.origin ??= drawCampaignOrigin();
-      restored.responseChoices = sampleCampaignStageReplies();
+      restored.responseChoices = sampleCampaignStageReplies(restored.avatar);
     }
     return restored;
   }));
@@ -602,9 +649,19 @@ function renderCampaignRewardStage({ levels, reward, current, finished, updateSe
 }
 
 
-function sampleCampaignStageReplies() {
-  return Object.fromEntries(Object.entries(campaignStageReplies).map(([situation, replies]) =>
-    [situation, Math.floor(Math.random() * replies.length)]));
+function getCampaignOpeningReplies(avatar) {
+  const number = Number(avatar?.match(/(?:^|\/)avatar-(\d{2})\.webp$/)?.[1]);
+  if (number >= 1 && number <= 32) return campaignOpeningReplies01To32;
+  if (number >= 33 && number <= 64) return campaignOpeningReplies33To64;
+  return [];
+}
+
+function sampleCampaignStageReplies(avatar) {
+  const choices = Object.entries(campaignStageReplies).map(([situation, replies]) =>
+    [situation, Math.floor(Math.random() * replies.length)]);
+  const openingReplies = getCampaignOpeningReplies(avatar);
+  if (openingReplies.length) choices.push(["opening", Math.floor(Math.random() * openingReplies.length)]);
+  return Object.fromEntries(choices);
 }
 
 function prepareCampaignExposureReply(participant, situation) {
@@ -629,7 +686,10 @@ function getCampaignStageResponse(opponent) {
     opponent.equipment.length > 0 && participants[0].equipment.length > 0;
   const situation = exposureReady ? exposure.situation :
     getCampaignStageSituation(opponent, participants[0], roundHistory);
-  return campaignStageReplies[situation]?.[opponent.responseChoices[situation]] ?? "";
+  const situationalReply = campaignStageReplies[situation]?.[opponent.responseChoices[situation]];
+  const openingReply = roundNumber === 0
+    ? getCampaignOpeningReplies(opponent.avatar)[opponent.responseChoices.opening] : undefined;
+  return [openingReply, situationalReply].filter(Boolean).join("\n");
 }
 
 function getCampaignStageSituation(opponent, player, history) {
