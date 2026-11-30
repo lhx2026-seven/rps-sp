@@ -1,6 +1,16 @@
 const campaignScenario = "campaign";
 const campaignMilestones = [5, 10, 15, 20];
 const campaignRewardPenalty = "插入";
+const campaignInternationalResponses = new Map([
+  ["日本", { lang: "ja", text: "無理無理、絶対無理！" }],
+  ["韓國", { lang: "ko", text: "어? 내가 잘못 들었나?" }],
+  ["越南", { lang: "vi", text: "Chơi lớn vậy thật à?" }],
+  ["美國", { lang: "en", text: "What!? No way!" }]
+]);
+function getCampaignInternationalResponse(opponent) {
+  return campaignInternationalResponses.get(getInternationalParticipantIdentity(opponent.avatar)?.country);
+}
+
 const campaignRewardResponses = [
   "為什麼是我！",
   "拜託，可以不要選我嗎",
@@ -378,7 +388,8 @@ function renderCampaignReward(message = "") {
     .map(index => levels[index][0].name);
   const rewardComplete = finished && reward.revealed.length === penalizedNames.length;
   const current = reward.locked && !finished ? reward.selected[reward.duels.length] : -1;
-  if (current >= 0 && !reward.response) {
+  const internationalResponse = current >= 0 ? getCampaignInternationalResponse(levels[current][0]) : undefined;
+  if (current >= 0 && !internationalResponse && !reward.response) {
     reward.response = campaignRewardResponses[Math.floor(Math.random() * campaignRewardResponses.length)];
   }
   document.body.classList.add("campaign-reward");
@@ -400,6 +411,8 @@ function renderCampaignReward(message = "") {
       confirm.disabled = !isFull;
       document.querySelectorAll("#participantStage .campaign-reward__select input").forEach(checkbox => {
         checkbox.disabled = isFull && !checkbox.checked;
+        const response = checkbox.closest(".participant-stage__status").querySelector(".campaign-reward__response");
+        if (response) response.hidden = !checkbox.checked;
       });
     };
     confirm.addEventListener("click", () => {
@@ -428,11 +441,11 @@ function renderCampaignReward(message = "") {
   }
   operationList.appendChild(controls);
 
-  renderCampaignRewardStage({ levels, reward, current, finished, updateSelection });
+  renderCampaignRewardStage({ levels, reward, current, finished, updateSelection, internationalResponse });
   updateSelection?.();
 }
 
-function renderCampaignRewardStage({ levels, reward, current, finished, updateSelection }) {
+function renderCampaignRewardStage({ levels, reward, current, finished, updateSelection, internationalResponse }) {
   const cast = levels.map(([opponent], index) => ({ ...opponent, id: index + 1 }));
   const stage = renderStage({ cast, renderStatus });
   if (stage.nextElementSibling !== operationList) operationList.before(stage);
@@ -459,10 +472,10 @@ function renderCampaignRewardStage({ levels, reward, current, finished, updateSe
       });
       label.append(checkbox, document.createTextNode(` 選擇${opponent.name}`));
       status.appendChild(label);
+      const nativeResponse = getCampaignInternationalResponse(opponent);
+      if (nativeResponse) status.appendChild(createCampaignRewardResponse(nativeResponse.text, nativeResponse.lang));
     } else if (index === current) {
-      const response = element("div", reward.response, "campaign-reward__response");
-      response.setAttribute("role", "status");
-      status.appendChild(response);
+      status.appendChild(createCampaignRewardResponse(internationalResponse?.text ?? reward.response, internationalResponse?.lang));
     } else if (reward.duels[duel] === "win") {
       if (reward.revealed.includes(index)) {
         status.appendChild(element("span", campaignRewardPenalty, "participant-stage__penalty-text"));
@@ -484,6 +497,13 @@ function renderCampaignRewardStage({ levels, reward, current, finished, updateSe
   }
 }
 
+
+function createCampaignRewardResponse(text, lang) {
+  const response = element("div", text, "campaign-reward__response");
+  if (lang) response.lang = lang;
+  response.setAttribute("role", "status");
+  return response;
+}
 
 function playCampaignRewardDuel(fist) {
   const { levels, reward } = activeCampaign;
