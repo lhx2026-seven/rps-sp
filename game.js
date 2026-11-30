@@ -6282,7 +6282,8 @@ function getStageParticipantCaption(participant) {
 
   const age = normalizeParticipantAge(participant.age);
   const country = getInternationalParticipantIdentity(participant.avatar)?.country;
-  return [participant.name, age === "" ? "" : `${age}歲`, country ? `來自${country}` : ""]
+  const location = country ? `來自${country}` : participant.origin ? `${participant.origin}人` : "";
+  return [participant.name, age === "" ? "" : `${age}歲`, location]
     .filter(part => part !== "").join("，");
 }
 
