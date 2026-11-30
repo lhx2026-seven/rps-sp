@@ -475,7 +475,7 @@ function validateCampaignReward(reward, count) {
 
 function getCampaignRewardEnding(wins, opponents) {
   if (wins === 0) return "闖關結束。也太慘，最後關頭飲恨...";
-  if (opponents === 1) return "獎懲關結束。";
+  if (opponents === 1) return "恭喜破關！開心嗎？";
   return wins === opponents ? "恭喜破關。希望這是個美好的回憶！" : "恭喜破關。開心嗎？";
 }
 
