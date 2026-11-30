@@ -568,8 +568,14 @@ body.scenario-game {
 }
 
 .campaign-reward__response {
+  margin-top: 4px;
+  padding: 4px 6px;
+  border: 1px solid #b8b8b8;
+  border-radius: 6px;
+  background: #fff;
+  color: #000;
   font-weight: 700;
-  color: #9c2431;
+  text-align: left;
   overflow-wrap: anywhere;
 }
 
