@@ -689,7 +689,7 @@ function getCampaignStageResponse(opponent) {
   const situationalReply = campaignStageReplies[situation]?.[opponent.responseChoices[situation]];
   const openingReply = roundNumber === 0
     ? getCampaignOpeningReplies(opponent.avatar)[opponent.responseChoices.opening] : undefined;
-  return [openingReply, situationalReply].filter(Boolean).join("\n");
+  return [openingReply, situationalReply].filter(Boolean).join("...");
 }
 
 function getCampaignStageSituation(opponent, player, history) {
