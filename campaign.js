@@ -257,10 +257,16 @@ function startCampaignLevel(levels, index, version = 2, completedLevels = []) {
 
 function exportCampaignState() {
   if (!activeCampaign || roundBusy) return null;
+  const { version, levels, index, completedLevels, reward } = activeCampaign;
   return {
     scenario: campaignScenario,
-    ...activeCampaign,
-    participants,
+    version,
+    levels: levels.map(opponents => opponents.map(({ name, avatar, age, origin, winRate }) =>
+      ({ name, avatar, age, origin, winRate }))),
+    index,
+    completedLevels,
+    reward: reward ? getCampaignRewardProgress(reward) : undefined,
+    participants: participants.map(({ responseChoices, ...person }) => person),
     roundNumber,
     roundHistory,
     playerThrows,
@@ -321,14 +327,6 @@ function validateCampaignState(state) {
             (!Array.isArray(level.summaryLines) || level.summaryLines.some(line => typeof line !== "string"))))))) {
     throw Error("Invalid campaign level summary");
   }
-  if (state.exposureReplies !== undefined) {
-    const exposure = state.exposureReplies;
-    if (!exposure || !Number.isInteger(exposure.round) || exposure.round < 1 ||
-        exposure.round > state.roundNumber || !Array.isArray(exposure.participantIds) ||
-        exposure.participantIds.some(id => !Number.isInteger(id) || id < 2 || id > state.participants.length)) {
-      throw Error("Invalid campaign exposure replies");
-    }
-  }
   if (state.reward !== undefined) {
     if (legacy || state.index !== count - 1 || !state.participants[0].equipment.length ||
         state.participants.slice(1).some(person => person.equipment.length > 0)) {
@@ -339,11 +337,11 @@ function validateCampaignState(state) {
 }
 
 function restoreCampaignState(state) {
-  const levels = state.levels.map(opponents => opponents.map(opponent => {
-    const restored = { ...opponent, winRate: Math.round(opponent.winRate) };
+  const levels = state.levels.map(opponents => opponents.map(({ name, avatar, age, origin, winRate }) => {
+    const restored = { name, avatar, age, origin, winRate: Math.round(winRate) };
     if (!getInternationalParticipantIdentity(restored.avatar)) {
       restored.origin ??= drawCampaignOrigin();
-      restored.responseChoices = sampleCampaignStageReplies(restored.responseChoices);
+      restored.responseChoices = sampleCampaignStageReplies();
     }
     return restored;
   }));
@@ -362,10 +360,6 @@ function restoreCampaignState(state) {
   });
   roundNumber = state.roundNumber;
   roundHistory = state.roundHistory;
-  if (state.exposureReplies?.round === roundNumber) {
-    activeCampaign.exposureReplies = state.exposureReplies;
-    state.exposureReplies.participantIds.forEach(id => readyCampaignExposureReplies.add(id));
-  }
   for (const person of participants) {
     const fist = state.playerThrows?.[person.id];
     if (["rock", "paper", "scissors"].includes(fist)) playerThrows[person.id] = fist;
@@ -374,7 +368,7 @@ function restoreCampaignState(state) {
 
   if (state.reward) {
     recordCampaignLevel();
-    activeCampaign.reward = state.reward;
+    activeCampaign.reward = getCampaignRewardProgress(state.reward);
     renderCampaignReward();
     return;
   }
@@ -425,6 +419,10 @@ function recordCampaignLevel() {
   };
 }
 
+function getCampaignRewardProgress({ selected, locked, duels, revealed, duelThrows }) {
+  return { selected, locked, duels, revealed, duelThrows };
+}
+
 function validateCampaignReward(reward, count) {
   const quota = count / 5;
   if (!reward || typeof reward.locked !== "boolean" ||
@@ -441,9 +439,7 @@ function validateCampaignReward(reward, count) {
         reward.duelThrows.length !== reward.duels.length ||
         reward.duelThrows.some(hand => hand !== null && (!hand ||
           !["rock", "paper", "scissors"].includes(hand.player) ||
-          !["rock", "paper", "scissors"].includes(hand.opponent))))) ||
-      (reward.response !== undefined &&
-        (!reward.locked || reward.duels.length === quota || !campaignRewardResponses.includes(reward.response)))) {
+          !["rock", "paper", "scissors"].includes(hand.opponent)))))) {
     throw Error("Invalid campaign reward state");
   }
 }
@@ -571,12 +567,9 @@ function renderCampaignRewardStage({ levels, reward, current, finished, updateSe
 }
 
 
-function sampleCampaignStageReplies(saved = {}) {
-  return Object.fromEntries(Object.entries(campaignStageReplies).map(([situation, replies]) => {
-    const index = saved?.[situation];
-    return [situation, Number.isInteger(index) && index >= 0 && index < replies.length
-      ? index : Math.floor(Math.random() * replies.length)];
-  }));
+function sampleCampaignStageReplies() {
+  return Object.fromEntries(Object.entries(campaignStageReplies).map(([situation, replies]) =>
+    [situation, Math.floor(Math.random() * replies.length)]));
 }
 
 function prepareCampaignExposureReply(participant) {
