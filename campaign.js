@@ -97,6 +97,12 @@ const campaignStageReplies = {
     "我要怎麼回去面對家人啦",
     "算了，就當做善事吧"
   ],
+  rewardSelected: [
+    "為什麼是我！",
+    "拜託，可以不要選我嗎",
+    "輸了...真的要那個嗎",
+    "這把贏了就沒事了吧"
+  ],
   rewardDefeat: [
     "我放棄了，要就快點吧",
     "早知道今天不要來...",
@@ -105,12 +111,6 @@ const campaignStageReplies = {
   ]
 };
 
-const campaignRewardResponses = [
-  "為什麼是我！",
-  "拜託，可以不要選我嗎",
-  "輸了...真的要那個嗎",
-  "這把贏了就沒事了吧"
-];
 const campaignParameters = new URLSearchParams(window.location.search);
 const campaignLevelCount = Number(campaignParameters.get("levels"));
 let activeCampaign;
@@ -537,10 +537,6 @@ function renderCampaignReward(message = "") {
     .map(index => levels[index][0].name);
   const rewardComplete = finished && reward.revealed.length === penalizedNames.length;
   const current = reward.locked && !finished ? reward.selected[reward.duels.length] : -1;
-  const internationalResponse = current >= 0 ? getCampaignInternationalResponse(levels[current][0]) : undefined;
-  if (current >= 0 && !internationalResponse && !reward.response) {
-    reward.response = campaignRewardResponses[Math.floor(Math.random() * campaignRewardResponses.length)];
-  }
   document.body.classList.add("campaign-reward");
   document.getElementById("operationHeading").textContent = "獎懲關";
   resultPanel.classList.add("hidden");
@@ -590,11 +586,11 @@ function renderCampaignReward(message = "") {
   }
   operationList.appendChild(controls);
 
-  renderCampaignRewardStage({ levels, reward, current, finished, updateSelection, internationalResponse });
+  renderCampaignRewardStage({ levels, reward, current, finished, updateSelection });
   updateSelection?.();
 }
 
-function renderCampaignRewardStage({ levels, reward, current, finished, updateSelection, internationalResponse }) {
+function renderCampaignRewardStage({ levels, reward, current, finished, updateSelection }) {
   const cast = levels.map(([opponent], index) => ({ ...opponent, id: index + 1 }));
   const stage = renderStage({ cast, renderStatus });
   if (stage.nextElementSibling !== operationList) operationList.before(stage);
@@ -609,6 +605,8 @@ function renderCampaignRewardStage({ levels, reward, current, finished, updateSe
     const index = opponent.id - 1;
     status.appendChild(element("div", `第 ${index + 1} 關 · 剩 0 件`));
     const duel = reward.selected.indexOf(index);
+    const nativeResponse = getCampaignInternationalResponse(opponent);
+    const selectionReply = nativeResponse?.text ?? campaignStageReplies.rewardSelected[opponent.responseChoices?.rewardSelected];
     if (!reward.locked) {
       const label = element("label", undefined, "campaign-reward__select");
       const checkbox = element("input");
@@ -621,10 +619,9 @@ function renderCampaignRewardStage({ levels, reward, current, finished, updateSe
       });
       label.append(checkbox, document.createTextNode(` 選擇${opponent.name}`));
       status.appendChild(label);
-      const nativeResponse = getCampaignInternationalResponse(opponent);
-      if (nativeResponse) status.appendChild(createCampaignStageResponse(nativeResponse.text, nativeResponse.lang));
+      if (selectionReply) status.appendChild(createCampaignStageResponse(selectionReply, nativeResponse?.lang));
     } else if (index === current) {
-      status.appendChild(createCampaignStageResponse(internationalResponse?.text ?? reward.response, internationalResponse?.lang));
+      if (selectionReply) status.appendChild(createCampaignStageResponse(selectionReply, nativeResponse?.lang));
     } else if (reward.duels[duel] === "win") {
       if (reward.revealed.includes(index)) {
         status.appendChild(element("span", campaignRewardPenalty, "participant-stage__penalty-text"));
@@ -769,7 +766,6 @@ function playCampaignRewardDuel(fist) {
   reward.duelThrows ||= Array(reward.duels.length).fill(null);
   reward.duelThrows.push({ player: fist, opponent: opponentFist });
   reward.duels.push(result);
-  delete reward.response;
   renderCampaignReward(`${detail}　${result === "win" ? "我獲勝" : "對手獲勝"}。`);
 }
 
