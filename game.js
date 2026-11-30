@@ -5909,8 +5909,10 @@ function queueGameEffect(kind, text, participant) {
   const stageImage = isOnStage(participant)
     ? getStageImage(participant)
     : "";
+  const onComplete = scenarioGameActive && kind === "upperExposure"
+    ? prepareCampaignExposureReply(participant) : undefined;
   gameEffectQueue.push({
-    kind, text, name: getParticipantDisplayName(participant), avatar,
+    kind, text, name: getParticipantDisplayName(participant), avatar, onComplete,
     fullbody: stageImage !== avatar ? stageImage : ""
   });
   if (gameEffectScheduled) return;
@@ -5998,6 +6000,7 @@ function playNextGameEffect() {
   setTimeout(() => {
     overlay.remove();
     gameEffectPlaying = false;
+    event.onComplete?.();
     playNextGameEffect();
   }, durationMs);
 }
