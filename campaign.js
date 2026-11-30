@@ -38,6 +38,18 @@ const campaignStageReplies = {
     "沒事，只是胸部而已",
     "老娘沒在怕的"
   ],
+  lowerExposure: [
+    "我的不好看啦...",
+    "我會害差",
+    "色狼！",
+    "走開啦！變態",
+    "再看把你眼睛挖出來！",
+    "你可以不要看著我硬嗎？",
+    "把你下面壓下去啦！",
+    "很色耶",
+    "我要怎麼回去面對家人啦",
+    "算了，就當做善事吧"
+  ],
   rewardDefeat: [
     "我放棄了，要就快點吧",
     "早知道今天不要來...",
@@ -55,7 +67,7 @@ const campaignRewardResponses = [
 const campaignParameters = new URLSearchParams(window.location.search);
 const campaignLevelCount = Number(campaignParameters.get("levels"));
 let activeCampaign;
-const readyCampaignExposureReplies = new Set();
+const readyCampaignExposureReplies = new Map();
 
 if (campaignParameters.get("scenario") === campaignScenario &&
     (campaignMilestones.includes(campaignLevelCount) ||
@@ -572,21 +584,15 @@ function sampleCampaignStageReplies() {
     [situation, Math.floor(Math.random() * replies.length)]));
 }
 
-function prepareCampaignExposureReply(participant) {
+function prepareCampaignExposureReply(participant, situation) {
   const campaign = activeCampaign;
   if (!campaign || campaign.reward || participant.controlled ||
       getInternationalParticipantIdentity(participant.avatar)) return;
 
-  if (campaign.exposureReplies?.round !== roundNumber) {
-    campaign.exposureReplies = { round: roundNumber, participantIds: [] };
-    readyCampaignExposureReplies.clear();
-  }
-  const exposure = campaign.exposureReplies;
-  if (!exposure.participantIds.includes(participant.id)) exposure.participantIds.push(participant.id);
-
+  const round = roundNumber;
   return () => {
-    if (activeCampaign !== campaign || campaign.reward || roundNumber !== exposure.round) return;
-    readyCampaignExposureReplies.add(participant.id);
+    if (activeCampaign !== campaign || campaign.reward || roundNumber !== round) return;
+    readyCampaignExposureReplies.set(participant.id, { round, situation });
     updateStageStatus();
   };
 }
@@ -595,10 +601,10 @@ function getCampaignStageResponse(opponent) {
   if (!opponent?.responseChoices || opponent.controlled ||
       getInternationalParticipantIdentity(opponent.avatar)) return "";
 
-  const exposureReady = activeCampaign?.exposureReplies?.round === roundNumber &&
-    readyCampaignExposureReplies.has(opponent.id) && !opponent.eliminated &&
+  const exposure = readyCampaignExposureReplies.get(opponent.id);
+  const exposureReady = exposure?.round === roundNumber && !opponent.eliminated &&
     opponent.equipment.length > 0 && participants[0].equipment.length > 0;
-  const situation = exposureReady ? "upperExposure" :
+  const situation = exposureReady ? exposure.situation :
     getCampaignStageSituation(opponent, participants[0], roundHistory);
   return campaignStageReplies[situation]?.[opponent.responseChoices[situation]] ?? "";
 }

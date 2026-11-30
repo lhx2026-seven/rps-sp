@@ -5909,8 +5909,8 @@ function queueGameEffect(kind, text, participant) {
   const stageImage = isOnStage(participant)
     ? getStageImage(participant)
     : "";
-  const onComplete = scenarioGameActive && kind === "upperExposure"
-    ? prepareCampaignExposureReply(participant) : undefined;
+  const onComplete = scenarioGameActive && (kind === "upperExposure" || kind === "lowerExposure")
+    ? prepareCampaignExposureReply(participant, kind) : undefined;
   gameEffectQueue.push({
     kind, text, name: getParticipantDisplayName(participant), avatar, onComplete,
     fullbody: stageImage !== avatar ? stageImage : ""
