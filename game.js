@@ -5210,10 +5210,10 @@ function getInitialEquipmentForAvatar(avatar) {
 
 // Fixed identity details for the additional international characters.
 const INTERNATIONAL_PARTICIPANT_IDENTITIES = Object.freeze({
-  "avatar-jp": Object.freeze({ nationality: "日本人", surname: "佐藤", minAge: 22, maxAge: 30 }),
-  "avatar-kr": Object.freeze({ nationality: "韓國人", surname: "金", minAge: 22, maxAge: 30 }),
-  "avatar-vn": Object.freeze({ nationality: "越南人", surname: "阮", minAge: 22, maxAge: 30 }),
-  "avatar-us": Object.freeze({ nationality: "美國白人", surname: "史密斯", minAge: 22, maxAge: 30 })
+  "avatar-jp": Object.freeze({ nationality: "日本人", country: "日本", surname: "佐藤", minAge: 22, maxAge: 30 }),
+  "avatar-kr": Object.freeze({ nationality: "韓國人", country: "韓國", surname: "金", minAge: 22, maxAge: 30 }),
+  "avatar-vn": Object.freeze({ nationality: "越南人", country: "越南", surname: "阮", minAge: 22, maxAge: 30 }),
+  "avatar-us": Object.freeze({ nationality: "美國白人", country: "美國", surname: "史密斯", minAge: 22, maxAge: 30 })
 });
 
 function getInternationalParticipantIdentity(avatar) {
@@ -6277,6 +6277,15 @@ function enableStagePortraitZoom(portrait, image) {
   });
 }
 
+function getStageParticipantCaption(participant) {
+  if (!scenarioGameActive) return getParticipantDisplayName(participant);
+
+  const age = normalizeParticipantAge(participant.age);
+  const country = getInternationalParticipantIdentity(participant.avatar)?.country;
+  return [participant.name, age, country ? `來自${country}` : ""]
+    .filter(part => part !== "").join("，");
+}
+
 function renderStage({ cast, renderStatus } = {}) {
   let stage = document.getElementById("participantStage");
   if (!stage) {
@@ -6342,7 +6351,7 @@ function renderStage({ cast, renderStatus } = {}) {
       statusLine.dataset.participantId = String(p.id);
       status.append(statusLine, element("div", undefined, "participant-stage__status-reserved"));
     }
-    figure.append(portrait, element("figcaption", getParticipantDisplayName(p)), status);
+    figure.append(portrait, element("figcaption", getStageParticipantCaption(p)), status);
     track.appendChild(figure);
   });
   stage.append(header, track);
