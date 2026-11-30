@@ -154,6 +154,8 @@ function initScenarioMenu() {
 
   scenarioSetup.addEventListener("submit", event => {
     event.preventDefault();
+    if (scenarioGame.firstElementChild &&
+        !window.confirm("目前已有劇本。開啟新劇本會取代目前進度，確定要繼續嗎？")) return;
     openCampaign(Number(levelSelect.value));
   });
 
