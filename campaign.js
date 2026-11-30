@@ -473,6 +473,12 @@ function validateCampaignReward(reward, count) {
   }
 }
 
+function getCampaignRewardEnding(wins, opponents) {
+  if (wins === 0) return "闖關結束。也太慘，最後關頭飲恨...";
+  if (opponents === 1) return "獎懲關結束。";
+  return wins === opponents ? "恭喜破關。希望這是個美好的回憶！" : "恭喜破關。開心嗎？";
+}
+
 function renderCampaignReward(message = "") {
   const { levels, reward } = activeCampaign;
   const quota = levels.length / 5;
@@ -524,7 +530,7 @@ function renderCampaignReward(message = "") {
     controls.appendChild(throws);
   } else {
     controls.appendChild(element("p", rewardComplete
-      ? "獎懲關結束。"
+      ? getCampaignRewardEnding(penalizedNames.length, quota)
       : `恭喜，${penalizedNames.join("、")}將接受處罰`));
     if (rewardComplete) controls.appendChild(renderCampaignSummary());
   }
