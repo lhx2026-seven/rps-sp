@@ -6230,61 +6230,117 @@ function updateStageStatus() {
   });
 }
 
+function openStagePortraitZoom(portrait, image, point) {
+  if (!portrait.isConnected || !image.naturalWidth || !image.naturalHeight) return;
+
+  let host = document;
+  try {
+    host = window.parent.document;
+  } catch {
+    // Cross-origin embeds keep the viewer in their own window.
+  }
+
+  const previous = host.querySelector(".stage-portrait-dialog");
+  if (previous?.open) return;
+
+  const bounds = image.getBoundingClientRect();
+  const zoom = 5 * Math.min(bounds.width / image.naturalWidth, bounds.height / image.naturalHeight);
+  const width = Math.round(image.naturalWidth * zoom);
+  const height = Math.round(image.naturalHeight * zoom);
+  if (!width || !height) return;
+
+  const dialog = host.createElement("dialog");
+  dialog.className = "stage-portrait-dialog";
+  dialog.setAttribute("aria-label", `${image.alt}，人像放大 5 倍`);
+
+  const close = host.createElement("button");
+  close.type = "button";
+  close.className = "stage-portrait-dialog__close";
+  close.textContent = "關閉";
+  close.addEventListener("click", () => dialog.close());
+
+  const viewport = host.createElement("div");
+  viewport.className = "stage-portrait-dialog__viewport";
+  viewport.tabIndex = 0;
+  viewport.setAttribute("aria-label", "放大人像，可拖曳或捲動查看");
+
+  const canvas = host.createElement("div");
+  canvas.className = "stage-portrait-dialog__canvas";
+  const enlarged = host.createElement("img");
+  enlarged.src = image.currentSrc || image.src;
+  enlarged.alt = image.alt;
+  enlarged.width = width;
+  enlarged.height = height;
+  enlarged.draggable = false;
+  canvas.appendChild(enlarged);
+  viewport.appendChild(canvas);
+  dialog.append(viewport, close);
+  host.body.appendChild(dialog);
+  dialog.addEventListener("close", () => {
+    dialog.remove();
+    portrait.focus({ preventScroll: true });
+  }, { once: true });
+  dialog.showModal();
+  close.focus({ preventScroll: true });
+
+  const sourceLeft = bounds.left + (bounds.width - width / 5) / 2;
+  const sourceTop = bounds.top + (bounds.height - height / 5) / 2;
+  const targetX = point ? Math.max(0, Math.min(width, (point.clientX - sourceLeft) * 5)) : width / 2;
+  const targetY = point ? Math.max(0, Math.min(height, (point.clientY - sourceTop) * 5)) : height / 2;
+  viewport.scrollLeft = enlarged.offsetLeft + targetX - viewport.clientWidth / 2;
+  viewport.scrollTop = enlarged.offsetTop + targetY - viewport.clientHeight / 2;
+
+  let drag;
+  viewport.addEventListener("pointerdown", event => {
+    if (event.pointerType === "touch" || event.button !== 0 || event.target !== enlarged) return;
+    event.preventDefault();
+    drag = { x: event.clientX, y: event.clientY, left: viewport.scrollLeft, top: viewport.scrollTop };
+    viewport.setPointerCapture(event.pointerId);
+  });
+  viewport.addEventListener("pointermove", event => {
+    if (!drag) return;
+    viewport.scrollLeft = drag.left + drag.x - event.clientX;
+    viewport.scrollTop = drag.top + drag.y - event.clientY;
+  });
+  viewport.addEventListener("lostpointercapture", () => { drag = undefined; });
+}
+
 function enableStagePortraitZoom(portrait, image) {
-  const zoom = ({clientX, clientY}) => {
-    const bounds = portrait.getBoundingClientRect();
-    const x = Math.max(0, Math.min(bounds.width, clientX - bounds.left));
-    const y = Math.max(0, Math.min(bounds.height, clientY - bounds.top));
-    portrait.style.setProperty("--portrait-zoom-origin", `${x}px ${y}px`);
-    portrait.classList.add("is-zoomed");
-  };
-  const reset = () => portrait.classList.remove("is-zoomed");
-  const zoomWithMouse = event => {
-    if (event.pointerType === "mouse" && image.naturalWidth) zoom(event);
-  };
-  const resetMouseZoom = event => {
-    if (event.pointerType === "mouse") reset();
-  };
-  portrait.addEventListener("pointerenter", zoomWithMouse);
-  portrait.addEventListener("pointermove", zoomWithMouse);
-  portrait.addEventListener("pointerleave", resetMouseZoom);
-  portrait.addEventListener("pointercancel", resetMouseZoom);
+  portrait.tabIndex = 0;
+  portrait.setAttribute("role", "button");
+  portrait.setAttribute("aria-label", `放大人像：${image.alt}`);
+  image.draggable = false;
+
+  portrait.addEventListener("click", event => {
+    openStagePortraitZoom(portrait, image, event.detail ? event : null);
+  });
+  portrait.addEventListener("keydown", event => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    openStagePortraitZoom(portrait, image);
+  });
 
   let touchStart;
   let holdTimer;
-  let touchZoomed = false;
-  const resetTouchZoom = () => {
+  const resetHold = () => {
     clearTimeout(holdTimer);
     touchStart = undefined;
-    if (touchZoomed) reset();
-    touchZoomed = false;
   };
 
   portrait.addEventListener("touchstart", event => {
-    resetTouchZoom();
+    resetHold();
     if (event.touches.length !== 1 || !image.naturalWidth) return;
     touchStart = event.touches[0];
-    holdTimer = setTimeout(() => {
-      touchZoomed = true;
-      zoom(touchStart);
-    }, 400);
-  }, {passive: true});
+    holdTimer = setTimeout(() => openStagePortraitZoom(portrait, image, touchStart), 400);
+  }, { passive: true });
   portrait.addEventListener("touchmove", event => {
     if (!touchStart) return;
     const touch = event.touches[0];
-    if (event.touches.length !== 1 || touch.identifier !== touchStart.identifier) {
-      resetTouchZoom();
-      return;
-    }
-    if (touchZoomed) {
-      if (event.cancelable) event.preventDefault();
-      zoom(touch);
-    } else if (Math.hypot(touch.clientX - touchStart.clientX, touch.clientY - touchStart.clientY) > 8) {
-      resetTouchZoom();
-    }
-  }, {passive: false});
-  portrait.addEventListener("touchend", resetTouchZoom);
-  portrait.addEventListener("touchcancel", resetTouchZoom);
+    if (event.touches.length !== 1 || touch.identifier !== touchStart.identifier ||
+        Math.hypot(touch.clientX - touchStart.clientX, touch.clientY - touchStart.clientY) > 8) resetHold();
+  }, { passive: true });
+  portrait.addEventListener("touchend", resetHold);
+  portrait.addEventListener("touchcancel", resetHold);
   portrait.addEventListener("contextmenu", event => {
     if (touchStart) event.preventDefault();
   });
