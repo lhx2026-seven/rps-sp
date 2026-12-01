@@ -240,8 +240,7 @@ function buildDominationStage() {
       avatar: opponent.avatar, age: opponent.age, origin: opponent.origin, group,
       onStage: true,
       stageImage: hidden ? opponent.avatar.replace("/profile/", "/fullbody/") : undefined,
-      opponent, hidden, choices: sampleCampaignStageReplies(opponent.avatar),
-      wardrobeSize: getInitialEquipmentForAvatar(opponent.avatar).length
+      opponent, hidden, choices: sampleCampaignStageReplies(opponent.avatar)
     };
   }));
   const stage = renderStage({ cast: dominationCast, renderStatus() {} });
@@ -264,7 +263,8 @@ function refreshDominationStage(current) {
     const status = figure.querySelector(".participant-stage__status");
     const { wins, losses } = getDominationRecord(opponent);
     const stripped = isDominationStripped(opponent, current);
-    const details = [`${wins} 勝 ${losses} 敗`, `剩 ${stripped ? 0 : participant.wardrobeSize} 件`];
+    const details = [`對手戰績 ${wins} 勝 ${losses} 敗`];
+    if (stripped) details.push("脫光全裸");
     if (opponent.quit) details.push("已退場");
     const reply = getDominationReply(participant, current);
     const canQuit = !finished && !current && stripped && !opponent.quit;
