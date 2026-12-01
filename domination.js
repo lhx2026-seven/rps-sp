@@ -267,9 +267,9 @@ function renderDominationResults(controls, local, international) {
 
   const results = element("ul", undefined, "domination-results");
   results.append(
-    element("li", `我的總戰績：${wins} 勝 ${total - wins} 敗（${total} 場）`),
-    element("li", `輸 3～4 輪的對手：${threeToFourLosses} 人`),
-    element("li", `輸 5 輪的對手：${fiveLosses.length} 人`)
+    element("li", `總戰績：${wins}勝${total - wins}敗，共${total}把`),
+    element("li", `5戰3勝：${threeToFourLosses}人`),
+    element("li", `5戰全勝：${fiveLosses.length}人`)
   );
   controls.appendChild(results);
 
