@@ -651,7 +651,7 @@ body.scenario-game {
   display: none;
 }
 
-.domination-game .participant-stage__track:has(.domination-quit) .domination-stage__actions {
+.domination-game .participant-stage__track:has(.domination-stage__actions:not(:empty)) .domination-stage__actions {
   display: grid;
   place-items: center;
   min-height: 42px;
