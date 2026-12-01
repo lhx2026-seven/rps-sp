@@ -229,7 +229,7 @@ function renderDomination(message = "") {
   const description = dominationTrack.nextElementSibling;
   const english = phase === "international" && round === 5;
   const context = finished ? "" : round === 3 ? "從這一輪起，累計達3敗的人，要把衣服脫光" :
-    round === 5 ? (english ? "Four losses in a row? Watch out. If you lose all five rounds, you’re getting penetrated next." :
+    round === 5 ? (english ? "Watch out, girls with 4 losses. If you lose all 5 rounds, you will get penetrated." :
       "四連敗的請小心，如果5輪全輸的話，等一下就要被放進去") : "";
   description.textContent = context;
   description.hidden = !context;
