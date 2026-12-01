@@ -37,7 +37,7 @@ function createDominationRoster(group) {
     return {
       avatar,
       name: hidden?.name ?? names[index],
-      age: hidden ? "" : createRandomParticipantAge(avatar),
+      age: createDominationAge(avatar),
       origin: group === "local" ? drawCampaignOrigin() : "",
       hands: [],
       quit: false,
@@ -49,6 +49,11 @@ function createDominationRoster(group) {
 function getDominationHiddenIdentity(avatar) {
   const code = avatar.match(/^assets\/hidden\/profile\/avatar-([a-z]{2})\.webp$/)?.[1];
   return dominationHiddenCast[code];
+}
+
+function createDominationAge(avatar) {
+  // Hidden opponents use the standard international age range.
+  return createRandomParticipantAge(getDominationHiddenIdentity(avatar) ? "assets/profile/avatar-jp.webp" : avatar);
 }
 
 function startDomination() {
@@ -136,7 +141,9 @@ function restoreDominationState(state) {
   // Retain only the gameplay fields. Replies and image state are transient.
   const { phase, round, local, international } = state;
   const copyRoster = roster => roster.map(({ avatar, name, age, origin, hands, quit, penalized }) => ({
-    avatar, name: getDominationHiddenIdentity(avatar)?.name ?? name, age, origin, quit, penalized,
+    avatar, name: getDominationHiddenIdentity(avatar)?.name ?? name,
+    age: age === "" && getDominationHiddenIdentity(avatar) ? createDominationAge(avatar) : age,
+    origin, quit, penalized,
     hands: hands.map(({ player, opponent }) => ({ player, opponent }))
   }));
   dominationState = {
@@ -292,7 +299,7 @@ function buildDominationStage() {
   dominationCast = groups.flatMap(group => (group === "local" ? local : international).map(opponent => {
     const hidden = getDominationHiddenIdentity(opponent.avatar);
     return {
-      id: opponent.avatar, name: hidden ? `${opponent.name}，來自${hidden.country}` : opponent.name,
+      id: opponent.avatar, name: opponent.name, country: hidden?.country,
       avatar: opponent.avatar, age: opponent.age, origin: opponent.origin, group,
       onStage: true,
       stageImage: hidden ? opponent.avatar.replace("/profile/", "/fullbody/") : undefined,
