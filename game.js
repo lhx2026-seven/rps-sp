@@ -757,11 +757,8 @@ function getParticipantRoundResults(participant) {
 function createStorageControls() {
   if (!saveResultsInput) return;
 
-  storageControlPanel = document.createElement("div");
-  storageControlPanel.style.marginTop = "10px";
-  storageControlPanel.style.padding = "12px";
-  storageControlPanel.style.border = "1px solid #ddd";
-  storageControlPanel.style.borderRadius = "10px";
+  storageControlPanel = element("div", undefined, "json-storage");
+  const buttons = element("div", undefined, "json-storage__buttons");
 
   chooseFolderBtn = document.createElement("button");
   chooseFolderBtn.type = "button";
@@ -774,7 +771,6 @@ function createStorageControls() {
   const exportJsonBtn = document.createElement("button");
   exportJsonBtn.type = "button";
   exportJsonBtn.textContent = "匯出 JSON 到檔案";
-  exportJsonBtn.style.marginLeft = "8px";
 
   exportJsonBtn.addEventListener("click", function () {
     exportGameStateToFile();
@@ -783,7 +779,6 @@ function createStorageControls() {
   importJsonBtn = document.createElement("button");
   importJsonBtn.type = "button";
   importJsonBtn.textContent = "匯入 JSON 紀錄";
-  importJsonBtn.style.marginLeft = "8px";
 
   importJsonInput = document.createElement("input");
   importJsonInput.type = "file";
@@ -798,9 +793,7 @@ function createStorageControls() {
     importGameData(event);
   });
 
-  storageStatus = document.createElement("div");
-  storageStatus.className = "small";
-  storageStatus.style.marginTop = "8px";
+  storageStatus = element("div", undefined, "small json-storage__status");
 
   if (window.showDirectoryPicker) {
     storageStatus.textContent = "尚未選擇遊戲紀錄資料夾。";
@@ -810,11 +803,8 @@ function createStorageControls() {
       "iPhone/iPad：匯出後請在分享選單選「儲存到檔案」。";
   }
 
-  storageControlPanel.appendChild(chooseFolderBtn);
-  storageControlPanel.appendChild(exportJsonBtn);
-  storageControlPanel.appendChild(importJsonBtn);
-  storageControlPanel.appendChild(importJsonInput);
-  storageControlPanel.appendChild(storageStatus);
+  buttons.append(chooseFolderBtn, exportJsonBtn, importJsonBtn);
+  storageControlPanel.append(buttons, importJsonInput, storageStatus);
 
   const parent = saveResultsInput.closest(".setting-item");
 

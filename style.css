@@ -558,6 +558,23 @@ html:has(#operationPanel:not(.hidden)) { overflow-anchor: none; }
   gap: 14px;
 }
 
+.json-storage {
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+}
+
+.json-storage__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.json-storage__status:not(:empty) {
+  margin-top: 8px;
+}
+
 .scenario-setup__row {
   display: flex;
   flex-wrap: wrap;

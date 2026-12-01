@@ -263,7 +263,7 @@
       th, td { padding: 7px; }
     }
   </style>
-  <link rel="stylesheet" href="style.css?v=scenario-description-centered">
+  <link rel="stylesheet" href="style.css?v=shared-json-storage">
 </head>
 
 <body>
@@ -422,11 +422,13 @@
       </div>
 
       <form id="scenarioSetup" class="hidden">
-        <div class="scenario-setup__row scenario-setup__storage">
-          <button type="button" id="importCampaignBtn">匯入 JSON</button>
-          <button type="button" id="exportCampaignBtn" disabled>匯出 JSON</button>
+        <div class="json-storage">
+          <div class="json-storage__buttons">
+            <button type="button" id="exportCampaignBtn" disabled>匯出 JSON 到檔案</button>
+            <button type="button" id="importCampaignBtn">匯入 JSON 紀錄</button>
+          </div>
           <input type="file" id="importCampaignInput" accept=".json,application/json" hidden>
-          <span id="campaignStorageStatus" role="status"></span>
+          <div id="campaignStorageStatus" class="small json-storage__status" role="status"></div>
         </div>
         <div class="scenario-setup__row">
           <label for="scenarioSelection">劇本</label>
@@ -847,7 +849,7 @@
 
   </div>
 
-  <script src="game.js?v=scenario-description"></script>
+  <script src="game.js?v=shared-json-storage"></script>
   <script src="domination.js?v=21"></script>
   <script src="campaign.js?v=scenario-description"></script>
 </body>
