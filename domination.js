@@ -1,4 +1,5 @@
 const dominationScenario = "domination";
+const dominationAssetVersion = new URL(document.currentScript.src).searchParams.get("v");
 const dominationRounds = 5;
 const dominationUnlockCount = 33;
 const dominationPlayerRate = 50;
