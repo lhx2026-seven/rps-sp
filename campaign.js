@@ -1,4 +1,5 @@
 const campaignScenario = "campaign";
+const campaignAssetVersion = new URL(document.currentScript.src).searchParams.get("v");
 const campaignMilestones = [5, 10, 15, 20];
 const campaignRewardPenalty = "插入";
 const campaignOriginWeights = new Map([
@@ -232,9 +233,11 @@ function initScenarioMenu() {
     url.searchParams.set("scenario", scenario);
     if (domination) {
       url.searchParams.delete("levels");
+      url.searchParams.delete("campaignVersion");
       url.searchParams.set("dominationVersion", dominationAssetVersion);
     } else {
       url.searchParams.set("levels", levelCount);
+      url.searchParams.set("campaignVersion", campaignAssetVersion);
       url.searchParams.delete("dominationVersion");
     }
     if (saved) {
@@ -636,7 +639,7 @@ function renderCampaignReward(message = "") {
 
 function renderCampaignRewardStage({ levels, reward, current, finished, updateSelection }) {
   const cast = levels.map(([opponent], index) => ({ ...opponent, id: index + 1 }));
-  const stage = renderStage({ cast, renderStatus });
+  const stage = renderStage({ cast, renderStatus, actionRow: true });
   if (stage.nextElementSibling !== operationList) operationList.before(stage);
 
   const track = stage.querySelector(".participant-stage__track");
@@ -645,7 +648,7 @@ function renderCampaignRewardStage({ levels, reward, current, finished, updateSe
     track.scrollLeft = figure.offsetLeft - (track.clientWidth - figure.clientWidth) / 2;
   }
 
-  function renderStatus(status, opponent) {
+  function renderStatus(status, opponent, actions) {
     const index = opponent.id - 1;
     status.appendChild(element("div", `第 ${index + 1} 關 · 剩 0 件`));
     const duel = reward.selected.indexOf(index);
@@ -668,7 +671,7 @@ function renderCampaignRewardStage({ levels, reward, current, finished, updateSe
       if (selectionReply) status.appendChild(createCampaignStageResponse(selectionReply, nativeResponse?.lang));
     } else if (reward.duels[duel] === "win") {
       if (reward.revealed.includes(index)) {
-        status.appendChild(element("span", campaignRewardPenalty, "participant-stage__penalty-text"));
+        actions.appendChild(element("span", campaignRewardPenalty, "participant-stage__penalty-text"));
       } else {
         const penalty = element("button", "罰", "button-discard");
         penalty.type = "button";
@@ -679,7 +682,7 @@ function renderCampaignRewardStage({ levels, reward, current, finished, updateSe
           queueGameEffect("penalty", campaignRewardPenalty, opponent);
           renderCampaignReward();
         });
-        status.appendChild(penalty);
+        actions.appendChild(penalty);
         if (!getInternationalParticipantIdentity(opponent.avatar)) {
           const reply = campaignStageReplies.rewardDefeat[opponent.responseChoices?.rewardDefeat];
           if (reply) status.appendChild(createCampaignStageResponse(reply));

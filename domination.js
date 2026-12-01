@@ -324,14 +324,9 @@ function buildDominationStage() {
       opponent, hidden, choices: sampleCampaignStageReplies(opponent.avatar)
     };
   }));
-  const stage = renderStage({ cast: dominationCast, renderStatus() {} });
+  const stage = renderStage({ cast: dominationCast, renderStatus() {}, actionRow: true });
   if (stage.nextElementSibling !== operationList) operationList.before(stage);
   dominationTrack = stage.querySelector(".participant-stage__track");
-  for (const figure of dominationTrack.children) {
-    figure.querySelector(".participant-stage__portrait").after(
-      element("div", undefined, "domination-stage__actions")
-    );
-  }
 }
 
 function refreshDominationStage(current) {
@@ -358,7 +353,7 @@ function refreshDominationStage(current) {
     const revision = JSON.stringify([details, reply?.text, canQuit, canPenalize, opponent.penalized]);
     if (status.dataset.revision === revision) return;
     status.dataset.revision = revision;
-    const actions = figure.querySelector(".domination-stage__actions");
+    const actions = figure.querySelector(".participant-stage__actions");
     actions.replaceChildren();
     status.replaceChildren(element("div", details.join(" · ")));
     if (reply?.text) status.appendChild(createCampaignStageResponse(reply.text, reply.lang));
