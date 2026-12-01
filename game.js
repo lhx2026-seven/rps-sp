@@ -6429,6 +6429,11 @@ function renderStage({ cast, renderStatus, actionRow = false } = {}) {
     track.appendChild(figure);
   });
   stage.append(header, track);
+  if (actionRow) {
+    const description = element("p", undefined, "participant-stage__description");
+    description.hidden = true;
+    stage.appendChild(description);
+  }
   if (!renderStatus) {
     stage.appendChild(createStageNote());
     updateStageStatus();
