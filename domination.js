@@ -264,7 +264,7 @@ function refreshDominationStage(current) {
     const status = figure.querySelector(".participant-stage__status");
     const { wins, losses } = getDominationRecord(opponent);
     const stripped = isDominationStripped(opponent, current);
-    const details = [`對手戰績 ${wins} 勝 ${losses} 敗`];
+    const details = [`${wins} 勝 ${losses} 敗`];
     if (stripped) details.push("脫光全裸");
     if (opponent.quit) details.push("已退場");
     const reply = getDominationReply(participant, current);
