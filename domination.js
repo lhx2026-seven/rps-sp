@@ -1,8 +1,8 @@
 const dominationScenario = "domination";
 const dominationRounds = 5;
 const dominationUnlockCount = 33;
-const dominationPlayerRate = 70;
-const dominationOpponentRate = 30;
+const dominationPlayerRate = 50;
+const dominationOpponentRate = 50;
 const dominationFists = ["rock", "paper", "scissors"];
 const dominationHiddenCast = {
   mx: { name: "蘿莎小姐", country: "墨西哥", lang: "es", text: "¿Qué? ¡No puede ser!" },
