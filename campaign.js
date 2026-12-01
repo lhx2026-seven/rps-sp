@@ -230,8 +230,13 @@ function initScenarioMenu() {
     const modeName = domination ? "制霸" : "闖關";
     const url = new URL(window.location.href);
     url.searchParams.set("scenario", scenario);
-    if (domination) url.searchParams.delete("levels");
-    else url.searchParams.set("levels", levelCount);
+    if (domination) {
+      url.searchParams.delete("levels");
+      url.searchParams.set("dominationVersion", dominationAssetVersion);
+    } else {
+      url.searchParams.set("levels", levelCount);
+      url.searchParams.delete("dominationVersion");
+    }
     if (saved) {
       url.searchParams.set("restore", "1");
     } else {
