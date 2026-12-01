@@ -368,11 +368,11 @@ function refreshDominationStage(current) {
         if (getDominationOpponent()) return;
         opponent.quit = true;
         renderDomination();
-      }, actions);
+      });
     }
     if (canPenalize) {
       if (opponent.penalized) {
-        status.appendChild(element("span", campaignRewardPenalty, "participant-stage__penalty-text"));
+        actions.appendChild(element("span", campaignRewardPenalty, "participant-stage__penalty-text"));
       } else {
         addAction("罰", "button-discard", () => {
           opponent.penalized = true;
@@ -386,12 +386,12 @@ function refreshDominationStage(current) {
       }
     }
 
-    function addAction(text, className, action, container = status) {
+    function addAction(text, className, action) {
       const button = element("button", text, className);
       button.type = "button";
       button.setAttribute("aria-label", `${opponent.name}：${text}`);
       button.addEventListener("click", action);
-      container.appendChild(button);
+      actions.appendChild(button);
     }
   });
   if (currentFigure) {
