@@ -128,7 +128,11 @@ const campaignLevelCount = Number(campaignParameters.get("levels"));
 let activeCampaign;
 const readyCampaignExposureReplies = new Map();
 
-if (campaignParameters.get("scenario") === campaignScenario &&
+if (campaignParameters.get("scenario") === dominationScenario) {
+  const frame = window.frameElement;
+  if (!frame?.hasAttribute("data-restore-save")) startDomination();
+  frame?.dispatchEvent(new Event("campaign-ready"));
+} else if (campaignParameters.get("scenario") === campaignScenario &&
     (campaignMilestones.includes(campaignLevelCount) ||
       (campaignParameters.has("restore") && isLegacyCampaignCount(campaignLevelCount)))) {
   scenarioGameActive = true;
@@ -149,7 +153,15 @@ function initScenarioMenu() {
   const customSetup = document.getElementById("customSetup");
   const scenarioSetup = document.getElementById("scenarioSetup");
   const scenarioGame = document.getElementById("scenarioGame");
+  const selection = document.getElementById("scenarioSelection");
   const levelSelect = document.getElementById("campaignLevelCount");
+  const levelLabel = document.getElementById("campaignLevelLabel");
+  function updateScenarioFields() {
+    levelSelect.hidden = levelLabel.hidden = selection.value === dominationScenario;
+    levelSelect.disabled = levelSelect.hidden;
+  }
+  selection.addEventListener("change", updateScenarioFields);
+  updateScenarioFields();
   const exportButton = document.getElementById("exportCampaignBtn");
   const importInput = document.getElementById("importCampaignInput");
   const status = document.getElementById("campaignStorageStatus");
@@ -168,11 +180,12 @@ function initScenarioMenu() {
     event.preventDefault();
     if (scenarioGame.firstElementChild &&
         !window.confirm("目前已有劇本。開啟新劇本會取代目前進度，確定要繼續嗎？")) return;
-    openCampaign(Number(levelSelect.value));
+    openScenario(selection.value, Number(levelSelect.value));
   });
 
   exportButton.addEventListener("click", () => {
-    const state = scenarioGame.firstElementChild?.contentWindow?.exportCampaignState?.();
+    const frame = scenarioGame.firstElementChild;
+    const state = frame?.contentWindow?.[frame.dataset.exportMethod]?.();
     if (!state) {
       status.textContent = "請等這一把結算後再匯出。";
       return;
@@ -180,12 +193,13 @@ function initScenarioMenu() {
     const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
     const link = element("a");
     link.href = url;
-    link.download = "闖關模式.json";
+    const modeName = state.scenario === dominationScenario ? "制霸" : "闖關";
+    link.download = `${modeName}模式.json`;
     document.body.appendChild(link);
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    status.textContent = "已匯出闖關紀錄。";
+    status.textContent = `已匯出${modeName}紀錄。`;
   });
 
   document.getElementById("importCampaignBtn").addEventListener("click", () => importInput.click());
@@ -195,18 +209,29 @@ function initScenarioMenu() {
     if (!file) return;
     try {
       const state = JSON.parse(await file.text());
-      validateCampaignState(state);
-      if (campaignMilestones.includes(state.levels.length)) levelSelect.value = String(state.levels.length);
-      openCampaign(state.levels.length, state);
+      if (state?.scenario === dominationScenario) {
+        validateDominationState(state);
+        selection.value = dominationScenario;
+        openScenario(dominationScenario, null, state);
+      } else {
+        validateCampaignState(state);
+        selection.value = campaignScenario;
+        if (campaignMilestones.includes(state.levels.length)) levelSelect.value = String(state.levels.length);
+        openScenario(campaignScenario, state.levels.length, state);
+      }
+      updateScenarioFields();
     } catch {
-      status.textContent = "無法匯入。請選擇闖關模式匯出的 JSON。";
+      status.textContent = "無法匯入。請選擇劇本模式匯出的 JSON。";
     }
   });
 
-  function openCampaign(levelCount, saved) {
+  function openScenario(scenario, levelCount, saved) {
+    const domination = scenario === dominationScenario;
+    const modeName = domination ? "制霸" : "闖關";
     const url = new URL(window.location.href);
-    url.searchParams.set("scenario", campaignScenario);
-    url.searchParams.set("levels", levelCount);
+    url.searchParams.set("scenario", scenario);
+    if (domination) url.searchParams.delete("levels");
+    else url.searchParams.set("levels", levelCount);
     if (saved) {
       url.searchParams.set("restore", "1");
     } else {
@@ -214,11 +239,13 @@ function initScenarioMenu() {
     }
     url.hash = "";
     exportButton.disabled = true;
-    status.textContent = saved ? "正在匯入闖關紀錄…" : "正在載入劇本…";
+    status.textContent = saved ? `正在匯入${modeName}紀錄…` : "正在載入劇本…";
 
     resizeObserver?.disconnect();
     const frame = document.createElement("iframe");
-    frame.title = "闖關模式";
+    frame.title = `${modeName}模式`;
+    frame.dataset.exportMethod = domination ? "exportDominationState" : "exportCampaignState";
+    const restoreMethod = domination ? "restoreDominationState" : "restoreCampaignState";
     frame.toggleAttribute("data-restore-save", !!saved);
     frame.style.height = "0px";
     let connected = false;
@@ -226,17 +253,17 @@ function initScenarioMenu() {
     const connect = () => {
       if (connected || scenarioGame.firstElementChild !== frame) return;
       const content = frame.contentDocument?.querySelector(".container");
-      if (!content || typeof frame.contentWindow.exportCampaignState !== "function") {
-        status.textContent = "無法載入闖關模式。";
+      if (!content || typeof frame.contentWindow[frame.dataset.exportMethod] !== "function") {
+        status.textContent = `無法載入${modeName}模式。`;
         return;
       }
 
       connected = true;
       if (saved) {
         try {
-          frame.contentWindow.restoreCampaignState(saved);
+          frame.contentWindow[restoreMethod](saved);
         } catch {
-          status.textContent = "無法匯入闖關紀錄。";
+          status.textContent = `無法匯入${modeName}紀錄。`;
           return;
         }
       }
@@ -249,7 +276,7 @@ function initScenarioMenu() {
       resizeObserver.observe(content);
       resize();
       exportButton.disabled = false;
-      status.textContent = saved ? "已匯入闖關紀錄。" : "";
+      status.textContent = saved ? `已匯入${modeName}紀錄。` : "";
     };
     frame.addEventListener("campaign-ready", connect, { once: true });
     frame.addEventListener("load", connect, { once: true });

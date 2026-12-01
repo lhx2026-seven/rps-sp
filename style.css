@@ -646,3 +646,17 @@ body.scenario-game {
   overflow-wrap: anywhere;
   font: inherit;
 }
+
+.domination-game .domination-quit {
+  background: #626262;
+  border-color: #626262;
+}
+
+.domination-game .domination-quit:hover {
+  background: #484848;
+}
+
+.domination-game .participant-stage__person[aria-current="true"] .participant-stage__portrait {
+  outline: 2px solid #9c2431;
+  outline-offset: -2px;
+}
