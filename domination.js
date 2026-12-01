@@ -15,6 +15,7 @@ let dominationState;
 let dominationCast;
 let dominationTrack;
 const dominationExposureReplies = new Set();
+const dominationPendingPenalties = new Set();
 
 function getDominationAvatars(group) {
   const regular = DEFAULT_PARTICIPANT_AVATARS.filter(avatar =>
@@ -144,6 +145,7 @@ function restoreDominationState(state) {
   };
   scenarioGameActive = true;
   dominationExposureReplies.clear();
+  dominationPendingPenalties.clear();
   dominationTrack = undefined;
   document.body.classList.add("scenario-game", "campaign-reward", "domination-game");
   resultPanel.classList.add("hidden");
@@ -221,10 +223,7 @@ function renderDomination(message = "") {
     next.addEventListener("click", advanceDomination);
     controls.appendChild(next);
   } else {
-    const opponents = local.concat(international);
-    const total = opponents.reduce((count, opponent) => count + opponent.hands.length, 0);
-    const wins = opponents.reduce((count, opponent) => count + getDominationRecord(opponent).losses, 0);
-    controls.appendChild(element("p", `我 · ${total} 場 · ${wins} 勝 ${total - wins} 敗`));
+    renderDominationResults(controls, local, international);
   }
   if (message) {
     const feedback = element("p", message);
@@ -232,6 +231,59 @@ function renderDomination(message = "") {
     controls.appendChild(feedback);
   }
   operationList.replaceChildren(controls);
+}
+
+function renderDominationResults(controls, local, international) {
+  const opponents = local.concat(international);
+  const fiveLosses = [];
+  let total = 0;
+  let wins = 0;
+  let threeToFourLosses = 0;
+  for (const opponent of opponents) {
+    const { losses } = getDominationRecord(opponent);
+    total += opponent.hands.length;
+    wins += losses;
+    if (losses === dominationRounds) fiveLosses.push(opponent);
+    else if (losses >= 3) threeToFourLosses++;
+  }
+
+  const results = element("ul", undefined, "domination-results");
+  results.append(
+    element("li", `我的總戰績：${wins} 勝 ${total - wins} 敗（${total} 場）`),
+    element("li", `輸 3～4 輪的對手：${threeToFourLosses} 人`),
+    element("li", `輸 5 輪的對手：${fiveLosses.length} 人`)
+  );
+  controls.appendChild(results);
+
+  if (fiveLosses.every(opponent => opponent.penalized) && !dominationPendingPenalties.size) {
+    const ending = element("p", fiveLosses.length
+      ? "恭喜制霸！這是你應得的光榮。"
+      : "可惜...功敗垂成，但至少不是毫無收穫？");
+    ending.setAttribute("role", "status");
+    controls.appendChild(ending);
+  }
+
+  const summary = element("details", undefined, "campaign-summary");
+  summary.open = operationList.querySelector(".campaign-summary")?.open ?? false;
+  const lines = [];
+  for (const [title, roster] of [["制霸模式", local], ["國際制霸", international]]) {
+    if (!roster.length) continue;
+    if (lines.length) lines.push("");
+    lines.push(title);
+    for (const opponent of roster) {
+      const { wins, losses } = getDominationRecord(opponent);
+      lines.push("", `${getParticipantDisplayName(opponent)} · ${wins} 勝 ${losses} 敗${opponent.quit ? " · 已退場" : ""}`);
+      opponent.hands.forEach((hand, index) => {
+        const result = getDominationResult(hand) === "win" ? "我獲勝" : "對手獲勝";
+        lines.push(`第 ${index + 1} 輪 · 我出${fistName(hand.player)} · 對手出${fistName(hand.opponent)} · ${result}`);
+      });
+      if (opponent.penalized && !dominationPendingPenalties.has(opponent)) {
+        lines.push(`已揭曉處罰：${campaignRewardPenalty}`);
+      }
+    }
+  }
+  summary.append(element("summary", "總結比賽"), element("pre", lines.join("\n")));
+  controls.appendChild(summary);
 }
 
 function buildDominationStage() {
@@ -250,6 +302,11 @@ function buildDominationStage() {
   const stage = renderStage({ cast: dominationCast, renderStatus() {} });
   if (stage.nextElementSibling !== operationList) operationList.before(stage);
   dominationTrack = stage.querySelector(".participant-stage__track");
+  for (const figure of dominationTrack.children) {
+    figure.querySelector(".participant-stage__portrait").after(
+      element("div", undefined, "domination-stage__actions")
+    );
+  }
 }
 
 function refreshDominationStage(current) {
@@ -271,11 +328,13 @@ function refreshDominationStage(current) {
     if (stripped) details.push("脫光全裸");
     if (opponent.quit) details.push("已退場");
     const reply = getDominationReply(participant, current);
-    const canQuit = !finished && !current && stripped && !opponent.quit;
+    const canQuit = !finished && !current && stripped && losses < dominationRounds && !opponent.quit;
     const canPenalize = finished && losses === dominationRounds;
     const revision = JSON.stringify([details, reply?.text, canQuit, canPenalize, opponent.penalized]);
     if (status.dataset.revision === revision) return;
     status.dataset.revision = revision;
+    const actions = figure.querySelector(".domination-stage__actions");
+    actions.replaceChildren();
     status.replaceChildren(element("div", details.join(" · ")));
     if (reply?.text) status.appendChild(createCampaignStageResponse(reply.text, reply.lang));
 
@@ -284,7 +343,7 @@ function refreshDominationStage(current) {
         if (getDominationOpponent()) return;
         opponent.quit = true;
         renderDomination();
-      });
+      }, actions);
     }
     if (canPenalize) {
       if (opponent.penalized) {
@@ -292,18 +351,22 @@ function refreshDominationStage(current) {
       } else {
         addAction("罰", "button-discard", () => {
           opponent.penalized = true;
-          queueGameEffect("penalty", campaignRewardPenalty, participant);
+          dominationPendingPenalties.add(opponent);
+          queueGameEffect("penalty", campaignRewardPenalty, participant, () => {
+            dominationPendingPenalties.delete(opponent);
+            renderDomination();
+          });
           renderDomination();
         });
       }
     }
 
-    function addAction(text, className, action) {
+    function addAction(text, className, action, container = status) {
       const button = element("button", text, className);
       button.type = "button";
       button.setAttribute("aria-label", `${opponent.name}：${text}`);
       button.addEventListener("click", action);
-      status.appendChild(button);
+      container.appendChild(button);
     }
   });
   if (currentFigure) {
@@ -332,13 +395,18 @@ function playDominationHand(opponent, player) {
       if (rival.hands.length === dominationState.round &&
           getDominationRecord(rival).losses === 3 &&
           getDominationResult(rival.hands.at(-1)) === "win") {
-        newlyStripped.push(participant.id);
+        newlyStripped.push(participant);
         dominationExposureReplies.add(rival);
       }
     }
   }
   renderDomination(`${detail}　${result === "win" ? "我獲勝" : "對手獲勝"}。`);
-  if (newlyStripped.length) animateStage(newlyStripped, "shake");
+  if (newlyStripped.length) {
+    animateStage(newlyStripped.map(participant => participant.id), "shake");
+    if (dominationState.round === 3) {
+      queueGameEffect("stripped", "脫光全裸", newlyStripped[0]);
+    }
+  }
 }
 
 function advanceDomination() {
