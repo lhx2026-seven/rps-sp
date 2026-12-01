@@ -403,8 +403,8 @@ function playDominationHand(opponent, player) {
   renderDomination(`${detail}　${result === "win" ? "我獲勝" : "對手獲勝"}。`);
   if (newlyStripped.length) {
     animateStage(newlyStripped.map(participant => participant.id), "shake");
-    if (dominationState.round === 3) {
-      queueGameEffect("stripped", "脫光全裸", newlyStripped[0]);
+    for (const participant of newlyStripped) {
+      queueGameEffect("stripped", "脫光全裸", participant);
     }
   }
 }
