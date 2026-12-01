@@ -74,7 +74,7 @@ function getDominationRecord(opponent) {
 }
 
 function canUnlockDomination(roster) {
-  return roster.filter(opponent => getDominationRecord(opponent).losses > 3).length >= dominationUnlockCount;
+  return roster.filter(opponent => getDominationRecord(opponent).losses >= 3).length >= dominationUnlockCount;
 }
 
 function validateDominationState(state) {
