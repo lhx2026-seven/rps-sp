@@ -9,7 +9,10 @@ const dominationTwoLossReplies = [
   "所以再輸就沒了耶",
   "這把讓我一下嘛",
   "太扯了，你運氣也太好",
-  "拜託翻盤"
+  "拜託翻盤",
+  "贏一把這麼難嗎",
+  "集氣，我不會輸的",
+  "我就知道不能退出肯定有鬼"
 ];
 const dominationFifthRoundReplies = [
   "玩太大了啦",
@@ -194,11 +197,11 @@ function getDominationReply(participant, current) {
     choices.fifthRound ??= Math.floor(Math.random() * dominationFifthRoundReplies.length);
     return { text: dominationFifthRoundReplies[choices.fifthRound] };
   }
+  if (participant.group !== "local" || opponent.quit) return undefined;
   if (opponent === current && losses === 2) {
     choices.twoLosses ??= Math.floor(Math.random() * dominationTwoLossReplies.length);
     return { text: dominationTwoLossReplies[choices.twoLosses] };
   }
-  if (participant.group !== "local" || opponent.quit) return undefined;
 
   let situation;
   if (dominationState.phase === "finished" && losses === 5 && !opponent.penalized) {
@@ -207,13 +210,8 @@ function getDominationReply(participant, current) {
     situation = "stripped";
   } else if (!opponent.hands.length && opponent === current) {
     return { text: getCampaignOpeningReplies(opponent.avatar)[choices.opening] };
-  } else {
-    const history = opponent.hands.map(hand => {
-      const player = getDominationResult(hand);
-      return { results: { 1: player, 2: player === "win" ? "loss" : "win" } };
-    });
-    situation = getCampaignStageSituation({ id: 2, initialEquipment: [] },
-      { id: 1, initialEquipment: [] }, history);
+  } else if (opponent.hands.length === 1 && losses === 1) {
+    situation = "firstLoss";
   }
   return { text: campaignStageReplies[situation]?.[choices[situation]] };
 }
