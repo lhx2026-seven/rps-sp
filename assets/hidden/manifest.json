@@ -36,6 +36,8 @@
     },
     {
       "id": "avatar-ssm",
+      "occupation": "歌手",
+      "birthYear": 1981,
       "profile": "profile/avatar-ssm.webp",
       "fullbody": "fullbody/avatar-ssm.webp",
       "appearanceReference": "歌手孫淑媚",
@@ -44,6 +46,8 @@
     },
     {
       "id": "avatar-jjw",
+      "occupation": "演員",
+      "birthYear": 1974,
       "profile": "profile/avatar-jjw.webp",
       "fullbody": "fullbody/avatar-jjw.webp",
       "appearanceReference": "演員賈靜雯",
@@ -52,6 +56,8 @@
     },
     {
       "id": "avatar-tmy",
+      "occupation": "啦啦隊",
+      "birthYear": 1982,
       "profile": "profile/avatar-tmy.webp",
       "fullbody": "fullbody/avatar-tmy.webp",
       "appearanceReference": "前樂天女孩沐妍",
@@ -60,6 +66,8 @@
     },
     {
       "id": "avatar-lyl",
+      "occupation": "主播",
+      "birthYear": 1989,
       "profile": "profile/avatar-lyl.webp",
       "fullbody": "fullbody/avatar-lyl.webp",
       "appearanceReference": "YouTuber 眼肉芽",
