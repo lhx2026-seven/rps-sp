@@ -2,8 +2,8 @@ const dominationScenario = "domination";
 const dominationAssetVersion = new URL(document.currentScript.src).searchParams.get("v");
 const dominationRounds = 5;
 const dominationUnlockCount = 33;
-const dominationPlayerRate = 50;
-const dominationOpponentRate = 50;
+const dominationStartingRate = 50;
+const dominationRateStep = 10;
 const dominationFists = ["rock", "paper", "scissors"];
 const dominationHiddenCast = {
   mx: { name: "賈西亞小姐", country: "墨西哥", lang: "es", text: "¿Qué? ¡No puede ser!" },
@@ -376,9 +376,11 @@ function refreshDominationStage(current) {
 
 function playDominationHand(opponent, player) {
   if (opponent !== getDominationOpponent()) return;
+  const { wins, losses } = getDominationRecord(opponent);
+  const opponentRate = dominationStartingRate + (wins - losses) * dominationRateStep;
   const hand = {
     player,
-    opponent: computerFistAgainst(player, dominationOpponentRate, dominationPlayerRate)
+    opponent: computerFistAgainst(player, opponentRate, 100 - opponentRate)
   };
   const result = getDominationResult(hand);
   const detail = `我 ${fistEmoji(player)}　${opponent.name} ${fistEmoji(hand.opponent)}`;
