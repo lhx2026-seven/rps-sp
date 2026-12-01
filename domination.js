@@ -88,7 +88,7 @@ function validateDominationState(state) {
   if ((state.phase === "international" && !unlocked) ||
       (state.phase === "local" && state.international.length) ||
       (state.phase === "finished" && state.round !== dominationRounds) ||
-      (state.phase === "finished" && Boolean(state.international.length) !== unlocked)) {
+      (state.phase === "finished" && state.international.length && !unlocked)) {
     throw new Error("Invalid domination phase");
   }
   if (state.international.length || state.phase === "international") {
