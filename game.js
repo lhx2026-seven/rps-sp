@@ -6357,7 +6357,7 @@ function getStageParticipantCaption(participant) {
     .filter(part => part !== "").join("，");
 }
 
-function renderStage({ cast, renderStatus } = {}) {
+function renderStage({ cast, renderStatus, actionRow = false } = {}) {
   let stage = document.getElementById("participantStage");
   if (!stage) {
     stage = element("section", undefined, "participant-stage");
@@ -6414,15 +6414,18 @@ function renderStage({ cast, renderStatus } = {}) {
     });
     enableStagePortraitZoom(portrait, image);
     portrait.appendChild(image);
+    const actions = actionRow ? element("div", undefined, "participant-stage__actions") : null;
     const status = element("div", undefined, "participant-stage__status");
     if (renderStatus) {
-      renderStatus(status, p);
+      renderStatus(status, p, actions);
     } else {
       const statusLine = element("div", undefined, "participant-stage__status-line");
       statusLine.dataset.participantId = String(p.id);
       status.append(statusLine, element("div", undefined, "participant-stage__status-reserved"));
     }
-    figure.append(portrait, element("figcaption", getStageParticipantCaption(p)), status);
+    figure.appendChild(portrait);
+    if (actions) figure.appendChild(actions);
+    figure.append(element("figcaption", getStageParticipantCaption(p)), status);
     track.appendChild(figure);
   });
   stage.append(header, track);

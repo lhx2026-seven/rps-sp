@@ -647,11 +647,11 @@ body.scenario-game {
   font: inherit;
 }
 
-.domination-stage__actions {
+.participant-stage__actions {
   display: none;
 }
 
-.domination-game .participant-stage__track:has(.domination-stage__actions:not(:empty)) .domination-stage__actions {
+.participant-stage__track:has(.participant-stage__actions:not(:empty)) .participant-stage__actions {
   display: grid;
   place-items: center;
   min-height: 42px;
