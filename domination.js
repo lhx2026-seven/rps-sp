@@ -210,8 +210,11 @@ function renderDomination(message = "") {
     }
     controls.appendChild(throws);
   } else if (!finished) {
-    controls.appendChild(element("p", `第 ${round} 輪結束。`));
-    const hasNextRound = round < dominationRounds && dominationState[phase].some(opponent => !opponent.quit);
+    const roster = dominationState[phase];
+    const hands = roster.flatMap(opponent => opponent.hands.slice(round - 1, round));
+    const wins = hands.filter(hand => getDominationResult(hand) === "win").length;
+    controls.appendChild(element("p", `第${round}輪結束，本輪${wins}勝${hands.length - wins}敗。`));
+    const hasNextRound = round < dominationRounds && roster.some(opponent => !opponent.quit);
     const next = element("button", hasNextRound ? "下一輪" :
       phase === "local" && canUnlockDomination(local) ? "進入國際制霸" : "比賽總結");
     next.type = "button";
