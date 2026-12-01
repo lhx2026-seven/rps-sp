@@ -11,12 +11,19 @@ const dominationTwoLossReplies = [
   "太扯了，你運氣也太好",
   "拜託翻盤"
 ];
+const dominationFifthRoundReplies = [
+  "玩太大了啦",
+  "我不知道還有這PART",
+  "等一下，是我理解的那樣嗎",
+  "輸了…真的要那個嗎",
+  "這把贏了就沒事了吧"
+];
 const dominationFists = ["rock", "paper", "scissors"];
 const dominationHiddenCast = {
-  mx: { name: "賈西亞小姐", country: "墨西哥", lang: "es", text: "¿Qué? ¡No puede ser!" },
-  fr: { name: "馬汀小姐", country: "法國", lang: "fr", text: "Quoi ? C’est pas possible !" },
-  ru: { name: "斯密諾夫小姐", country: "俄羅斯", lang: "ru", text: "Что? Не может быть!" },
-  in: { name: "辛格小姐", country: "印度", lang: "hi", text: "क्या? ऐसा नहीं हो सकता!" }
+  mx: { name: "賈西亞小姐", country: "墨西哥", lang: "es", text: "¡Chingada madre! ¿De verdad vamos a coger?" },
+  fr: { name: "馬汀小姐", country: "法國", lang: "fr", text: "Putain, espèce de pervers !" },
+  ru: { name: "斯密諾夫小姐", country: "俄羅斯", lang: "ru", text: "Только попробуй выиграть этот раунд!" },
+  in: { name: "辛格小姐", country: "印度", lang: "hi", text: "हाय... मैं अपने परिवार का सामना नहीं कर पाऊँगी।" }
 };
 let dominationState;
 let dominationCast;
@@ -182,8 +189,10 @@ function getDominationReply(participant, current) {
   const { opponent, choices, hidden } = participant;
   const { losses } = getDominationRecord(opponent);
   if (opponent === current && dominationState.round === dominationRounds && losses === 4) {
-    return getCampaignInternationalResponse(opponent) ?? hidden ??
-      { text: campaignStageReplies.rewardSelected[choices.rewardSelected] };
+    const internationalReply = getCampaignInternationalResponse(opponent) ?? hidden;
+    if (internationalReply) return internationalReply;
+    choices.fifthRound ??= Math.floor(Math.random() * dominationFifthRoundReplies.length);
+    return { text: dominationFifthRoundReplies[choices.fifthRound] };
   }
   if (opponent === current && losses === 2) {
     choices.twoLosses ??= Math.floor(Math.random() * dominationTwoLossReplies.length);
