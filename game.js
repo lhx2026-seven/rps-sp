@@ -6351,7 +6351,7 @@ function getStageParticipantCaption(participant) {
   if (!scenarioGameActive) return getParticipantDisplayName(participant);
 
   const age = normalizeParticipantAge(participant.age);
-  const country = getInternationalParticipantIdentity(participant.avatar)?.country;
+  const country = participant.country ?? getInternationalParticipantIdentity(participant.avatar)?.country;
   const location = country ? `來自${country}` : participant.origin ? `${participant.origin}人` : "";
   return [participant.name, age === "" ? "" : `${age}歲`, location]
     .filter(part => part !== "").join("，");
