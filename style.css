@@ -647,6 +647,20 @@ body.scenario-game {
   font: inherit;
 }
 
+.domination-stage__actions {
+  display: none;
+}
+
+.domination-game .participant-stage__track:has(.domination-quit) .domination-stage__actions {
+  display: grid;
+  place-items: center;
+  min-height: 42px;
+}
+
+.domination-results {
+  padding-inline-start: 24px;
+}
+
 .domination-game .domination-quit {
   background: #626262;
   border-color: #626262;

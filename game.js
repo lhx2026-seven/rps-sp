@@ -5904,13 +5904,14 @@ function markParticipantEliminated(participant) {
   participant.eliminated = true;
 }
 
-function queueGameEffect(kind, text, participant) {
+function queueGameEffect(kind, text, participant, onComplete) {
   const avatar = participant.avatar || "";
   const stageImage = isOnStage(participant)
     ? getStageImage(participant)
     : "";
-  const onComplete = scenarioGameActive && ["upperExposure", "lowerExposure", "stripped"].includes(kind)
-    ? prepareCampaignExposureReply(participant, kind) : undefined;
+  if (!onComplete && scenarioGameActive && ["upperExposure", "lowerExposure", "stripped"].includes(kind)) {
+    onComplete = prepareCampaignExposureReply(participant, kind);
+  }
   gameEffectQueue.push({
     kind, text, name: getParticipantDisplayName(participant), avatar, onComplete,
     fullbody: stageImage !== avatar ? stageImage : ""
