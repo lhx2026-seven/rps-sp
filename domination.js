@@ -4,6 +4,13 @@ const dominationRounds = 5;
 const dominationUnlockCount = 33;
 const dominationStartingRate = 50;
 const dominationRateStep = 10;
+const dominationTwoLossReplies = [
+  "不會吧!?我就要沒了嗎",
+  "所以再輸就沒了耶",
+  "這把讓我一下嘛",
+  "太扯了，你運氣也太好",
+  "拜託翻盤"
+];
 const dominationFists = ["rock", "paper", "scissors"];
 const dominationHiddenCast = {
   mx: { name: "賈西亞小姐", country: "墨西哥", lang: "es", text: "¿Qué? ¡No puede ser!" },
@@ -177,6 +184,10 @@ function getDominationReply(participant, current) {
   if (opponent === current && dominationState.round === dominationRounds && losses === 4) {
     return getCampaignInternationalResponse(opponent) ?? hidden ??
       { text: campaignStageReplies.rewardSelected[choices.rewardSelected] };
+  }
+  if (opponent === current && losses === 2) {
+    choices.twoLosses ??= Math.floor(Math.random() * dominationTwoLossReplies.length);
+    return { text: dominationTwoLossReplies[choices.twoLosses] };
   }
   if (participant.group !== "local" || opponent.quit) return undefined;
 
