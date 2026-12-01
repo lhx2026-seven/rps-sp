@@ -640,6 +640,9 @@ function renderCampaignReward(message = "") {
 function renderCampaignRewardStage({ levels, reward, current, finished, updateSelection }) {
   const cast = levels.map(([opponent], index) => ({ ...opponent, id: index + 1 }));
   const stage = renderStage({ cast, renderStatus, actionRow: true });
+  const description = stage.querySelector(".participant-stage__description");
+  description.textContent = "被選中的人必須要贏這把，輸了的話，就要被幹";
+  description.hidden = false;
   if (stage.nextElementSibling !== operationList) operationList.before(stage);
 
   const track = stage.querySelector(".participant-stage__track");

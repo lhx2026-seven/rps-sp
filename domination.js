@@ -226,6 +226,14 @@ function renderDomination(message = "") {
 
   if (!dominationTrack) buildDominationStage();
   refreshDominationStage(current);
+  const description = dominationTrack.nextElementSibling;
+  const english = phase === "international" && round === 5;
+  const context = finished ? "" : round === 3 ? "從這一輪起，累計達3敗的人，要把衣服脫光" :
+    round === 5 ? (english ? "Four losses in a row? Watch out. If you lose all five rounds, you’re getting penetrated next." :
+      "四連敗的請小心，如果5輪全輸的話，等一下就要被放進去") : "";
+  description.textContent = context;
+  description.hidden = !context;
+  description.lang = english && context ? "en" : "zh-Hant";
   const controls = element("div", undefined, "campaign-reward__controls");
   if (current) {
     const active = dominationState[phase].filter(opponent => !opponent.quit);
