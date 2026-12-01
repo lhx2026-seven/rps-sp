@@ -6,10 +6,10 @@ const dominationPlayerRate = 50;
 const dominationOpponentRate = 50;
 const dominationFists = ["rock", "paper", "scissors"];
 const dominationHiddenCast = {
-  mx: { name: "蘿莎小姐", country: "墨西哥", lang: "es", text: "¿Qué? ¡No puede ser!" },
-  fr: { name: "卡蜜兒小姐", country: "法國", lang: "fr", text: "Quoi ? C’est pas possible !" },
-  ru: { name: "安娜小姐", country: "俄羅斯", lang: "ru", text: "Что? Не может быть!" },
-  in: { name: "普莉雅小姐", country: "印度", lang: "hi", text: "क्या? ऐसा नहीं हो सकता!" }
+  mx: { name: "賈西亞小姐", country: "墨西哥", lang: "es", text: "¿Qué? ¡No puede ser!" },
+  fr: { name: "馬汀小姐", country: "法國", lang: "fr", text: "Quoi ? C’est pas possible !" },
+  ru: { name: "斯密諾夫小姐", country: "俄羅斯", lang: "ru", text: "Что? Не может быть!" },
+  in: { name: "辛格小姐", country: "印度", lang: "hi", text: "क्या? ऐसा नहीं हो सकता!" }
 };
 let dominationState;
 let dominationCast;
@@ -135,7 +135,7 @@ function restoreDominationState(state) {
   // Retain only the gameplay fields. Replies and image state are transient.
   const { phase, round, local, international } = state;
   const copyRoster = roster => roster.map(({ avatar, name, age, origin, hands, quit, penalized }) => ({
-    avatar, name, age, origin, quit, penalized,
+    avatar, name: getDominationHiddenIdentity(avatar)?.name ?? name, age, origin, quit, penalized,
     hands: hands.map(({ player, opponent }) => ({ player, opponent }))
   }));
   dominationState = {
