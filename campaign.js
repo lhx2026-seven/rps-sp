@@ -103,6 +103,18 @@ const campaignStageReplies = {
     "輸了...真的要那個嗎",
     "這把贏了就沒事了吧"
   ],
+  stripped: [
+    "現在腦袋一片空白",
+    "超羞恥的",
+    "等一下衣服會還我吧？",
+    "好希望這是在做夢",
+    "變態",
+    "我身材不好啊",
+    "看屁啦",
+    "我真的沒想到會輸成這樣",
+    "怎樣，不知道老娘這麼美是不是",
+    "以後怎麼做人啦"
+  ],
   rewardDefeat: [
     "我放棄了，要就快點吧",
     "早知道今天不要來...",
@@ -681,8 +693,9 @@ function getCampaignStageResponse(opponent) {
       getInternationalParticipantIdentity(opponent.avatar)) return "";
 
   const exposure = readyCampaignExposureReplies.get(opponent.id);
-  const exposureReady = exposure?.round === roundNumber && !opponent.eliminated &&
-    opponent.equipment.length > 0 && participants[0].equipment.length > 0;
+  const exposureReady = exposure?.round === roundNumber && participants[0].equipment.length > 0 &&
+    (exposure.situation === "stripped" ? opponent.equipment.length === 0
+      : !opponent.eliminated && opponent.equipment.length > 0);
   const situation = exposureReady ? exposure.situation :
     getCampaignStageSituation(opponent, participants[0], roundHistory);
   const situationalReply = campaignStageReplies[situation]?.[opponent.responseChoices[situation]];

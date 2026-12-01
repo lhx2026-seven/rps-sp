@@ -5909,7 +5909,7 @@ function queueGameEffect(kind, text, participant) {
   const stageImage = isOnStage(participant)
     ? getStageImage(participant)
     : "";
-  const onComplete = scenarioGameActive && (kind === "upperExposure" || kind === "lowerExposure")
+  const onComplete = scenarioGameActive && ["upperExposure", "lowerExposure", "stripped"].includes(kind)
     ? prepareCampaignExposureReply(participant, kind) : undefined;
   gameEffectQueue.push({
     kind, text, name: getParticipantDisplayName(participant), avatar, onComplete,
@@ -6230,7 +6230,7 @@ function updateStageStatus() {
   });
 }
 
-function openStagePortraitZoom(portrait, image, point) {
+function openStagePortraitZoom(portrait, image, fullImageSrc, point) {
   if (!portrait.isConnected || !image.naturalWidth || !image.naturalHeight) return;
 
   let host = document;
@@ -6244,10 +6244,7 @@ function openStagePortraitZoom(portrait, image, point) {
   if (previous?.open) return;
 
   const bounds = image.getBoundingClientRect();
-  const zoom = 5 * Math.min(bounds.width / image.naturalWidth, bounds.height / image.naturalHeight);
-  const width = Math.round(image.naturalWidth * zoom);
-  const height = Math.round(image.naturalHeight * zoom);
-  if (!width || !height) return;
+  if (!bounds.width || !bounds.height) return;
 
   const dialog = host.createElement("dialog");
   dialog.className = "stage-portrait-dialog";
@@ -6266,11 +6263,9 @@ function openStagePortraitZoom(portrait, image, point) {
 
   const canvas = host.createElement("div");
   canvas.className = "stage-portrait-dialog__canvas";
-  const enlarged = host.createElement("img");
+  let enlarged = host.createElement("img");
   enlarged.src = image.currentSrc || image.src;
   enlarged.alt = image.alt;
-  enlarged.width = width;
-  enlarged.height = height;
   enlarged.draggable = false;
   canvas.appendChild(enlarged);
   viewport.appendChild(canvas);
@@ -6283,12 +6278,42 @@ function openStagePortraitZoom(portrait, image, point) {
   dialog.showModal();
   close.focus({ preventScroll: true });
 
-  const sourceLeft = bounds.left + (bounds.width - width / 5) / 2;
-  const sourceTop = bounds.top + (bounds.height - height / 5) / 2;
-  const targetX = point ? Math.max(0, Math.min(width, (point.clientX - sourceLeft) * 5)) : width / 2;
-  const targetY = point ? Math.max(0, Math.min(height, (point.clientY - sourceTop) * 5)) : height / 2;
-  viewport.scrollLeft = enlarged.offsetLeft + targetX - viewport.clientWidth / 2;
-  viewport.scrollTop = enlarged.offsetTop + targetY - viewport.clientHeight / 2;
+  const previewSrc = image.currentSrc || image.src;
+  const setZoomSize = (naturalWidth, naturalHeight, centerX, centerY) => {
+    const zoom = 5 * Math.min(bounds.width / naturalWidth, bounds.height / naturalHeight);
+    enlarged.width = Math.round(naturalWidth * zoom);
+    enlarged.height = Math.round(naturalHeight * zoom);
+    viewport.scrollLeft = enlarged.offsetLeft + enlarged.width * centerX - viewport.clientWidth / 2;
+    viewport.scrollTop = enlarged.offsetTop + enlarged.height * centerY - viewport.clientHeight / 2;
+  };
+  const previewScale = Math.min(bounds.width / image.naturalWidth, bounds.height / image.naturalHeight);
+  const previewWidth = image.naturalWidth * previewScale;
+  const previewHeight = image.naturalHeight * previewScale;
+  const sourceLeft = bounds.left + (bounds.width - previewWidth) / 2;
+  const sourceTop = bounds.top + (bounds.height - previewHeight) / 2;
+  const clamp = ratio => Math.max(0, Math.min(1, ratio));
+  const centerX = point ? clamp((point.clientX - sourceLeft) / previewWidth) : 0.5;
+  const centerY = point ? clamp((point.clientY - sourceTop) / previewHeight) : 0.5;
+  setZoomSize(image.naturalWidth, image.naturalHeight, centerX, centerY);
+
+  const fullUrl = new URL(fullImageSrc || previewSrc, document.baseURI).href;
+  if (fullUrl !== previewSrc) {
+    const fullImage = host.createElement("img");
+    viewport.setAttribute("aria-busy", "true");
+    fullImage.addEventListener("load", () => {
+      if (!dialog.open) return;
+      const x = clamp((viewport.scrollLeft + viewport.clientWidth / 2 - enlarged.offsetLeft) / enlarged.width);
+      const y = clamp((viewport.scrollTop + viewport.clientHeight / 2 - enlarged.offsetTop) / enlarged.height);
+      fullImage.alt = enlarged.alt;
+      fullImage.draggable = false;
+      enlarged.replaceWith(fullImage);
+      enlarged = fullImage;
+      setZoomSize(fullImage.naturalWidth, fullImage.naturalHeight, x, y);
+      viewport.removeAttribute("aria-busy");
+    }, { once: true });
+    fullImage.addEventListener("error", () => viewport.removeAttribute("aria-busy"), { once: true });
+    fullImage.src = fullUrl;
+  }
 
   let drag;
   viewport.addEventListener("pointerdown", event => {
@@ -6305,19 +6330,19 @@ function openStagePortraitZoom(portrait, image, point) {
   viewport.addEventListener("lostpointercapture", () => { drag = undefined; });
 }
 
-function enableStagePortraitZoom(portrait, image) {
+function enableStagePortraitZoom(portrait, image, fullImageSrc) {
   portrait.tabIndex = 0;
   portrait.setAttribute("role", "button");
   portrait.setAttribute("aria-label", `放大人像：${image.alt}`);
   image.draggable = false;
 
   portrait.addEventListener("click", event => {
-    openStagePortraitZoom(portrait, image, event.detail ? event : null);
+    openStagePortraitZoom(portrait, image, fullImageSrc, event.detail ? event : null);
   });
   portrait.addEventListener("keydown", event => {
     if (event.key !== "Enter" && event.key !== " ") return;
     event.preventDefault();
-    openStagePortraitZoom(portrait, image);
+    openStagePortraitZoom(portrait, image, fullImageSrc);
   });
 
   let touchStart;
@@ -6331,7 +6356,7 @@ function enableStagePortraitZoom(portrait, image) {
     resetHold();
     if (event.touches.length !== 1 || !image.naturalWidth) return;
     touchStart = event.touches[0];
-    holdTimer = setTimeout(() => openStagePortraitZoom(portrait, image, touchStart), 400);
+    holdTimer = setTimeout(() => openStagePortraitZoom(portrait, image, fullImageSrc, touchStart), 400);
   }, { passive: true });
   portrait.addEventListener("touchmove", event => {
     if (!touchStart) return;
@@ -6399,9 +6424,10 @@ function renderStage({ cast, renderStatus } = {}) {
     figure.dataset.participantId = String(p.id);
     const portrait = element("div", undefined, "participant-stage__portrait");
     const image = element("img");
-    image.src = getStageImage(p);
+    const fullImageSrc = getStageImage(p);
     image.alt = getParticipantDisplayName(p);
     image.loading = "lazy";
+    image.src = scenarioGameActive && p.avatar ? p.avatar : fullImageSrc;
     image.addEventListener("error", () => {
       if (!renderStatus) {
         figure.hidden = true;
@@ -6411,7 +6437,7 @@ function renderStage({ cast, renderStatus } = {}) {
         image.hidden = true;
       }
     });
-    enableStagePortraitZoom(portrait, image);
+    enableStagePortraitZoom(portrait, image, fullImageSrc);
     portrait.appendChild(image);
     const status = element("div", undefined, "participant-stage__status");
     if (renderStatus) {
