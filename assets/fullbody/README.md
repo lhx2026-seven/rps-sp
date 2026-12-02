@@ -79,7 +79,7 @@
 | avatar-81 | ![頭像](../profile/avatar-81.webp) | [查看全身照](avatar-81.webp) | 七分袖連身裙、有跟鞋 |
 | avatar-82 | ![頭像](../profile/avatar-82.webp) | [查看全身照](avatar-82.webp) | 單肩上衣、短裙、有跟鞋 |
 | avatar-83 | ![頭像](../profile/avatar-83.webp) | [查看全身照](avatar-83.webp) | 粗花呢外套、羅紋上衣、直筒牛仔長褲、尖頭跟鞋 |
-| avatar-84 | ![頭像](https://raw.githubusercontent.com/lhx2026-seven/rps-sp/2089a9a72726fe528cbe7c9e9beac789a4c3d8ee/assets/profile/avatar-84.webp) | [查看全身照](https://raw.githubusercontent.com/lhx2026-seven/rps-sp/2089a9a72726fe528cbe7c9e9beac789a4c3d8ee/assets/fullbody/avatar-84.webp) | 蝴蝶結襯衫、長褲、有跟鞋 |
+| avatar-84 | ![頭像](../profile/avatar-84.webp) | [查看全身照](avatar-84.webp) | 蝴蝶結襯衫、長褲、有跟鞋 |
 | avatar-85 | ![頭像](../profile/avatar-85.webp) | [查看全身照](avatar-85.webp) | 西裝外套、上衣、短裙、有跟鞋 |
 | avatar-86 | ![頭像](../profile/avatar-86.webp) | [查看全身照](avatar-86.webp) | 垂領上衣、短裙、有跟鞋 |
 | avatar-87 | ![頭像](../profile/avatar-87.webp) | [查看全身照](avatar-87.webp) | 梅紫交襟長袖襯衫、長裙、有跟鞋 |
