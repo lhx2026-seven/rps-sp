@@ -403,7 +403,7 @@ function renderCommanderDiscardPanel(person, normal) {
   panel.appendChild(element("h3", "請選擇落敗者需脫掉的衣物"));
   panel.appendChild(element("p", normal
     ? "每次只脫一件；確認脫掉後，才可再進行下一把。"
-    : "每次只脫一組，請勾齊同組衣物後按「脫」。", "small"));
+    : "每次只脫一組，勾選後按「脫」。", "small"));
 
   const box = element("div");
   box.appendChild(element("strong", getParticipantDisplayName(person)));
@@ -420,25 +420,25 @@ function renderCommanderDiscardPanel(person, normal) {
   }
 
   const options = commanderDiscardOptions(person, normal);
-  const hint = element("div", undefined, "small");
-  hint.setAttribute("role", "status");
   let discardIndex = -1;
   const confirm = commanderButton("脫", () => {
     if (discardIndex >= 0) chooseCommanderAction({ type: "discard", index: discardIndex });
   });
   confirm.classList.add("button-secondary", "button-discard");
   confirm.disabled = true;
-  choices.addEventListener("change", () => {
-    const selected = Array.from(choices.querySelectorAll("input:checked"), input => input.value);
-    const group = selected.length
-      ? options.findIndex(items => selected.every(item => items.includes(item))) : -1;
-    const missing = group >= 0 ? options[group].filter(item => !selected.includes(item)) : [];
-    discardIndex = missing.length ? -1 : group;
-    hint.textContent = missing.length ? `請同時勾選${missing.join("、")}。`
-      : selected.length && group < 0 ? "每次只能勾選同一組衣物。" : "";
+  choices.addEventListener("change", event => {
+    const input = event.target;
+    const group = input.checked ? options.findIndex(items => items.includes(input.value)) : -1;
+    if (!normal) {
+      const selected = options[group] ?? [];
+      for (const checkbox of choices.querySelectorAll("input")) {
+        checkbox.checked = selected.includes(checkbox.value);
+      }
+    }
+    discardIndex = group;
     confirm.disabled = discardIndex < 0;
   });
-  box.append(choices, hint, confirm);
+  box.append(choices, confirm);
   panel.appendChild(box);
   return panel;
 }
