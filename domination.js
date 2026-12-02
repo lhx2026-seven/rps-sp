@@ -316,12 +316,11 @@ function renderDominationResults(controls, local, international) {
           `出${fistName(hand.opponent)}${lost ? "輸" : "贏"}我的${fistName(hand.player)}`,
           record
         ];
-        if (lost && roundLosses === 3) parts.push("輪末脫光全裸");
+        if (lost && roundLosses === 3) parts.push("即全裸");
         if (lost && roundLosses === dominationRounds) {
-          parts.push(opponent.penalized && !dominationPendingPenalties.has(opponent)
-            ? `已接受處罰：${campaignRewardPenalty}` : "賽後亮起「罰」");
+          parts.push(`即${campaignRewardPenalty}`);
         }
-        if (opponent.quit && index === opponent.hands.length - 1) parts.push("輪末退場");
+        if (opponent.quit && index === opponent.hands.length - 1) parts.push("退場");
         lines.push(parts.join("，"));
       });
     }
