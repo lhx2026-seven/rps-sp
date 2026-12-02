@@ -300,7 +300,7 @@ function playCommander(playerFist) {
     message = `${leftName}出${fistName(left)}，${rightName}出${fistName(right)}。 ${winner}。`;
     // Ties have no lasting effect and do not belong in the save log.
     if (result !== "tie") commitCommander({ type: "hand", left, right }, effects);
-    if (duel.pending && duel.pending.id !== "player") {
+    if (duel.pending && !playerFist) {
       const person = getCommanderPerson(state, duel.pending.id);
       const options = commanderDiscardOptions(person, state.phase === "honor");
       commitCommander({ type: "discard", index: Math.floor(Math.random() * options.length) }, effects);
