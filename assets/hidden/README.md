@@ -6,10 +6,10 @@
 
 | 人物 | 設定與外貌方向 | 頭像 | 全身照 |
 |---|---|---|---|
-| avatar-mx | 墨西哥西裔美人，參考 Ana de Armas；紅色深 V 短版晚禮服 | ![mx](profile/avatar-mx.webp) | [查看](fullbody/avatar-mx.webp) |
-| avatar-fr | 法國白人、深色直短髮與笑容，參考年輕 Eva Green／Audrey Tautou；都會秋冬裝 | ![fr](profile/avatar-fr.webp) | [查看](fullbody/avatar-fr.webp) |
-| avatar-ru | 俄國人、小臉薄唇；銀色亮片短版晚禮服 | ![ru](profile/avatar-ru.webp) | [查看](fullbody/avatar-ru.webp) |
-| avatar-in | 印度人，參考年輕 Sonam Kapoor，尖臉深邃五官；露腰紗麗 | ![in](profile/avatar-in.webp) | [查看](fullbody/avatar-in.webp) |
+| avatar-mx | 墨西哥西裔美人 | ![mx](profile/avatar-mx.webp) | [查看](fullbody/avatar-mx.webp) |
+| avatar-fr | 法國白人 | ![fr](profile/avatar-fr.webp) | [查看](fullbody/avatar-fr.webp) |
+| avatar-ru | 俄國人 | ![ru](profile/avatar-ru.webp) | [查看](fullbody/avatar-ru.webp) |
+| avatar-in | 印度人 | ![in](profile/avatar-in.webp) | [查看](fullbody/avatar-in.webp) |
 
 頭像：320 × 320 WebP；全身照：512 × 1024 WebP。人物及服裝資料見 [manifest.json](manifest.json)。圖片為參考風格的虛構角色創作。
 
