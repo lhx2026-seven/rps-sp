@@ -15,6 +15,7 @@ let commanderSave;
 let commanderState;
 let commanderStage;
 let commanderStageKey;
+const commanderOpeningReplies = new Map();
 
 function commanderRoster() {
   const convert = ({ avatar, name, age, origin }) => ({ avatar, name, age, origin });
@@ -279,6 +280,7 @@ function restoreCommanderState(save) {
   commanderSave = structuredClone(save);
   commanderStage = undefined;
   commanderStageKey = undefined;
+  commanderOpeningReplies.clear();
   scenarioGameActive = true;
   document.body.classList.add("scenario-game", "campaign-reward", "commander-game");
   resultPanel.classList.add("hidden");
@@ -526,6 +528,21 @@ function renderCommanderSelection(controls, { instruction, groups, confirmText =
   controls.append(progress, confirm);
 }
 
+function getCommanderOpeningReply(person, state) {
+  const { duel, records } = state;
+  if (!duel || duel.pending || (person.id !== duel.left && person.id !== duel.right)) return "";
+  const replies = getCampaignOpeningReplies(person.avatar);
+  if (!replies.length) return "";
+  const alreadyPlayed = records.some(record => record.left === person.id ||
+    record.hands.some(hand => hand.rival === person.id)) ||
+    duel.hands.some(hand => duel.left === person.id || hand.rival === person.id);
+  if (alreadyPlayed) return "";
+  if (!commanderOpeningReplies.has(person.id)) {
+    commanderOpeningReplies.set(person.id, replies[Math.floor(Math.random() * replies.length)]);
+  }
+  return commanderOpeningReplies.get(person.id);
+}
+
 function renderCommanderStage(state) {
   const { phase, duel } = state;
   const honor = phase === "honor-setup" || phase === "honor";
@@ -547,6 +564,8 @@ function renderCommanderStage(state) {
     const team = allies.includes(person.id) ? "我方" : "對方";
     const text = person.equipment.length ? team : `${team} · 脫光全裸`;
     status.replaceChildren(element("div", text));
+    const reply = getCommanderOpeningReply(person, state);
+    if (reply) status.appendChild(createCampaignStageResponse(reply));
     figure.setAttribute("aria-current", String(active));
     if (person.id === duel?.right) focus = figure;
   }
