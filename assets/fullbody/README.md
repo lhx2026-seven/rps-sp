@@ -42,7 +42,7 @@
 | avatar-20 | ![頭像](../profile/avatar-20.webp) | [查看全身照](avatar-20.webp) | 襯衫、長褲、平底鞋 |
 | avatar-21 | ![頭像](../profile/avatar-21.webp) | [查看全身照](avatar-21.webp) | 襯衫、短裙、有跟鞋 |
 | avatar-22 | ![頭像](../profile/avatar-22.webp) | [查看全身照](avatar-22.webp) | 休閒外套、上衣、膝上裙、平底鞋 |
-| avatar-23 | ![頭像](../profile/avatar-23.webp) | [查看全身照](avatar-23.webp) | 西裝外套、高領上衣、短裙、平底鞋 |
+| avatar-23 | ![頭像](../profile/avatar-23.webp) | [查看全身照](avatar-23.webp) | 灰色西裝外套、高領上衣、同色灰短裙、黑色平底鞋 |
 | avatar-24 | ![頭像](../profile/avatar-24.webp) | [查看全身照](avatar-24.webp) | 長袖上衣、短褲、運動鞋 |
 | avatar-25 | ![頭像](../profile/avatar-25.webp) | [查看全身照](avatar-25.webp) | 襯衫、針織背心、短裙、有跟鞋 |
 | avatar-26 | ![頭像](../profile/avatar-26.webp) | [查看全身照](avatar-26.webp) | 短版短袖襯衫、短裙、細跟鞋 |
