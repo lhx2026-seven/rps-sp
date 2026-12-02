@@ -305,14 +305,25 @@ function renderDominationResults(controls, local, international) {
     lines.push(title);
     for (const opponent of roster) {
       const { wins, losses } = getDominationRecord(opponent);
-      lines.push("", `${getParticipantDisplayName(opponent)} · ${wins} 勝 ${losses} 敗${opponent.quit ? " · 已退場" : ""}`);
+      lines.push("", `${getParticipantDisplayName(opponent)}｜${wins}勝${losses}敗`);
+      let roundWins = 0;
+      let roundLosses = 0;
       opponent.hands.forEach((hand, index) => {
-        const result = getDominationResult(hand) === "win" ? "我獲勝" : "對手獲勝";
-        lines.push(`第 ${index + 1} 輪 · 我出${fistName(hand.player)} · 對手出${fistName(hand.opponent)} · ${result}`);
+        const lost = getDominationResult(hand) === "win";
+        const record = lost ? `第${++roundLosses}敗` : `第${++roundWins}勝`;
+        const parts = [
+          `第${index + 1}輪`,
+          `出${fistName(hand.opponent)}${lost ? "輸" : "贏"}我的${fistName(hand.player)}`,
+          record
+        ];
+        if (lost && roundLosses === 3) parts.push("輪末脫光全裸");
+        if (lost && roundLosses === dominationRounds) {
+          parts.push(opponent.penalized && !dominationPendingPenalties.has(opponent)
+            ? `已接受處罰：${campaignRewardPenalty}` : "賽後亮起「罰」");
+        }
+        if (opponent.quit && index === opponent.hands.length - 1) parts.push("輪末退場");
+        lines.push(parts.join("，"));
       });
-      if (opponent.penalized && !dominationPendingPenalties.has(opponent)) {
-        lines.push(`已揭曉處罰：${campaignRewardPenalty}`);
-      }
     }
   }
   summary.append(element("summary", "總結比賽"), element("pre", lines.join("\n")));
