@@ -395,11 +395,18 @@ function renderCommander(message = "") {
       action: ([opponent, ...ids]) => ({ type: "second", opponent, ids })
     });
   } else if (phase === "playoff-setup") {
+    const eligible = commanderEligiblePlayoff(state);
     renderCommanderSelection(controls, {
-      instruction: "選一位對手加賽。雙方保留目前的衣物，加賽勝負決定晉級。",
-      groups: [{ label: "加賽對手", ids: commanderEligiblePlayoff(state), count: 1 }],
+      instruction: "請在 Game Stage 勾選一位對手，再按「開始加賽」。雙方保留目前的衣物，加賽獲勝才可進入榮譽戰。",
+      groups: [{ label: "加賽對手", ids: eligible, count: 1 }],
+      confirmText: "開始加賽",
       action: ([id]) => ({ type: "playoff", id })
     });
+    const track = commanderStage.querySelector(".participant-stage__track");
+    const firstEligible = Array.from(track.children).find(figure => figure.dataset.participantId === eligible[0]);
+    if (firstEligible) {
+      track.scrollLeft = firstEligible.offsetLeft - (track.clientWidth - firstEligible.clientWidth) / 2;
+    }
   } else if (phase === "honor-setup") {
     renderCommanderSelection(controls, {
       instruction: "選一位隊友進行榮譽戰。雙方恢復初始衣物，打到一方歸零。",
@@ -409,6 +416,7 @@ function renderCommander(message = "") {
   } else if (phase === "finished") {
     const honor = records.find(record => record.phase === "honor");
     if (honor) controls.appendChild(element("p", honor.leftWon ? "我贏得榮譽戰。" : "隊友贏得榮譽戰。"));
+    else if (state.gameResults.at(-1)?.game === 2) controls.appendChild(element("p", "第二戰落敗，統帥模式結束。"));
   }
 
   if (message) {
