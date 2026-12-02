@@ -75,6 +75,11 @@ function commanderDiscardOptions(person, normal) {
     .map(group => group.filter(item => person.equipment.includes(item))).filter(group => group.length);
 }
 
+function getCommanderDiscardBlockers(person, items) {
+  return person.equipment.filter(blocker => !items.includes(blocker) &&
+    items.some(item => EQUIPMENT_BLOCKERS[item]?.includes(blocker)));
+}
+
 function getCommanderExposurePatterns(person) {
   const removed = person.initialEquipment
     .filter(item => !person.equipment.includes(item))
@@ -293,6 +298,11 @@ function exportCommanderState() {
 }
 
 function commitCommander(event, effects) {
+  if (event.type === "discard") {
+    const person = getCommanderPerson(commanderState, commanderState.duel.pending.id);
+    const items = commanderDiscardOptions(person, commanderState.phase === "honor")[event.index];
+    assertCommander(items && !getCommanderDiscardBlockers(person, items).length);
+  }
   applyCommanderEvent(commanderState, event, effects);
   commanderSave.events.push(event);
 }
@@ -319,7 +329,8 @@ function playCommander(playerFist) {
     if (duel.pending && !playerFist) {
       const person = getCommanderPerson(state, duel.pending.id);
       const options = commanderDiscardOptions(person, state.phase === "honor");
-      commitCommander({ type: "discard", index: Math.floor(Math.random() * options.length) }, effects);
+      const legal = options.flatMap((items, index) => getCommanderDiscardBlockers(person, items).length ? [] : [index]);
+      commitCommander({ type: "discard", index: legal[Math.floor(Math.random() * legal.length)] }, effects);
     }
   } while (!playerFist && state.duel === start);
   for (const effect of effects) queueGameEffect(...effect);
@@ -439,17 +450,24 @@ function renderCommanderDiscardPanel(person, normal) {
   box.appendChild(element("strong", getParticipantDisplayName(person)));
   const choices = element("div");
   choices.style.cssText = "display:flex;flex-wrap:wrap;gap:12px;margin:10px 0";
+  const options = commanderDiscardOptions(person, normal);
+  const blockers = options.map(items => getCommanderDiscardBlockers(person, items));
   for (const item of person.equipment) {
     const label = element("label");
     const input = element("input");
     input.type = normal ? "radio" : "checkbox";
     input.name = "commander-discard";
     input.value = item;
+    const required = blockers[options.findIndex(items => items.includes(item))];
+    if (required.length) {
+      input.disabled = true;
+      label.style.opacity = "0.45";
+      label.title = `必須先脫：${required.join("、")}`;
+    }
     label.append(input, document.createTextNode(" " + item));
     choices.appendChild(label);
   }
 
-  const options = commanderDiscardOptions(person, normal);
   let discardIndex = -1;
   const confirm = commanderButton("脫", () => {
     if (discardIndex >= 0) chooseCommanderAction({ type: "discard", index: discardIndex });
