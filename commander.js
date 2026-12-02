@@ -401,30 +401,44 @@ function renderCommander(message = "") {
 function renderCommanderDiscardPanel(person, normal) {
   const panel = element("div", undefined, "inherit-box");
   panel.appendChild(element("h3", "請選擇落敗者需脫掉的衣物"));
-  panel.appendChild(element("p", "每次只脫一件；確認脫掉後，才可再進行下一把。", "small"));
+  panel.appendChild(element("p", normal
+    ? "每次只脫一件；確認脫掉後，才可再進行下一把。"
+    : "每次只脫一組，請勾齊同組衣物後按「脫」。", "small"));
 
   const box = element("div");
   box.appendChild(element("strong", getParticipantDisplayName(person)));
   const choices = element("div");
   choices.style.cssText = "display:flex;flex-wrap:wrap;gap:12px;margin:10px 0";
-  commanderDiscardOptions(person, normal).forEach((items, index) => {
+  for (const item of person.equipment) {
     const label = element("label");
     const input = element("input");
-    input.type = "radio";
+    input.type = normal ? "radio" : "checkbox";
     input.name = "commander-discard";
-    input.value = String(index);
-    label.append(input, document.createTextNode(" " + items.join("＋")));
+    input.value = item;
+    label.append(input, document.createTextNode(" " + item));
     choices.appendChild(label);
-  });
+  }
 
+  const options = commanderDiscardOptions(person, normal);
+  const hint = element("div", undefined, "small");
+  hint.setAttribute("role", "status");
+  let discardIndex = -1;
   const confirm = commanderButton("脫", () => {
-    const selected = choices.querySelector("input:checked");
-    if (selected) chooseCommanderAction({ type: "discard", index: Number(selected.value) });
+    if (discardIndex >= 0) chooseCommanderAction({ type: "discard", index: discardIndex });
   });
   confirm.classList.add("button-secondary", "button-discard");
   confirm.disabled = true;
-  choices.addEventListener("change", () => { confirm.disabled = false; });
-  box.append(choices, confirm);
+  choices.addEventListener("change", () => {
+    const selected = Array.from(choices.querySelectorAll("input:checked"), input => input.value);
+    const group = selected.length
+      ? options.findIndex(items => selected.every(item => items.includes(item))) : -1;
+    const missing = group >= 0 ? options[group].filter(item => !selected.includes(item)) : [];
+    discardIndex = missing.length ? -1 : group;
+    hint.textContent = missing.length ? `請同時勾選${missing.join("、")}。`
+      : selected.length && group < 0 ? "每次只能勾選同一組衣物。" : "";
+    confirm.disabled = discardIndex < 0;
+  });
+  box.append(choices, hint, confirm);
   panel.appendChild(box);
   return panel;
 }
