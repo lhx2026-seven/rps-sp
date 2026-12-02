@@ -326,6 +326,7 @@ function renderCommander(message = "") {
   const state = commanderState;
   const { phase, duel, records } = state;
   document.getElementById("operationHeading").textContent = `統帥模式 · ${commanderTitles[phase]}`;
+  renderCommanderStage(state);
   const controls = element("div", undefined, "campaign-reward__controls");
   for (const result of state.gameResults) {
     const winner = result.leftWon ? "我方獲勝" : "對方獲勝";
@@ -355,32 +356,35 @@ function renderCommander(message = "") {
       instruction: state.version === 2
         ? "安排六位隊友的出場順序。每把分出勝負後換對手，一方四勝後再換隊友。"
         : "安排六位隊友的出場順序。每位隊友依序對上七位對手。",
-      slots: commanderSlots(state.teammates, 6),
+      groups: [{ label: "隊友", ids: state.teammates, count: 6 }],
       action: ids => ({ type: "order", ids })
     });
   } else if (phase === "first-reward") {
     renderCommanderSelection(controls, {
       instruction: "選一位衣物歸零的對手接受處罰。",
-      slots: [{ label: "對手", ids: state.rivals.filter(id => !getCommanderPerson(state, id).equipment.length) }],
+      groups: [{ label: "對手", ids: state.rivals.filter(id => !getCommanderPerson(state, id).equipment.length), count: 1 }],
       confirmText: "罰",
       action: ([id]) => ({ type: "reward", id })
     });
   } else if (phase === "second-setup") {
     renderCommanderSelection(controls, {
       instruction: "選擇我的第一位對手，並安排三位隊友的出場順序。",
-      slots: [{ label: "我的對手", ids: state.international }, ...commanderSlots(state.teammates, 3)],
+      groups: [
+        { label: "我的對手", ids: state.international, count: 1 },
+        { label: "隊友", ids: state.teammates, count: 3 }
+      ],
       action: ([opponent, ...ids]) => ({ type: "second", opponent, ids })
     });
   } else if (phase === "playoff-setup") {
     renderCommanderSelection(controls, {
       instruction: "選一位對手加賽。雙方保留目前的衣物，加賽勝負決定晉級。",
-      slots: [{ label: "加賽對手", ids: commanderEligiblePlayoff(state) }],
+      groups: [{ label: "加賽對手", ids: commanderEligiblePlayoff(state), count: 1 }],
       action: ([id]) => ({ type: "playoff", id })
     });
   } else if (phase === "honor-setup") {
     renderCommanderSelection(controls, {
       instruction: "選一位隊友進行榮譽戰。雙方恢復初始衣物，打到一方歸零。",
-      slots: [{ label: "榮譽戰隊友", ids: state.teammates }],
+      groups: [{ label: "榮譽戰隊友", ids: state.teammates, count: 1 }],
       action: ([id]) => ({ type: "honor", id })
     });
   } else if (phase === "finished") {
@@ -395,7 +399,6 @@ function renderCommander(message = "") {
   }
   if (records.length) controls.appendChild(renderCommanderSummary(state));
   operationList.replaceChildren(controls);
-  renderCommanderStage(state);
 }
 
 function renderCommanderDiscardPanel(person, normal) {
@@ -458,42 +461,52 @@ function commanderButton(text, action) {
   return button;
 }
 
-function commanderSlots(ids, count) {
-  return Array.from({ length: count }, (_, index) => ({ label: `隊友第 ${index + 1} 位`, ids }));
-}
-
-function renderCommanderSelection(controls, { instruction, slots, confirmText = "確定", action }) {
+function renderCommanderSelection(controls, { instruction, groups, confirmText = "確定", action }) {
   controls.appendChild(element("p", instruction));
-  const fields = element("div", undefined, "commander-selection");
-  const selects = slots.map(({ label, ids }) => {
-    const wrapper = element("label", label);
-    const input = element("select");
-    const placeholder = element("option", "請選擇");
-    placeholder.value = "";
-    input.appendChild(placeholder);
-    for (const id of ids) {
-      const person = getCommanderPerson(commanderState, id);
-      const option = element("option", getStageParticipantCaption(person));
-      option.value = id;
-      input.appendChild(option);
-    }
-    wrapper.appendChild(input);
-    fields.appendChild(wrapper);
-    return input;
-  });
-  const confirm = commanderButton(confirmText, () => chooseCommanderAction(action(selects.map(input => input.value))));
-  const update = () => {
-    const chosen = selects.map(input => input.value).filter(Boolean);
-    confirm.disabled = chosen.length !== selects.length || new Set(chosen).size !== chosen.length;
-    for (const input of selects) {
-      for (const option of input.options) {
-        option.disabled = Boolean(option.value && option.value !== input.value && chosen.includes(option.value));
+  const progress = element("p");
+  progress.setAttribute("role", "status");
+  const figureById = new Map(Array.from(
+    commanderStage.querySelectorAll(".participant-stage__person"),
+    figure => [figure.dataset.participantId, figure]
+  ));
+  const picks = groups.map(() => []);
+  const choices = groups.map(({ label, ids, count }, groupIndex) => ids.map(id => {
+    const figure = figureById.get(id);
+    const caption = figure.querySelector("figcaption").textContent;
+    const wrapper = element("label", undefined, "campaign-reward__select");
+    const input = element("input");
+    const text = element("span", `選擇${caption}`);
+    input.type = "checkbox";
+    input.setAttribute("aria-label", `${label}：${caption}`);
+    input.addEventListener("change", () => {
+      const selected = picks[groupIndex];
+      if (input.checked) selected.push(id);
+      else selected.splice(selected.indexOf(id), 1);
+      update();
+    });
+    wrapper.append(input, text);
+    figure.querySelector(".participant-stage__status").appendChild(wrapper);
+    return { id, input, text, count };
+  }));
+  const confirm = commanderButton(confirmText, () => chooseCommanderAction(action(picks.flat())));
+
+  function update() {
+    progress.textContent = groups.map(({ label, count }, index) =>
+      `${label} ${picks[index].length}／${count}`).join(" · ");
+    confirm.disabled = groups.some(({ count }, index) => picks[index].length !== count);
+    choices.forEach((group, index) => {
+      const selected = picks[index];
+      for (const { id, input, text, count } of group) {
+        const position = selected.indexOf(id);
+        input.checked = position >= 0;
+        input.disabled = position < 0 && selected.length >= count;
+        text.textContent = position < 0 ? "選擇" : count > 1 ? `第 ${position + 1} 位` : "已選擇";
       }
-    }
-  };
-  for (const select of selects) select.addEventListener("change", update);
+    });
+  }
+
   update();
-  controls.append(fields, confirm);
+  controls.append(progress, confirm);
 }
 
 function renderCommanderStage(state) {
@@ -516,7 +529,7 @@ function renderCommanderStage(state) {
     const status = figure.querySelector(".participant-stage__status");
     const team = allies.includes(person.id) ? "我方" : "對方";
     const text = person.equipment.length ? team : `${team} · 脫光全裸`;
-    if (status.textContent !== text) status.textContent = text;
+    status.replaceChildren(element("div", text));
     figure.setAttribute("aria-current", String(active));
     if (person.id === duel?.right) focus = figure;
   }

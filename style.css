@@ -693,17 +693,6 @@ body.scenario-game {
   outline-offset: -2px;
 }
 
-.commander-selection {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
-  gap: 8px 12px;
-}
-
-.commander-selection select {
-  display: block;
-  max-width: 100%;
-}
-
 .commander-game .participant-stage__person[aria-current="true"] .participant-stage__portrait {
   outline: 2px solid #9c2431;
   outline-offset: -2px;
