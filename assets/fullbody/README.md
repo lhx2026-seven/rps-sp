@@ -26,7 +26,7 @@
 | avatar-04 | ![頭像](../profile/avatar-04.webp) | [查看全身照](avatar-04.webp) | 牛仔外套、短版上衣、牛仔短褲、平底鞋 |
 | avatar-05 | ![頭像](../profile/avatar-05.webp) | [查看全身照](avatar-05.webp) | 細肩帶上衣、短裙、平底鞋 |
 | avatar-06 | ![頭像](../profile/avatar-06.webp) | [查看全身照](avatar-06.webp) | 連帽上衣、牛仔長褲、帆布鞋 |
-| avatar-07 | ![頭像](../profile/avatar-07.webp) | [查看全身照](avatar-07.webp) | 短版外套、短版上衣、短裙、有跟鞋 |
+| avatar-07 | ![頭像](../profile/avatar-07.webp) | [查看全身照](avatar-07.webp) | 炭灰短版拉鍊外套、短版上衣、短裙、有跟鞋 |
 | avatar-08 | ![頭像](../profile/avatar-08.webp) | [查看全身照](avatar-08.webp) | 泡泡袖上衣、短褲、帆布鞋 |
 | avatar-09 | ![頭像](../profile/avatar-09.webp) | [查看全身照](avatar-09.webp) | 短版上衣、長裙、平底鞋 |
 | avatar-10 | ![頭像](../profile/avatar-10.webp) | [查看全身照](avatar-10.webp) | 西裝外套、背心、牛仔短裙、有跟鞋 |
@@ -53,7 +53,7 @@
 | avatar-31 | ![頭像](../profile/avatar-31.webp) | [查看全身照](avatar-31.webp) | 蝴蝶結襯衫、短裙、褲襪、高跟鞋 |
 | avatar-32 | ![頭像](../profile/avatar-32.webp) | [查看全身照](avatar-32.webp) | 西裝外套、T恤、牛仔長褲、有跟鞋 |
 | avatar-33 | ![頭像](../profile/avatar-33.webp) | [查看全身照](avatar-33.webp) | 連身裙、有跟鞋 |
-| avatar-34 | ![頭像](../profile/avatar-34.webp) | [查看全身照](avatar-34.webp) | 西裝外套、襯衫、短裙、有跟鞋 |
+| avatar-34 | ![頭像](../profile/avatar-34.webp) | [查看全身照](avatar-34.webp) | 西裝外套、襯衫、可可棕短裙、深棕粗跟包鞋 |
 | avatar-35 | ![頭像](../profile/avatar-35.webp) | [查看全身照](avatar-35.webp) | 皮外套、上衣、長裙、有跟鞋 |
 | avatar-36 | ![頭像](../profile/avatar-36.webp) | [查看全身照](avatar-36.webp) | 翻領針織上衣、長褲、高跟鞋 |
 | avatar-37 | ![頭像](../profile/avatar-37.webp) | [查看全身照](avatar-37.webp) | 襯衫、短裙、有跟鞋 |
@@ -82,7 +82,7 @@
 | avatar-60 | ![頭像](https://raw.githubusercontent.com/lhx2026-seven/rps-sp/2089a9a72726fe528cbe7c9e9beac789a4c3d8ee/assets/profile/avatar-60.webp) | [查看全身照](https://raw.githubusercontent.com/lhx2026-seven/rps-sp/2089a9a72726fe528cbe7c9e9beac789a4c3d8ee/assets/fullbody/avatar-60.webp) | 蝴蝶結襯衫、長褲、有跟鞋 |
 | avatar-61 | ![頭像](../profile/avatar-61.webp) | [查看全身照](avatar-61.webp) | 西裝外套、上衣、短裙、有跟鞋 |
 | avatar-62 | ![頭像](../profile/avatar-62.webp) | [查看全身照](avatar-62.webp) | 垂領上衣、短裙、有跟鞋 |
-| avatar-63 | ![頭像](../profile/avatar-63.webp) | [查看全身照](avatar-63.webp) | 襯衫、長裙、有跟鞋 |
+| avatar-63 | ![頭像](../profile/avatar-63.webp) | [查看全身照](avatar-63.webp) | 梅紫交襟長袖襯衫、長裙、有跟鞋 |
 | avatar-64 | ![頭像](../profile/avatar-64.webp) | [查看全身照](avatar-64.webp) | 長版大衣、針織上衣、牛仔長褲、有跟鞋 |
 
 
@@ -107,4 +107,4 @@
 
 ## 圖片與對照表維護
 
-服裝欄僅記錄服裝類型、材質與鞋款，不記錄花色、配色或身形描述。
+服裝欄記錄服裝類型、材質與鞋款，並標示本次指定更換的服裝配色。
