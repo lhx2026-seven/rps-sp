@@ -1,5 +1,6 @@
 const commanderScenario = "commander";
 const commanderAssetVersion = new URL(document.currentScript.src).searchParams.get("v");
+const commanderPlayerWinRate = 58;
 const commanderFists = ["rock", "paper", "scissors"];
 const commanderWardrobeGroups = [
   ["外套", "上衣"],
@@ -289,7 +290,9 @@ function playCommander(playerFist) {
   do {
     const duel = state.duel;
     const left = playerFist ?? randomFist();
-    const right = randomFist();
+    const right = playerFist
+      ? computerFistAgainst(left, 100 - commanderPlayerWinRate, commanderPlayerWinRate)
+      : randomFist();
     const result = getDominationResult({ player: left, opponent: right });
     const leftName = getCommanderPerson(state, duel.left).name;
     const rightName = getCommanderPerson(state, duel.right).name;
