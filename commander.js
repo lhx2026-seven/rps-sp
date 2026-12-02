@@ -74,6 +74,13 @@ function commanderDiscardOptions(person, normal) {
     .map(group => group.filter(item => person.equipment.includes(item))).filter(group => group.length);
 }
 
+function getCommanderExposurePatterns(person) {
+  const removed = person.initialEquipment
+    .filter(item => !person.equipment.includes(item))
+    .map(equipment => ({ equipment }));
+  return getEquipmentPatternResults(person, removed);
+}
+
 function commanderEligiblePlayoff(state) {
   const clothed = state.rivals.filter(id => getCommanderPerson(state, id).equipment.length);
   return clothed.length ? clothed : state.rivals;
@@ -157,12 +164,19 @@ function applyCommanderEvent(state, event, effects = []) {
       const person = getCommanderPerson(state, id);
       const options = commanderDiscardOptions(person, phase === "honor");
       assertCommander(Number.isInteger(event.index) && event.index >= 0 && event.index < options.length);
+      const previousPatterns = getCommanderExposurePatterns(person);
       const items = options[event.index];
       person.equipment = person.equipment.filter(item => !items.includes(item));
       hand.removed = items;
       if (!person.equipment.length) {
         hand.stripped = true;
         effects.push(["stripped", "脫光全裸", person]);
+      } else {
+        for (const pattern of getCommanderExposurePatterns(person)) {
+          if (!previousPatterns.includes(pattern)) {
+            effects.push([pattern === "露奶" ? "upperExposure" : "lowerExposure", pattern, person]);
+          }
+        }
       }
       duel.pending = null;
       completeCommanderHand(state, effects);
