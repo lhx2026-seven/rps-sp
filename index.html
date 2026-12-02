@@ -263,7 +263,7 @@
       th, td { padding: 7px; }
     }
   </style>
-  <link rel="stylesheet" href="style.css?v=shared-json-storage">
+  <link rel="stylesheet" href="style.css?v=commander">
 </head>
 
 <body>
@@ -434,6 +434,7 @@
           <label for="scenarioSelection">劇本</label>
           <select id="scenarioSelection" name="scenario">
             <option value="campaign">闖關模式</option>
+            <option value="commander">統帥模式</option>
             <option value="domination">制霸模式</option>
           </select>
           <label id="campaignLevelLabel" for="campaignLevelCount">關數</label>
@@ -851,7 +852,8 @@
 
   <script src="game.js?v=shared-json-storage"></script>
   <script src="domination.js?v=23"></script>
-  <script src="campaign.js?v=scenario-description"></script>
+  <script src="commander.js?v=1"></script>
+  <script src="campaign.js?v=commander"></script>
 </body>
 
 </html>

@@ -129,7 +129,11 @@ const campaignLevelCount = Number(campaignParameters.get("levels"));
 let activeCampaign;
 const readyCampaignExposureReplies = new Map();
 
-if (campaignParameters.get("scenario") === dominationScenario) {
+if (campaignParameters.get("scenario") === commanderScenario) {
+  const frame = window.frameElement;
+  if (!frame?.hasAttribute("data-restore-save")) startCommander();
+  frame?.dispatchEvent(new Event("campaign-ready"));
+} else if (campaignParameters.get("scenario") === dominationScenario) {
   const frame = window.frameElement;
   if (!frame?.hasAttribute("data-restore-save")) startDomination();
   frame?.dispatchEvent(new Event("campaign-ready"));
@@ -158,7 +162,7 @@ function initScenarioMenu() {
   const levelSelect = document.getElementById("campaignLevelCount");
   const levelLabel = document.getElementById("campaignLevelLabel");
   function updateScenarioFields() {
-    levelSelect.hidden = levelLabel.hidden = selection.value === dominationScenario;
+    levelSelect.hidden = levelLabel.hidden = selection.value !== campaignScenario;
     levelSelect.disabled = levelSelect.hidden;
   }
   selection.addEventListener("change", updateScenarioFields);
@@ -166,6 +170,20 @@ function initScenarioMenu() {
   const exportButton = document.getElementById("exportCampaignBtn");
   const importInput = document.getElementById("importCampaignInput");
   const status = document.getElementById("campaignStorageStatus");
+  const modes = {
+    [campaignScenario]: {
+      name: "闖關", version: campaignAssetVersion, validate: validateCampaignState,
+      exportMethod: "exportCampaignState", restoreMethod: "restoreCampaignState"
+    },
+    [commanderScenario]: {
+      name: "統帥", version: commanderAssetVersion, validate: validateCommanderState,
+      exportMethod: "exportCommanderState", restoreMethod: "restoreCommanderState"
+    },
+    [dominationScenario]: {
+      name: "制霸", version: dominationAssetVersion, validate: validateDominationState,
+      exportMethod: "exportDominationState", restoreMethod: "restoreDominationState"
+    }
+  };
   let resizeObserver;
 
   toggle.addEventListener("click", () => {
@@ -194,7 +212,7 @@ function initScenarioMenu() {
     const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
     const link = element("a");
     link.href = url;
-    const modeName = state.scenario === dominationScenario ? "制霸" : "闖關";
+    const modeName = (Object.hasOwn(modes, state.scenario) ? modes[state.scenario] : modes[campaignScenario]).name;
     link.download = `${modeName}模式.json`;
     document.body.appendChild(link);
     link.click();
@@ -210,16 +228,12 @@ function initScenarioMenu() {
     if (!file) return;
     try {
       const state = JSON.parse(await file.text());
-      if (state?.scenario === dominationScenario) {
-        validateDominationState(state);
-        selection.value = dominationScenario;
-        openScenario(dominationScenario, null, state);
-      } else {
-        validateCampaignState(state);
-        selection.value = campaignScenario;
-        if (campaignMilestones.includes(state.levels.length)) levelSelect.value = String(state.levels.length);
-        openScenario(campaignScenario, state.levels.length, state);
-      }
+      const scenario = Object.hasOwn(modes, state?.scenario) ? state.scenario : campaignScenario;
+      modes[scenario].validate(state);
+      selection.value = scenario;
+      const levelCount = scenario === campaignScenario ? state.levels.length : null;
+      if (campaignMilestones.includes(levelCount)) levelSelect.value = String(levelCount);
+      openScenario(scenario, levelCount, state);
       updateScenarioFields();
     } catch {
       status.textContent = "無法匯入。請選擇劇本模式匯出的 JSON。";
@@ -227,19 +241,13 @@ function initScenarioMenu() {
   });
 
   function openScenario(scenario, levelCount, saved) {
-    const domination = scenario === dominationScenario;
-    const modeName = domination ? "制霸" : "闖關";
+    const { name: modeName, version, exportMethod, restoreMethod } = modes[scenario];
     const url = new URL(window.location.href);
     url.searchParams.set("scenario", scenario);
-    if (domination) {
-      url.searchParams.delete("levels");
-      url.searchParams.delete("campaignVersion");
-      url.searchParams.set("dominationVersion", dominationAssetVersion);
-    } else {
-      url.searchParams.set("levels", levelCount);
-      url.searchParams.set("campaignVersion", campaignAssetVersion);
-      url.searchParams.delete("dominationVersion");
-    }
+    for (const mode of Object.keys(modes)) url.searchParams.delete(`${mode}Version`);
+    url.searchParams.set(`${scenario}Version`, version);
+    if (scenario === campaignScenario) url.searchParams.set("levels", levelCount);
+    else url.searchParams.delete("levels");
     if (saved) {
       url.searchParams.set("restore", "1");
     } else {
@@ -252,8 +260,7 @@ function initScenarioMenu() {
     resizeObserver?.disconnect();
     const frame = document.createElement("iframe");
     frame.title = `${modeName}模式`;
-    frame.dataset.exportMethod = domination ? "exportDominationState" : "exportCampaignState";
-    const restoreMethod = domination ? "restoreDominationState" : "restoreCampaignState";
+    frame.dataset.exportMethod = exportMethod;
     frame.toggleAttribute("data-restore-save", !!saved);
     frame.style.height = "0px";
     let connected = false;
