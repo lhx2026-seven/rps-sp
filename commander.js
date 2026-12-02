@@ -569,6 +569,13 @@ function getCommanderOpeningReply(person, state) {
   return commanderOpeningReplies.get(person.id);
 }
 
+function getCommanderStageContext(state) {
+  if (!["first", "first-order", "first-team"].includes(state.phase)) return "";
+  const reachedThreshold = [state.allies, state.rivals].some(ids =>
+    ids.filter(id => getCommanderPerson(state, id).equipment.length === 0).length >= 3);
+  return reachedThreshold ? "如果男生率隊獲勝，要從敗隊裡挑一位女生接受挑戰。" : "";
+}
+
 function renderCommanderStage(state) {
   const { phase, duel } = state;
   const honor = phase === "honor-setup" || phase === "honor";
@@ -581,6 +588,14 @@ function renderCommanderStage(state) {
     commanderStage = renderStage({ cast, renderStatus() {} });
     if (commanderStage.nextElementSibling !== operationList) operationList.before(commanderStage);
   }
+  let description = commanderStage.querySelector(".participant-stage__description");
+  if (!description) {
+    description = element("p", undefined, "participant-stage__description");
+    commanderStage.appendChild(description);
+  }
+  const context = getCommanderStageContext(state);
+  description.textContent = context;
+  description.hidden = !context;
   const track = commanderStage.querySelector(".participant-stage__track");
   let focus;
   for (const [index, figure] of Array.from(track.children).entries()) {
