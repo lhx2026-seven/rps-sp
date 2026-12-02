@@ -1,0 +1,35 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const root = path.join(__dirname, '..');
+const source = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
+const campaign = fs.readFileSync(path.join(root, 'campaign.js'), 'utf8');
+const ctx = vm.createContext({});
+vm.runInContext(source.slice(source.indexOf('const EQUIPMENT_TYPES ='), source.indexOf('function createRandomParticipantAvatars(')), ctx);
+vm.runInContext(campaign.slice(campaign.indexOf('const campaignOpeningRepliesYounger ='), campaign.indexOf('const campaignOpeningRepliesOlder =')) + campaign.slice(campaign.indexOf('const campaignOpeningRepliesOlder ='), campaign.indexOf('\n];', campaign.indexOf('const campaignOpeningRepliesOlder =')) + 3), ctx);
+vm.runInContext(campaign.slice(campaign.indexOf('function getCampaignOpeningReplies('), campaign.indexOf('function sampleCampaignStageReplies(')), ctx);
+const ids = Array.from({length: 64}, (_, i) => 1 + Math.floor(i / 16) * 24 + i % 16);
+const avatar = id => `assets/profile/avatar-${String(id).padStart(2, '0')}.webp`;
+test('numbered roster contains exactly the four new ranges with matching assets and equipment', () => {
+ const roster = Array.from(vm.runInContext('DEFAULT_PARTICIPANT_AVATARS', ctx));
+ assert.equal(roster.length, 68);
+ assert.deepEqual(roster.slice(0, 64), ids.map(avatar));
+ for (const id of ids) {
+  const image = avatar(id);
+  assert.ok(fs.existsSync(path.join(root, image)));
+  assert.ok(fs.existsSync(path.join(root, image.replace('/profile/', '/fullbody/'))));
+  assert.ok(ctx.getInitialEquipmentForAvatar(image).length >= 3);
+  const minimum = 18 + Math.floor((id - 1) / 24) * 7;
+  for (let i = 0; i < 30; i++) {
+   const age = ctx.createRandomParticipantAge(image);
+   assert.ok(age >= minimum && age <= minimum + 6);
+  }
+  assert.ok(ctx.getCampaignOpeningReplies(image).length > 0);
+ }
+ for (const id of [17,24,41,48,65,72,89]) {
+  assert.equal(ctx.createRandomParticipantAge(avatar(id)), '');
+  assert.deepEqual(Array.from(ctx.getCampaignOpeningReplies(avatar(id))), []);
+ }
+});

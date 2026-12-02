@@ -20,7 +20,7 @@ function getCampaignInternationalResponse(opponent) {
   return campaignInternationalResponses.get(getInternationalParticipantIdentity(opponent.avatar)?.country);
 }
 
-const campaignOpeningReplies01To32 = [
+const campaignOpeningRepliesYounger = [
   "來都來了",
   "獎金聽說很高，拚一個",
   "不管啦！不試試怎知道不行",
@@ -44,7 +44,7 @@ const campaignOpeningReplies01To32 = [
   "姐妹推薦的，總不會坑我吧"
 ];
 
-const campaignOpeningReplies33To64 = [
+const campaignOpeningRepliesOlder = [
   "都這把年紀了，沒有膽小的本錢",
   "真的很需要這筆錢",
   "平常壓力夠大了，玩玩也好",
@@ -707,8 +707,8 @@ function renderCampaignRewardStage({ levels, reward, current, finished, updateSe
 
 function getCampaignOpeningReplies(avatar) {
   const number = Number(avatar?.match(/(?:^|\/)avatar-(\d{2})\.webp$/)?.[1]);
-  if (number >= 1 && number <= 32) return campaignOpeningReplies01To32;
-  if (number >= 33 && number <= 64) return campaignOpeningReplies33To64;
+  if ((number >= 1 && number <= 16) || (number >= 25 && number <= 40)) return campaignOpeningRepliesYounger;
+  if ((number >= 49 && number <= 64) || (number >= 73 && number <= 88)) return campaignOpeningRepliesOlder;
   return [];
 }
 
