@@ -328,11 +328,8 @@ function renderCommander(message = "") {
     controls.appendChild(element("p", `我剩：${getCommanderPerson(state, "player").equipment.join("、") || "0 件"}`));
 
     if (duel.pending) {
-      const options = commanderDiscardOptions(getCommanderPerson(state, duel.pending.id), phase === "honor");
-      controls.appendChild(element("p", "選擇要脫掉的衣物"));
-      options.forEach((items, index) => {
-        controls.appendChild(commanderButton(items.join("＋"), () => chooseCommanderAction({ type: "discard", index })));
-      });
+      const person = getCommanderPerson(state, duel.pending.id);
+      controls.appendChild(renderCommanderDiscardPanel(person, phase === "honor"));
     } else if (duel.left === "player") {
       const throws = element("div", undefined, "throw-buttons");
       for (const fist of commanderFists) throws.appendChild(createThrowButton(fist, () => playCommander(fist)));
@@ -384,6 +381,37 @@ function renderCommander(message = "") {
   if (records.length) controls.appendChild(renderCommanderSummary(state));
   operationList.replaceChildren(controls);
   renderCommanderStage(state);
+}
+
+function renderCommanderDiscardPanel(person, normal) {
+  const panel = element("div", undefined, "inherit-box");
+  panel.appendChild(element("h3", "請選擇落敗者需脫掉的衣物"));
+  panel.appendChild(element("p", "每次只脫一件；確認脫掉後，才可再進行下一把。", "small"));
+
+  const box = element("div");
+  box.appendChild(element("strong", getParticipantDisplayName(person)));
+  const choices = element("div");
+  choices.style.cssText = "display:flex;flex-wrap:wrap;gap:12px;margin:10px 0";
+  commanderDiscardOptions(person, normal).forEach((items, index) => {
+    const label = element("label");
+    const input = element("input");
+    input.type = "radio";
+    input.name = "commander-discard";
+    input.value = String(index);
+    label.append(input, document.createTextNode(" " + items.join("＋")));
+    choices.appendChild(label);
+  });
+
+  const confirm = commanderButton("脫", () => {
+    const selected = choices.querySelector("input:checked");
+    if (selected) chooseCommanderAction({ type: "discard", index: Number(selected.value) });
+  });
+  confirm.classList.add("button-secondary", "button-discard");
+  confirm.disabled = true;
+  choices.addEventListener("change", () => { confirm.disabled = false; });
+  box.append(choices, confirm);
+  panel.appendChild(box);
+  return panel;
 }
 
 function commanderDuelProgress(state) {
