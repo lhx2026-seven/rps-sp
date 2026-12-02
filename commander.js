@@ -1,0 +1,494 @@
+const commanderScenario = "commander";
+const commanderAssetVersion = new URL(document.currentScript.src).searchParams.get("v");
+const commanderFists = ["rock", "paper", "scissors"];
+const commanderWardrobeGroups = [
+  ["外套", "上衣"],
+  ["洋裝", "褲子", "裙子", "褲襪"],
+  ["胸罩"],
+  ["內褲"]
+];
+const commanderPlayer = {
+  id: "player", name: "我", avatar: "", age: "", initialEquipment: ["外套", "上衣", "褲子", "內褲"]
+};
+let commanderSave;
+let commanderState;
+let commanderStage;
+let commanderStageKey;
+
+function commanderRoster() {
+  const convert = ({ avatar, name, age, origin }) => ({ avatar, name, age, origin });
+  const domestic = createDominationRoster("local").slice(0, 13).map(convert);
+  const abroad = createDominationRoster("international");
+  const standard = abroad.filter(person => !getDominationHiddenIdentity(person.avatar)).slice(0, 3);
+  const hidden = abroad.find(person => getDominationHiddenIdentity(person.avatar));
+  return { domestic, international: standard.concat(hidden).map(convert) };
+}
+
+function getCommanderPerson({ people }, id) {
+  return people.get(id);
+}
+
+function commanderPerson({ avatar, name, age, origin }) {
+  const hidden = getDominationHiddenIdentity(avatar);
+  return {
+    id: avatar, avatar, name: hidden?.name ?? name, age, origin, country: hidden?.country,
+    stageImage: hidden ? avatar.replace("/profile/", "/fullbody/") : undefined,
+    onStage: true, initialEquipment: getInitialEquipmentForAvatar(avatar)
+  };
+}
+
+function createCommanderState({ domestic, international }) {
+  const teammates = domestic.slice(0, 6).map(person => person.avatar);
+  const opponents = domestic.slice(6).map(person => person.avatar);
+  const internationalIds = international.map(person => person.avatar);
+  const characters = [commanderPlayer, ...domestic.concat(international).map(commanderPerson)];
+  const state = {
+    people: new Map(characters.map(person => [person.id, { ...person, equipment: [...person.initialEquipment] }])),
+    teammates, opponents, international: internationalIds,
+    allies: ["player", ...teammates], rivals: opponents, phase: "first",
+    schedule: [], duel: null, records: [], settlements: [], gameResults: []
+  };
+  setCommanderSchedule(state, opponents.map(opponent => ["player", opponent]));
+  return state;
+}
+
+function setCommanderSchedule(state, pairs) {
+  state.schedule = pairs.slice();
+  startCommanderDuel(state);
+}
+
+function startCommanderDuel(state) {
+  const [left, right] = state.schedule.shift();
+  state.duel = { left, right, wins: [0, 0], hands: [], pending: null };
+}
+
+function commanderDiscardOptions(person, normal) {
+  return normal ? person.equipment.map(item => [item]) : commanderWardrobeGroups
+    .map(group => group.filter(item => person.equipment.includes(item))).filter(group => group.length);
+}
+
+function commanderEligiblePlayoff(state) {
+  const clothed = state.rivals.filter(id => getCommanderPerson(state, id).equipment.length);
+  return clothed.length ? clothed : state.rivals;
+}
+
+function commanderValidOrder(ids, allowed, count) {
+  return Array.isArray(ids) && ids.length === count &&
+    new Set(ids).size === count && ids.every(id => allowed.includes(id));
+}
+
+function assertCommander(condition) {
+  if (!condition) throw new Error("Invalid commander state");
+}
+
+function applyCommanderEvent(state, event, effects = []) {
+  const { phase, duel, teammates, opponents } = state;
+  switch (event?.type) {
+    case "order": {
+      assertCommander(phase === "first-order" && commanderValidOrder(event.ids, teammates, 6));
+      state.phase = "first-team";
+      state.allies = ["player", ...event.ids];
+      setCommanderSchedule(state, event.ids.flatMap(id => opponents.map(rival => [id, rival])));
+      return;
+    }
+    case "reward": {
+      const opponent = getCommanderPerson(state, event.id);
+      assertCommander(phase === "first-reward" && opponents.includes(event.id) && !opponent.equipment.length);
+      state.settlements.push({ phase, id: event.id, text: campaignRewardPenalty });
+      effects.push(["penalty", campaignRewardPenalty, opponent]);
+      state.phase = "second-setup";
+      return;
+    }
+    case "second": {
+      assertCommander(phase === "second-setup" && commanderValidOrder(event.ids, teammates, 3) &&
+        state.international.includes(event.opponent));
+      state.phase = "second";
+      state.allies = ["player", ...event.ids];
+      state.rivals = [event.opponent, ...state.international.filter(id => id !== event.opponent)];
+      for (const id of state.allies) {
+        const person = getCommanderPerson(state, id);
+        person.equipment = [...person.initialEquipment];
+      }
+      setCommanderSchedule(state, state.allies.map((id, index) => [id, state.rivals[index]]));
+      return;
+    }
+    case "playoff": {
+      assertCommander(phase === "playoff-setup" && commanderEligiblePlayoff(state).includes(event.id));
+      state.phase = "playoff";
+      setCommanderSchedule(state, [["player", event.id]]);
+      return;
+    }
+    case "honor": {
+      assertCommander(phase === "honor-setup" && teammates.includes(event.id));
+      state.phase = "honor";
+      for (const id of ["player", event.id]) {
+        const person = getCommanderPerson(state, id);
+        person.equipment = [...person.initialEquipment];
+      }
+      setCommanderSchedule(state, [["player", event.id]]);
+      return;
+    }
+    case "hand": {
+      assertCommander(duel && !duel.pending && commanderFists.includes(event.left) && commanderFists.includes(event.right));
+      const result = getDominationResult({ player: event.left, opponent: event.right });
+      if (result === "tie") return;
+      const loser = result === "win" ? 1 : 0;
+      duel.wins[1 - loser]++;
+      const hand = { left: event.left, right: event.right, loser };
+      duel.hands.push(hand);
+      const losingId = loser ? duel.right : duel.left;
+      const person = getCommanderPerson(state, losingId);
+      if (person.equipment.length) duel.pending = { id: losingId, hand };
+      else completeCommanderHand(state, effects);
+      return;
+    }
+    case "discard": {
+      assertCommander(duel?.pending);
+      const { id, hand } = duel.pending;
+      const person = getCommanderPerson(state, id);
+      const options = commanderDiscardOptions(person, phase === "honor");
+      assertCommander(Number.isInteger(event.index) && event.index >= 0 && event.index < options.length);
+      const items = options[event.index];
+      person.equipment = person.equipment.filter(item => !items.includes(item));
+      hand.removed = items;
+      if (!person.equipment.length) {
+        hand.stripped = true;
+        effects.push(["stripped", "脫光全裸", person]);
+      }
+      duel.pending = null;
+      completeCommanderHand(state, effects);
+      return;
+    }
+    default:
+      throw new Error("Unknown commander event");
+  }
+}
+
+function completeCommanderHand(state, effects) {
+  const { duel, phase } = state;
+  const honor = phase === "honor";
+  const lastHand = duel.hands.at(-1);
+  if (honor ? !lastHand.stripped : !duel.wins.includes(4)) return;
+  const leftWon = honor ? lastHand.loser === 1 : duel.wins[0] === 4;
+  state.records.push({
+    phase, left: duel.left, right: duel.right, leftWon,
+    wins: duel.wins, hands: duel.hands
+  });
+  state.duel = null;
+  if (state.schedule.length) {
+    startCommanderDuel(state);
+    return;
+  }
+  switch (phase) {
+    case "first":
+      state.phase = "first-order";
+      break;
+    case "first-team":
+      finishCommanderGame(state, 1);
+      break;
+    case "second":
+      finishCommanderGame(state, 2);
+      break;
+    case "playoff":
+      state.gameResults.at(-1).leftWon = leftWon;
+      state.gameResults.at(-1).decidedBy = "加賽";
+      state.phase = leftWon ? "honor-setup" : "finished";
+      break;
+    case "honor":
+      if (leftWon) {
+        const person = getCommanderPerson(state, duel.right);
+        state.settlements.push({ phase, id: duel.right, text: "中出" });
+        effects.push(["penalty", "中出", person]);
+      }
+      state.phase = "finished";
+      break;
+  }
+}
+
+function finishCommanderGame(state, game) {
+  const leftStripped = state.allies.filter(id => !getCommanderPerson(state, id).equipment.length).length;
+  const rightStripped = state.rivals.filter(id => !getCommanderPerson(state, id).equipment.length).length;
+  const tied = leftStripped === rightStripped;
+  const first = game === 1;
+  const firstWins = first ? state.records.filter(record => record.leftWon).length : 0;
+  const leftWon = tied ? first ? firstWins * 2 > state.records.length : null : leftStripped < rightStripped;
+  state.gameResults.push({ game, leftStripped, rightStripped, leftWon, decidedBy: first && tied ? "對決勝場" : "" });
+  if (first) {
+    state.phase = leftWon ? (rightStripped ? "first-reward" : "second-setup") : "finished";
+  } else {
+    state.phase = tied ? "playoff-setup" : leftWon ? "honor-setup" : "finished";
+  }
+}
+
+function validateCommanderState(save) {
+  assertCommander(save?.scenario === commanderScenario && save.version === 1 &&
+    Array.isArray(save.events) && save.events.length <= 12000);
+  const domestic = getDominationAvatars("local");
+  const international = getDominationAvatars("international");
+  validateRoster(save.domestic, domestic, 13, false);
+  validateRoster(save.international, international, 4, true);
+  assertCommander(save.international.filter(person => getDominationHiddenIdentity(person.avatar)).length === 1);
+  const state = createCommanderState(save);
+  for (const event of save.events) applyCommanderEvent(state, event);
+  return state;
+
+  function validateRoster(roster, allowed, count, abroad) {
+    assertCommander(Array.isArray(roster) && roster.length === count &&
+      roster.every(person => person && typeof person.name === "string" && person.name.trim() &&
+        person.name.length <= 64 && normalizeParticipantAge(person.age) === person.age &&
+        typeof person.origin === "string" && person.origin.length <= 16 &&
+        (!abroad || person.origin === "")) &&
+      commanderValidOrder(roster.map(person => person.avatar), allowed, count));
+  }
+}
+
+function startCommander() {
+  restoreCommanderState({ scenario: commanderScenario, version: 1, ...commanderRoster(), events: [] });
+}
+
+function restoreCommanderState(save) {
+  commanderState = validateCommanderState(save);
+  commanderSave = structuredClone(save);
+  commanderStage = undefined;
+  commanderStageKey = undefined;
+  scenarioGameActive = true;
+  document.body.classList.add("scenario-game", "campaign-reward", "commander-game");
+  resultPanel.classList.add("hidden");
+  operationPanel.classList.remove("hidden");
+  renderCommander();
+}
+
+function exportCommanderState() {
+  return commanderSave;
+}
+
+function commitCommander(event, effects) {
+  applyCommanderEvent(commanderState, event, effects);
+  commanderSave.events.push(event);
+}
+
+function playCommander(playerFist) {
+  const state = commanderState;
+  const start = state.duel;
+  if (!start || start.pending) return;
+  const effects = [];
+  let message = "";
+  do {
+    const duel = state.duel;
+    const left = playerFist ?? randomFist();
+    const right = randomFist();
+    const result = getDominationResult({ player: left, opponent: right });
+    const leftName = getCommanderPerson(state, duel.left).name;
+    const rightName = getCommanderPerson(state, duel.right).name;
+    const winner = result === "tie" ? "平手，重猜" : result === "win" ? `${leftName}獲勝` : `${rightName}獲勝`;
+    message = `${leftName}出${fistName(left)}，${rightName}出${fistName(right)}。 ${winner}。`;
+    // Ties have no lasting effect and do not belong in the save log.
+    if (result !== "tie") commitCommander({ type: "hand", left, right }, effects);
+    if (duel.pending && duel.pending.id !== "player") {
+      const person = getCommanderPerson(state, duel.pending.id);
+      const options = commanderDiscardOptions(person, state.phase === "honor");
+      commitCommander({ type: "discard", index: Math.floor(Math.random() * options.length) }, effects);
+    }
+  } while (!playerFist && state.duel === start);
+  for (const effect of effects) queueGameEffect(...effect);
+  renderCommander(message);
+}
+
+function chooseCommanderAction(event) {
+  const effects = [];
+  commitCommander(event, effects);
+  for (const effect of effects) queueGameEffect(...effect);
+  renderCommander();
+}
+
+const commanderTitles = {
+  first: "第一戰", "first-order": "第一戰 · 安排隊友", "first-team": "第一戰",
+  "first-reward": "第一戰 · 選擇處罰對象",
+  "second-setup": "第二戰 · 排兵布陣", second: "第二戰",
+  "playoff-setup": "第二戰 · 選擇加賽對手", playoff: "第二戰 · 加賽",
+  "honor-setup": "榮譽戰 · 選擇隊友", honor: "榮譽戰", finished: "比賽總結"
+};
+
+function renderCommander(message = "") {
+  const state = commanderState;
+  const { phase, duel, records } = state;
+  document.getElementById("operationHeading").textContent = `統帥模式 · ${commanderTitles[phase]}`;
+  const controls = element("div", undefined, "campaign-reward__controls");
+  for (const result of state.gameResults) {
+    const winner = result.leftWon ? "我方獲勝" : "對方獲勝";
+    const ending = result.leftWon === null ? "平手，進入加賽" : result.decidedBy ? `${result.decidedBy}判定${winner}` : winner;
+    controls.appendChild(element("p", `第 ${result.game} 戰 · 我方 ${result.leftStripped} 人歸零，對方 ${result.rightStripped} 人歸零 · ${ending}`));
+  }
+
+  if (duel) {
+    const left = getCommanderPerson(state, duel.left);
+    const right = getCommanderPerson(state, duel.right);
+    const stageProgress = commanderDuelProgress(state);
+    controls.appendChild(element("p", `${stageProgress}${left.name} 對 ${right.name}｜${duel.wins.join("：")}`));
+    controls.appendChild(element("p", `我剩：${getCommanderPerson(state, "player").equipment.join("、") || "0 件"}`));
+
+    if (duel.pending) {
+      const options = commanderDiscardOptions(getCommanderPerson(state, duel.pending.id), phase === "honor");
+      controls.appendChild(element("p", "選擇要脫掉的衣物"));
+      options.forEach((items, index) => {
+        controls.appendChild(commanderButton(items.join("＋"), () => chooseCommanderAction({ type: "discard", index })));
+      });
+    } else if (duel.left === "player") {
+      const throws = element("div", undefined, "throw-buttons");
+      for (const fist of commanderFists) throws.appendChild(createThrowButton(fist, () => playCommander(fist)));
+      controls.appendChild(throws);
+    } else {
+      controls.appendChild(commanderButton("進行電腦對決", () => playCommander()));
+    }
+  } else if (phase === "first-order") {
+    renderCommanderSelection(controls, {
+      instruction: "安排六位隊友的出場順序。每位隊友依序對上七位對手。",
+      slots: commanderSlots(state.teammates, 6),
+      action: ids => ({ type: "order", ids })
+    });
+  } else if (phase === "first-reward") {
+    renderCommanderSelection(controls, {
+      instruction: "選一位衣物歸零的對手接受處罰。",
+      slots: [{ label: "對手", ids: state.rivals.filter(id => !getCommanderPerson(state, id).equipment.length) }],
+      confirmText: "罰",
+      action: ([id]) => ({ type: "reward", id })
+    });
+  } else if (phase === "second-setup") {
+    renderCommanderSelection(controls, {
+      instruction: "選擇我的第一位對手，並安排三位隊友的出場順序。",
+      slots: [{ label: "我的對手", ids: state.international }, ...commanderSlots(state.teammates, 3)],
+      action: ([opponent, ...ids]) => ({ type: "second", opponent, ids })
+    });
+  } else if (phase === "playoff-setup") {
+    renderCommanderSelection(controls, {
+      instruction: "選一位對手加賽。雙方保留目前的衣物，加賽勝負決定晉級。",
+      slots: [{ label: "加賽對手", ids: commanderEligiblePlayoff(state) }],
+      action: ([id]) => ({ type: "playoff", id })
+    });
+  } else if (phase === "honor-setup") {
+    renderCommanderSelection(controls, {
+      instruction: "選一位隊友進行榮譽戰。雙方恢復初始衣物，打到一方歸零。",
+      slots: [{ label: "榮譽戰隊友", ids: state.teammates }],
+      action: ([id]) => ({ type: "honor", id })
+    });
+  } else if (phase === "finished") {
+    const honor = records.find(record => record.phase === "honor");
+    if (honor) controls.appendChild(element("p", honor.leftWon ? "我贏得榮譽戰。" : "隊友贏得榮譽戰。"));
+  }
+
+  if (message) {
+    const feedback = element("p", message);
+    feedback.setAttribute("role", "status");
+    controls.appendChild(feedback);
+  }
+  if (records.length) controls.appendChild(renderCommanderSummary(state));
+  operationList.replaceChildren(controls);
+  renderCommanderStage(state);
+}
+
+function commanderDuelProgress(state) {
+  if (state.phase === "first" || state.phase === "first-team") return `第 ${state.records.length + 1}／49 場 · `;
+  if (state.phase === "second") return `第 ${state.records.filter(record => record.phase === "second").length + 1}／4 場 · `;
+  return "";
+}
+
+function commanderButton(text, action) {
+  const button = element("button", text);
+  button.type = "button";
+  button.addEventListener("click", action);
+  return button;
+}
+
+function commanderSlots(ids, count) {
+  return Array.from({ length: count }, (_, index) => ({ label: `隊友第 ${index + 1} 位`, ids }));
+}
+
+function renderCommanderSelection(controls, { instruction, slots, confirmText = "確定", action }) {
+  controls.appendChild(element("p", instruction));
+  const fields = element("div", undefined, "commander-selection");
+  const selects = slots.map(({ label, ids }) => {
+    const wrapper = element("label", label);
+    const input = element("select");
+    const placeholder = element("option", "請選擇");
+    placeholder.value = "";
+    input.appendChild(placeholder);
+    for (const id of ids) {
+      const person = getCommanderPerson(commanderState, id);
+      const option = element("option", getStageParticipantCaption(person));
+      option.value = id;
+      input.appendChild(option);
+    }
+    wrapper.appendChild(input);
+    fields.appendChild(wrapper);
+    return input;
+  });
+  const confirm = commanderButton(confirmText, () => chooseCommanderAction(action(selects.map(input => input.value))));
+  const update = () => {
+    const chosen = selects.map(input => input.value).filter(Boolean);
+    confirm.disabled = chosen.length !== selects.length || new Set(chosen).size !== chosen.length;
+    for (const input of selects) {
+      for (const option of input.options) {
+        option.disabled = Boolean(option.value && option.value !== input.value && chosen.includes(option.value));
+      }
+    }
+  };
+  for (const select of selects) select.addEventListener("change", update);
+  update();
+  controls.append(fields, confirm);
+}
+
+function renderCommanderStage(state) {
+  const { phase, duel } = state;
+  const honor = phase === "honor-setup" || phase === "honor";
+  const allies = phase === "second-setup" || honor ? state.teammates : state.allies.filter(id => id !== "player");
+  const rivals = phase === "second-setup" ? state.international : honor ? [] : state.rivals;
+  const cast = [...allies, ...rivals].map(id => getCommanderPerson(state, id));
+  const key = cast.map(person => person.id).join("|");
+  if (commanderStageKey !== key) {
+    commanderStageKey = key;
+    commanderStage = renderStage({ cast, renderStatus() {} });
+    if (commanderStage.nextElementSibling !== operationList) operationList.before(commanderStage);
+  }
+  const track = commanderStage.querySelector(".participant-stage__track");
+  let focus;
+  for (const [index, figure] of Array.from(track.children).entries()) {
+    const person = cast[index];
+    const active = person.id === duel?.left || person.id === duel?.right;
+    const status = figure.querySelector(".participant-stage__status");
+    const team = allies.includes(person.id) ? "我方" : "對方";
+    const wardrobe = person.equipment.length ? person.equipment.join("、") : "脫光全裸";
+    const text = `${team} · ${wardrobe}`;
+    if (status.textContent !== text) status.textContent = text;
+    figure.setAttribute("aria-current", String(active));
+    if (person.id === duel?.right) focus = figure;
+  }
+  if (focus && focus !== commanderStage.activeOpponent) {
+    track.scrollLeft = focus.offsetLeft - (track.clientWidth - focus.clientWidth) / 2;
+  }
+  commanderStage.activeOpponent = focus;
+}
+
+function renderCommanderSummary({ records, settlements, people }) {
+  const summary = element("details", undefined, "campaign-summary");
+  summary.open = operationList.querySelector("details.campaign-summary")?.open ?? false;
+  const lines = records.flatMap(({ phase, left, right, leftWon, wins, hands }, index) => {
+    const a = people.get(left).name;
+    const b = people.get(right).name;
+    return [
+      `第 ${index + 1} 場 · ${commanderTitles[phase]} · ${a} 對 ${b} · ${wins.join("：")} · ${leftWon ? a : b}獲勝`,
+      ...hands.map((hand, handIndex) => {
+        const loser = hand.loser ? b : a;
+        const discard = hand.removed ? ` · ${loser}脫${hand.removed.join("＋")}` : "";
+        return `第 ${handIndex + 1} 把 · ${a}出${fistName(hand.left)} · ${b}出${fistName(hand.right)} · ${loser}敗${discard}${hand.stripped ? " · 脫光全裸" : ""}`;
+      }),
+      ""
+    ];
+  });
+  for (const { phase, id, text } of settlements) {
+    lines.push(`${commanderTitles[phase]} · ${people.get(id).name} · ${text}`);
+  }
+  const toggle = element("summary", "總結比賽");
+  const text = element("pre", lines.join("\n"));
+  summary.append(toggle, text);
+  return summary;
+}
