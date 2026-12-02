@@ -26,7 +26,7 @@
 | avatar-04 | ![頭像](../profile/avatar-04.webp) | [查看全身照](avatar-04.webp) | 牛仔外套、短版上衣、牛仔短褲、平底鞋 |
 | avatar-05 | ![頭像](../profile/avatar-05.webp) | [查看全身照](avatar-05.webp) | 細肩帶上衣、短裙、平底鞋 |
 | avatar-06 | ![頭像](../profile/avatar-06.webp) | [查看全身照](avatar-06.webp) | 連帽上衣、牛仔長褲、帆布鞋 |
-| avatar-07 | ![頭像](../profile/avatar-07.webp) | [查看全身照](avatar-07.webp) | 炭灰短版拉鍊外套、短版上衣、短裙、有跟鞋 |
+| avatar-07 | ![頭像](../profile/avatar-07.webp) | [查看全身照](avatar-07.webp) | 短版拉鍊外套、短版上衣、短裙、有跟鞋 |
 | avatar-08 | ![頭像](../profile/avatar-08.webp) | [查看全身照](avatar-08.webp) | 泡泡袖上衣、短褲、帆布鞋 |
 | avatar-09 | ![頭像](../profile/avatar-09.webp) | [查看全身照](avatar-09.webp) | 短版上衣、長裙、平底鞋 |
 | avatar-10 | ![頭像](../profile/avatar-10.webp) | [查看全身照](avatar-10.webp) | 西裝外套、背心、牛仔短裙、有跟鞋 |
@@ -42,7 +42,7 @@
 | avatar-28 | ![頭像](../profile/avatar-28.webp) | [查看全身照](avatar-28.webp) | 襯衫、長褲、平底鞋 |
 | avatar-29 | ![頭像](../profile/avatar-29.webp) | [查看全身照](avatar-29.webp) | 襯衫、短裙、有跟鞋 |
 | avatar-30 | ![頭像](../profile/avatar-30.webp) | [查看全身照](avatar-30.webp) | 休閒外套、上衣、膝上裙、平底鞋 |
-| avatar-31 | ![頭像](../profile/avatar-31.webp) | [查看全身照](avatar-31.webp) | 灰色西裝外套、高領上衣、同色灰短裙、黑色平底鞋 |
+| avatar-31 | ![頭像](../profile/avatar-31.webp) | [查看全身照](avatar-31.webp) | 西裝外套、高領上衣、短裙、平底鞋 |
 | avatar-32 | ![頭像](../profile/avatar-32.webp) | [查看全身照](avatar-32.webp) | 長袖上衣、短褲、運動鞋 |
 | avatar-33 | ![頭像](../profile/avatar-33.webp) | [查看全身照](avatar-33.webp) | 襯衫、針織背心、短裙、有跟鞋 |
 | avatar-34 | ![頭像](../profile/avatar-34.webp) | [查看全身照](avatar-34.webp) | 短版短袖襯衫、短裙、細跟鞋 |
@@ -82,7 +82,7 @@
 | avatar-84 | ![頭像](../profile/avatar-84.webp) | [查看全身照](avatar-84.webp) | 蝴蝶結襯衫、長褲、有跟鞋 |
 | avatar-85 | ![頭像](../profile/avatar-85.webp) | [查看全身照](avatar-85.webp) | 西裝外套、上衣、短裙、有跟鞋 |
 | avatar-86 | ![頭像](../profile/avatar-86.webp) | [查看全身照](avatar-86.webp) | 垂領上衣、短裙、有跟鞋 |
-| avatar-87 | ![頭像](../profile/avatar-87.webp) | [查看全身照](avatar-87.webp) | 梅紫交襟長袖襯衫、長裙、有跟鞋 |
+| avatar-87 | ![頭像](../profile/avatar-87.webp) | [查看全身照](avatar-87.webp) | 交襟長袖襯衫、長裙、有跟鞋 |
 | avatar-88 | ![頭像](../profile/avatar-88.webp) | [查看全身照](avatar-88.webp) | 長版大衣、針織上衣、牛仔長褲、有跟鞋 |
 
 
