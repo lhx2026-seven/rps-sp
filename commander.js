@@ -747,28 +747,52 @@ function renderCommanderStage(state) {
   commanderStage.activeOpponent = focus;
 }
 
-function renderCommanderSummary({ records, settlements, people }) {
+function getCommanderSummaryLines({ records, settlements, people, gameResults }) {
+  const lines = [];
+  let firstMatch = 0, secondMatch = 0;
+  const firstRecords = records.filter(record => ["first", "first-team"].includes(record.phase));
+  records.forEach((record, index) => {
+    const { phase, left, right, wins, hands } = record;
+    const first = ["first", "first-team"].includes(phase);
+    const player = left === "player";
+    const a = people.get(left).name;
+    const leftLabel = player ? "我" : `${a}(${first ? "隊友" : "我方"})`;
+    const rivalLabel = id => people.get(id).name + (player ? "" : "(對方)");
+    const score = `${wins[0]}勝${wins[1]}敗`;
+    if (lines.length) lines.push("");
+    if (first) lines.push(`第一戰第${++firstMatch}場｜${leftLabel}${score}`);
+    else {
+      const title = phase === "second" ? `第二戰第${++secondMatch}場` : phase === "playoff" ? "第二戰加賽" : "榮譽戰";
+      lines.push(`${title}，${leftLabel}vs${rivalLabel(right)}｜${score}`);
+    }
+    hands.forEach((hand, handIndex) => {
+      const parts = [`第${campaignSummaryNumber(handIndex + 1)}把`,
+        `${leftLabel}出${fistName(hand.left)}${hand.loser === 1 ? "贏" : "輸"}${rivalLabel(hand.rival)}`];
+      if (hand.removed?.length) {
+        const loser = hand.loser === 0 ? (player ? "我" : a) : people.get(hand.rival).name;
+        parts.push(`${loser}脫${hand.removed.join("、")}${hand.stripped ? "全裸" : ""}`);
+      } else if (hand.stripped) {
+        parts.push(`${hand.loser === 0 ? a : people.get(hand.rival).name}全裸`);
+      }
+      if (phase === "honor" && handIndex === hands.length - 1 && record.leftWon &&
+          settlements.some(item => item.phase === "honor" && item.id === right)) parts.push("被中出");
+      lines.push(parts.join("，"));
+    });
+    const next = records[index + 1];
+    if (first && (!next || !["first", "first-team"].includes(next.phase)) &&
+        gameResults.some(result => result.game === 1)) {
+      const won = firstRecords.filter(record => record.leftWon).length;
+      const settlement = settlements.find(item => item.phase === "first-reward");
+      const penalty = settlement ? `，對方${people.get(settlement.id).name}被插入` : "";
+      lines.push(`本隊${won}勝${firstRecords.length - won}敗${penalty}。`);
+    }
+  });
+  return lines;
+}
+
+function renderCommanderSummary(state) {
   const summary = element("details", undefined, "campaign-summary");
   summary.open = operationList.querySelector("details.campaign-summary")?.open ?? false;
-  const lines = records.flatMap(({ phase, left, right, leftWon, rotating, wins, hands }, index) => {
-    const a = people.get(left).name;
-    const b = rotating ? "對方" : people.get(right).name;
-    return [
-      `第 ${index + 1} 場 · ${commanderTitles[phase]} · ${a} 對 ${b} · ${wins.join("：")} · ${leftWon ? a : b}獲勝`,
-      ...hands.map((hand, handIndex) => {
-        const rival = people.get(hand.rival).name;
-        const loser = hand.loser ? rival : a;
-        const discard = hand.removed ? ` · ${loser}脫${hand.removed.join("＋")}` : "";
-        return `第 ${handIndex + 1} 把 · ${a}出${fistName(hand.left)} · ${rival}出${fistName(hand.right)} · ${loser}敗${discard}${hand.stripped ? " · 脫光全裸" : ""}`;
-      }),
-      ""
-    ];
-  });
-  for (const { phase, id, text } of settlements) {
-    lines.push(`${commanderTitles[phase]} · ${people.get(id).name} · ${text}`);
-  }
-  const toggle = element("summary", "總結比賽");
-  const text = element("pre", lines.join("\n"));
-  summary.append(toggle, text);
+  summary.append(element("summary", "總結比賽"), element("pre", getCommanderSummaryLines(state).join("\n")));
   return summary;
 }
