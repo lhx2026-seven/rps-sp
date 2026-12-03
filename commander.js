@@ -648,6 +648,22 @@ function getCommanderStageContext(state) {
   return reachedThreshold ? "如果男生率隊獲勝，要從敗隊挑一位女生來幹。" : "";
 }
 
+function getCommanderStageRecords(state) {
+  const totals = new Map();
+  const add = (id, won) => {
+    const record = totals.get(id) ?? { wins: 0, losses: 0 };
+    record[won ? "wins" : "losses"]++;
+    totals.set(id, record);
+  };
+  for (const duel of [...state.records, ...(state.duel ? [state.duel] : [])]) {
+    for (const hand of duel.hands) {
+      add(duel.left, hand.loser === 1);
+      add(hand.rival, hand.loser === 0);
+    }
+  }
+  return totals;
+}
+
 function renderCommanderStage(state) {
   const { phase, duel } = state;
   const resetToLeft = ["first-order", "second-setup", "honor-setup"].includes(phase) && commanderStagePhase !== phase;
@@ -674,6 +690,7 @@ function renderCommanderStage(state) {
   description.textContent = context;
   description.hidden = !context;
   const track = commanderStage.querySelector(".participant-stage__track");
+  const totals = getCommanderStageRecords(state);
   let focus;
   for (const [index, figure] of Array.from(track.children).entries()) {
     const person = cast[index];
@@ -695,8 +712,10 @@ function renderCommanderStage(state) {
     const isOpponent = !state.teammates.includes(person.id) || (honor && person.id === duel?.right);
     figure.querySelector("figcaption").textContent = getStageParticipantCaption(person) + (isOpponent ? "（對手）" : "");
     const status = figure.querySelector(".participant-stage__status");
-    status.replaceChildren();
-    if (!person.equipment.length) status.appendChild(element("div", "脫光全裸"));
+    const { wins, losses } = totals.get(person.id) ?? { wins: 0, losses: 0 };
+    const details = [`${wins} 勝 ${losses} 敗`];
+    if (!person.equipment.length) details.push("脫光全裸");
+    status.replaceChildren(element("div", details.join(" · ")));
     const reply = getCommanderStageReply(person, state);
     if (reply) status.appendChild(reply);
     figure.setAttribute("aria-current", String(active));
