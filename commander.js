@@ -390,11 +390,9 @@ function renderCommander(message = "") {
   document.getElementById("operationHeading").textContent = `統帥模式 · ${commanderTitles[phase]}`;
   renderCommanderStage(state);
   const controls = element("div", undefined, "campaign-reward__controls");
-  const lastMatch = records.at(-1);
-  if (lastMatch) controls.appendChild(element("p", `${records.length}場結束，${lastMatch.leftStripped}：${lastMatch.rightStripped}`));
   for (const result of state.gameResults) {
     const ending = result.leftWon === null ? "雙方加賽" : result.leftWon ? "我方勝" : "我方敗";
-    controls.appendChild(element("p", `第${result.game}戰，${result.leftStripped}：${result.rightStripped}，${ending}`));
+    controls.appendChild(element("p", `第${result.game}戰，${result.rightStripped}：${result.leftStripped}，${ending}`));
   }
 
   if (["first", "first-order", "first-team", "second"].includes(phase)) {
