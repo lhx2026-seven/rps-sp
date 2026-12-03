@@ -399,7 +399,7 @@ function renderCommander(message = "") {
 
   if (["first", "first-order", "first-team", "second"].includes(phase)) {
     const count = ids => ids.filter(id => !getCommanderPerson(state, id).equipment.length).length;
-    controls.appendChild(element("p", `我方 ${count(state.allies)} 人脫光全裸，對方 ${count(state.rivals)} 人脫光全裸`));
+    controls.appendChild(element("p", `全裸人數：${count(state.rivals)}：${count(state.allies)}`));
   }
 
   if (duel) {
