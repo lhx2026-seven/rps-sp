@@ -180,10 +180,6 @@ function applyCommanderEvent(state, event, effects = []) {
       const items = options[event.index];
       person.equipment = person.equipment.filter(item => !items.includes(item));
       hand.removed = items;
-      const other = getCommanderPerson(state, id === duel.left ? duel.right : duel.left);
-      if (person.equipment.length === 1) {
-        state.responses.set(id, other.equipment.length === 1 ? "caughtAtLastItem" : "firstLastItem");
-      }
       if (!person.equipment.length) {
         hand.stripped = true;
         state.responses.set(id, "stripped");
@@ -598,36 +594,13 @@ function getCommanderOpeningReply(person, state) {
 
 // Replayable response situations; wording is shared with campaign mode.
 function updateCommanderHandResponses(state) {
-  const { duel, phase } = state;
-  const phases = ["first", "first-team"].includes(phase) ? ["first", "first-team"] : [phase];
-  const hands = state.records.filter(record => phases.includes(record.phase))
-    .flatMap(record => record.hands.map(hand => ({ ...hand, actor: record.left })))
-    .concat(duel.hands.map(hand => ({ ...hand, actor: duel.left })));
-  for (const id of [duel.left, duel.right]) {
-    state.responses.delete(id);
-    const results = hands.filter(hand => hand.actor === id || hand.rival === id)
-      .map(hand => (hand.loser === 0 ? hand.actor : hand.rival) === id ? "loss" : "win");
-    if (results.at(-1) !== "loss") continue;
-    const losses = results.filter(result => result === "loss").length;
-    if (losses === 1) state.responses.set(id, "firstLoss");
-    let streak = 0, hadStreak = false;
-    results.forEach((result, index) => {
-      streak = result === "loss" ? streak + 1 : 0;
-      if (index < results.length - 1 && streak >= 2) hadStreak = true;
-    });
-    if (streak === 2 && !hadStreak) state.responses.set(id, "firstStreak");
-  }
+  for (const id of [state.duel.left, state.duel.right]) state.responses.delete(id);
 }
 
 function getCommanderStageReply(person, state, selectedSituation) {
   if (person.id === "player") return null;
-  let situation = selectedSituation ?? state.responses.get(person.id);
+  const situation = selectedSituation ?? state.responses.get(person.id);
   const opening = getCommanderOpeningReply(person, state);
-  if (opening && !situation && state.duel) {
-    const other = getCommanderPerson(state, person.id === state.duel.left ? state.duel.right : state.duel.left);
-    const difference = person.equipment.length - other.equipment.length;
-    situation = difference >= 2 ? "openingAdvantage" : difference <= -2 ? "openingDisadvantage" : "";
-  }
   const international = getCampaignInternationalResponse(person) ?? getDominationHiddenIdentity(person.avatar);
   if (international) {
     return ["rewardSelected", "rewardDefeat"].includes(situation)
