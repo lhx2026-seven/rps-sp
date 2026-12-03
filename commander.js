@@ -613,8 +613,8 @@ function getCommanderStageReply(person, state, selectedSituation) {
 
 function getCommanderStageContext(state) {
   if (!["first", "first-order", "first-team"].includes(state.phase)) return "";
-  const reachedThreshold = [state.allies, state.rivals].some(ids =>
-    ids.filter(id => getCommanderPerson(state, id).equipment.length === 0).length >= 3);
+  const reachedThreshold = state.rivals.filter(id =>
+    getCommanderPerson(state, id).equipment.length === 0).length >= 3;
   return reachedThreshold ? "如果男生率隊獲勝，要從敗隊挑一位女生來幹。" : "";
 }
 

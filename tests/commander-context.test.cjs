@@ -13,9 +13,11 @@ function state(left, right, phase = 'first-team') {
  for (const id of [...allies.slice(0, left), ...rivals.slice(0, right)]) people.get(id).equipment = [];
  return { phase, allies, rivals, people };
 }
-test('first game context triggers at three stripped members on either team, not combined', () => {
- assert.equal(ctx.getCommanderStageContext(state(2, 2)), '');
- for (const [left, right] of [[3, 0], [0, 3], [4, 1]]) {
+test('first game context triggers only when at least three rivals are stripped', () => {
+ for (const [left, right] of [[0, 0], [2, 2], [3, 0], [4, 1], [4, 2]]) {
+  assert.equal(ctx.getCommanderStageContext(state(left, right)), '');
+ }
+ for (const [left, right] of [[0, 3], [2, 3], [4, 4]]) {
   assert.equal(ctx.getCommanderStageContext(state(left, right)), '如果男生率隊獲勝，要從敗隊挑一位女生來幹。');
  }
 });
