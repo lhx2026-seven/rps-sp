@@ -121,13 +121,14 @@ function applyCommanderEvent(state, event, effects = []) {
       assertCommander(phase === "first-reward" && opponents.includes(event.id) && !opponent.equipment.length);
       state.settlements.push({ phase, id: event.id, text: campaignRewardPenalty });
       state.responses.set(event.id, "rewardDefeat");
-      state.phase = "second-setup";
+      state.phase = "first-penalty";
       return;
     }
     case "reveal-penalty": {
       const settlement = state.settlements[event.index];
       assertCommander(settlement && !settlement.revealed);
       settlement.revealed = true;
+      if (phase === "first-penalty") state.phase = "second-setup";
       effects.push(["penalty", settlement.text, getCommanderPerson(state, settlement.id)]);
       return;
     }
@@ -279,7 +280,11 @@ function validateCommanderState(save) {
   validateRoster(save.international, international, 4, true);
   assertCommander(save.international.filter(person => getDominationHiddenIdentity(person.avatar)).length === 1);
   const state = createCommanderState(save);
-  for (const event of save.events) applyCommanderEvent(state, event);
+  for (const event of save.events) {
+    // Older saves could start battle two without a separate penalty reveal.
+    if (event.type === "second" && state.phase === "first-penalty") state.phase = "second-setup";
+    applyCommanderEvent(state, event);
+  }
   return state;
 
   function validateRoster(roster, allowed, count, abroad) {
@@ -357,14 +362,19 @@ function playCommander(playerFist) {
 
 function chooseCommanderAction(event) {
   const effects = [];
+  const finishFirstPenalty = event.type === "reveal-penalty" && commanderState.phase === "first-penalty";
   commitCommander(event, effects);
+  if (finishFirstPenalty) {
+    for (const effect of effects) queueGameEffect(...effect, () => renderCommander());
+    return;
+  }
   for (const effect of effects) queueGameEffect(...effect);
   renderCommander();
 }
 
 const commanderTitles = {
   first: "第一戰", "first-order": "第一戰 · 安排隊友", "first-team": "第一戰",
-  "first-reward": "第一戰 · 選擇處罰對象",
+  "first-reward": "第一戰 · 選擇處罰對象", "first-penalty": "第一戰 · 處罰",
   "second-setup": "第二戰 · 排兵布陣", second: "第二戰",
   "playoff-setup": "第二戰 · 選擇加賽對手", playoff: "第二戰 · 加賽",
   "honor-setup": "榮譽戰 · 選擇隊友", honor: "榮譽戰", finished: "比賽總結"
@@ -378,7 +388,7 @@ function getCommanderEncouragement(state) {
       ? "和隊友共享勝利的甜美果實！"
       : "一路征戰，辛苦了，應該不是一無所獲吧？";
   }
-  if (!["first-reward", "second-setup", "honor-setup", "finished"].includes(phase)) return "";
+  if (!["first-reward", "first-penalty", "second-setup", "honor-setup", "finished"].includes(phase)) return "";
   const result = gameResults.at(-1);
   if (!result || result.leftWon === null) return "";
   if (result.game === 1) return result.leftWon
@@ -645,7 +655,9 @@ function renderCommanderStage(state) {
   const honor = phase === "honor-setup" || phase === "honor";
   const allies = phase === "second-setup" || honor ? state.teammates : state.allies.filter(id => id !== "player");
   const rivals = phase === "second-setup" ? state.international : honor ? [] : state.rivals;
-  const cast = [...new Set([...allies, ...rivals, ...state.settlements.map(({ id }) => id)])]
+  const settledCast = state.settlements.filter(({ phase: settledPhase }) =>
+    settledPhase !== "first-reward" || ["first", "first-order", "first-team", "first-reward", "first-penalty"].includes(phase));
+  const cast = [...new Set([...allies, ...rivals, ...settledCast.map(({ id }) => id)])]
     .map(id => getCommanderPerson(state, id));
   const key = cast.map(person => person.id).join("|");
   if (commanderStageKey !== key) {
