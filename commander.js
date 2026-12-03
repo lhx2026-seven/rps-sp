@@ -120,8 +120,14 @@ function applyCommanderEvent(state, event, effects = []) {
       assertCommander(phase === "first-reward" && opponents.includes(event.id) && !opponent.equipment.length);
       state.settlements.push({ phase, id: event.id, text: campaignRewardPenalty });
       state.responses.set(event.id, "rewardDefeat");
-      effects.push(["penalty", campaignRewardPenalty, opponent]);
       state.phase = "second-setup";
+      return;
+    }
+    case "reveal-penalty": {
+      const settlement = state.settlements[event.index];
+      assertCommander(settlement && !settlement.revealed);
+      settlement.revealed = true;
+      effects.push(["penalty", settlement.text, getCommanderPerson(state, settlement.id)]);
       return;
     }
     case "second": {
@@ -238,10 +244,8 @@ function completeCommanderHand(state, effects) {
       break;
     case "honor":
       if (leftWon) {
-        const person = getCommanderPerson(state, duel.right);
         state.settlements.push({ phase, id: duel.right, text: "中出" });
         state.responses.set(duel.right, "rewardDefeat");
-        effects.push(["penalty", "中出", person]);
       }
       state.phase = "finished";
       break;
@@ -408,7 +412,7 @@ function renderCommander(message = "") {
       instruction: "選擇要處罰的對手",
       selectionProgress: (selected, count) => `選擇要處罰的對手，已選${selected}/${count}人。`,
       groups: [{ label: "對手", ids: state.rivals.filter(id => !getCommanderPerson(state, id).equipment.length), count: 1 }],
-      confirmText: "罰",
+      confirmText: "確定對手",
       action: ([id]) => ({ type: "reward", id })
     });
   } else if (phase === "second-setup") {
@@ -643,18 +647,30 @@ function renderCommanderStage(state) {
   let focus;
   for (const [index, figure] of Array.from(track.children).entries()) {
     const person = cast[index];
-    const active = person.id === duel?.left || person.id === duel?.right;
+    const computerDuel = duel && duel.left !== "player";
+    const active = person.id === duel?.left || (!computerDuel && person.id === duel?.right);
     const actions = figure.querySelector(".participant-stage__actions");
-    actions.replaceChildren(...state.settlements.filter(({ id }) => id === person.id)
-      .map(({ text }) => element("span", text, "participant-stage__penalty-text")));
+    actions.replaceChildren();
+    state.settlements.forEach((settlement, index) => {
+      if (settlement.id !== person.id) return;
+      if (settlement.revealed) {
+        actions.appendChild(element("span", settlement.text, "participant-stage__penalty-text"));
+      } else {
+        const reveal = commanderButton("罰", () => chooseCommanderAction({ type: "reveal-penalty", index }));
+        reveal.classList.add("button-discard");
+        reveal.setAttribute("aria-label", `${person.name}：罰`);
+        actions.appendChild(reveal);
+      }
+    });
+    const isOpponent = !state.teammates.includes(person.id) || (honor && person.id === duel?.right);
+    figure.querySelector("figcaption").textContent = getStageParticipantCaption(person) + (isOpponent ? "（對手）" : "");
     const status = figure.querySelector(".participant-stage__status");
-    const team = allies.includes(person.id) ? "我方" : "對方";
-    const text = person.equipment.length ? team : `${team} · 脫光全裸`;
-    status.replaceChildren(element("div", text));
+    status.replaceChildren();
+    if (!person.equipment.length) status.appendChild(element("div", "脫光全裸"));
     const reply = getCommanderStageReply(person, state);
     if (reply) status.appendChild(reply);
     figure.setAttribute("aria-current", String(active));
-    if (person.id === duel?.right) focus = figure;
+    if (person.id === (computerDuel ? duel.left : duel?.right)) focus = figure;
   }
   if (focus && focus !== commanderStage.activeOpponent) {
     track.scrollLeft = focus.offsetLeft - (track.clientWidth - focus.clientWidth) / 2;
