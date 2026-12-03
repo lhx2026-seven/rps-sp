@@ -220,7 +220,9 @@ function completeCommanderHand(state, effects) {
   const leftWon = honor ? lastHand.loser === 1 : duel.wins[0] === 4;
   state.records.push({
     phase, left: duel.left, right: duel.right, leftWon, rotating,
-    wins: duel.wins, hands: duel.hands
+    wins: duel.wins, hands: duel.hands,
+    leftStripped: state.allies.filter(id => !getCommanderPerson(state, id).equipment.length).length,
+    rightStripped: state.rivals.filter(id => !getCommanderPerson(state, id).equipment.length).length
   });
   state.duel = null;
   if (state.schedule.length) {
@@ -372,10 +374,11 @@ function renderCommander(message = "") {
   document.getElementById("operationHeading").textContent = `統帥模式 · ${commanderTitles[phase]}`;
   renderCommanderStage(state);
   const controls = element("div", undefined, "campaign-reward__controls");
+  const lastMatch = records.at(-1);
+  if (lastMatch) controls.appendChild(element("p", `${records.length}場結束，${lastMatch.leftStripped}：${lastMatch.rightStripped}`));
   for (const result of state.gameResults) {
-    const winner = result.leftWon ? "我方獲勝" : "對方獲勝";
-    const ending = result.leftWon === null ? "平手，進入加賽" : result.decidedBy ? `${result.decidedBy}判定${winner}` : winner;
-    controls.appendChild(element("p", `第 ${result.game} 戰 · 我方 ${result.leftStripped} 人歸零，對方 ${result.rightStripped} 人歸零 · ${ending}`));
+    const ending = result.leftWon === null ? "雙方加賽" : result.leftWon ? "我方勝" : "我方敗";
+    controls.appendChild(element("p", `第${result.game}戰，${result.leftStripped}：${result.rightStripped}，${ending}`));
   }
 
   if (["first", "first-order", "first-team", "second"].includes(phase)) {
@@ -401,23 +404,20 @@ function renderCommander(message = "") {
     }
   } else if (phase === "first-order") {
     renderCommanderSelection(controls, {
-      instruction: state.version === 2
-        ? "安排六位隊友的出場順序。每把分出勝負後換對手，一方四勝後再換隊友。"
-        : "安排六位隊友的出場順序。每位隊友依序對上七位對手。",
+      instruction: "選擇隊友順序",
       groups: [{ label: "隊友", ids: state.teammates, count: 6 }],
       action: ids => ({ type: "order", ids })
     });
   } else if (phase === "first-reward") {
     renderCommanderSelection(controls, {
       instruction: "選擇要處罰的對手",
-      selectionProgress: (selected, count) => `選擇要處罰的對手，已選${selected}/${count}人。`,
       groups: [{ label: "對手", ids: state.rivals.filter(id => !getCommanderPerson(state, id).equipment.length), count: 1 }],
       confirmText: "確定對手",
       action: ([id]) => ({ type: "reward", id })
     });
   } else if (phase === "second-setup") {
     renderCommanderSelection(controls, {
-      instruction: "選擇我的第一位對手，並安排三位隊友的出場順序。",
+      instruction: "選擇對手及上場隊友",
       groups: [
         { label: "我的對手", ids: state.international, count: 1 },
         { label: "隊友", ids: state.teammates, count: 3 }
@@ -427,7 +427,7 @@ function renderCommander(message = "") {
   } else if (phase === "playoff-setup") {
     const eligible = commanderEligiblePlayoff(state);
     renderCommanderSelection(controls, {
-      instruction: "請在 Game Stage 勾選一位對手，再按「開始加賽」。雙方保留目前的衣物，加賽獲勝才可進入榮譽戰。",
+      instruction: "選擇加賽對手",
       groups: [{ label: "加賽對手", ids: eligible, count: 1 }],
       confirmText: "開始加賽",
       action: ([id]) => ({ type: "playoff", id })
@@ -439,7 +439,7 @@ function renderCommander(message = "") {
     }
   } else if (phase === "honor-setup") {
     renderCommanderSelection(controls, {
-      instruction: "選一位隊友進行榮譽戰。雙方恢復初始衣物，打到一方歸零。",
+      instruction: "選擇光榮的隊友",
       groups: [{ label: "榮譽戰隊友", ids: state.teammates, count: 1 }],
       action: ([id]) => ({ type: "honor", id })
     });
@@ -459,7 +459,7 @@ function renderCommanderDiscardPanel(person, normal) {
   panel.appendChild(element("h3", "請選擇落敗者需脫掉的衣物"));
   panel.appendChild(element("p", normal
     ? "每次只脫一件；確認脫掉後，才可再進行下一把。"
-    : "每次只脫一組，勾選後按「脫」。", "small"));
+    : "確認脫掉後，才可再進行下一把。", "small"));
 
   const box = element("div");
   box.appendChild(element("strong", getParticipantDisplayName(person)));
@@ -521,10 +521,8 @@ function commanderButton(text, action) {
   return button;
 }
 
-function renderCommanderSelection(controls, { instruction, groups, confirmText = "確定", action, selectionProgress }) {
-  if (!selectionProgress) controls.appendChild(element("p", instruction));
-  const progress = element("p");
-  progress.setAttribute("role", "status");
+function renderCommanderSelection(controls, { instruction, groups, confirmText = "確定", action }) {
+  controls.appendChild(element("p", instruction));
   const figureById = new Map(Array.from(
     commanderStage.querySelectorAll(".participant-stage__person"),
     figure => [figure.dataset.participantId, figure]
@@ -557,10 +555,6 @@ function renderCommanderSelection(controls, { instruction, groups, confirmText =
   const confirm = commanderButton(confirmText, () => chooseCommanderAction(action(picks.flat())));
 
   function update() {
-    progress.textContent = selectionProgress
-      ? selectionProgress(picks[0].length, groups[0].count)
-      : groups.map(({ label, count }, index) =>
-        `${label} ${picks[index].length}／${count}`).join(" · ");
     confirm.disabled = groups.some(({ count }, index) => picks[index].length !== count);
     choices.forEach((group, index) => {
       const selected = picks[index];
@@ -574,7 +568,7 @@ function renderCommanderSelection(controls, { instruction, groups, confirmText =
   }
 
   update();
-  controls.append(progress, confirm);
+  controls.appendChild(confirm);
 }
 
 function getCommanderOpeningReply(person, state) {
