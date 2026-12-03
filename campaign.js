@@ -548,7 +548,7 @@ function recordCampaignLevel() {
     losses: player.losses,
     ties: player.ties,
     remaining: player.equipment.length,
-    handSummaryLines: getCampaignHandSummary(roundHistory, player.id),
+    handSummaryLines: getCampaignHandSummary(roundHistory, player.id, participants),
     summaryLines: participants.flatMap(person =>
       getRoundParticipantSummaryLines({ gameConfig, roundHistory }, person))
   };
@@ -835,7 +835,8 @@ function campaignSummaryNumber(number) {
   return String(number);
 }
 
-function getCampaignHandSummary(history, playerId) {
+function getCampaignHandSummary(history, playerId, roster = []) {
+  const remaining = new Map(roster.map(person => [String(person.id), new Set(person.initialEquipment)]));
   let wins = 0, losses = 0;
   const lines = [];
   for (const hand of history) {
@@ -846,12 +847,15 @@ function getCampaignHandSummary(history, playerId) {
     const parts = [`第${campaignSummaryNumber(wins + losses)}把`,
       `我出${fist ? fistName(fist) + fistEmoji(fist) : "拳未記錄"}${result === "win" ? "贏" : "輸"}`];
     const byPerson = new Map();
+    const stripped = new Set();
     for (const discard of hand.equipmentDiscards || []) {
       const name = String(discard.participantId) === String(playerId) ? "我" : discard.participantName || "對手";
       if (!byPerson.has(name)) byPerson.set(name, []);
       byPerson.get(name).push(discard.equipment);
+      const equipment = remaining.get(String(discard.participantId));
+      if (equipment?.delete(discard.equipment) && equipment.size === 0) stripped.add(name);
     }
-    for (const [name, items] of byPerson) parts.push(`${name}脫${items.join("、")}`);
+    for (const [name, items] of byPerson) parts.push(`${name}脫${items.join("、")}${stripped.has(name) ? "全裸" : ""}`);
     parts.push(`我${wins}勝${losses}敗`);
     lines.push(parts.join("，"));
   }
