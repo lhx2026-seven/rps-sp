@@ -660,7 +660,6 @@ function renderCampaignRewardStage({ levels, reward, current, finished, updateSe
 
   function renderStatus(status, opponent, actions) {
     const index = opponent.id - 1;
-    status.appendChild(element("div", `第 ${index + 1} 關 · 剩 0 件`));
     const duel = reward.selected.indexOf(index);
     const nativeResponse = getCampaignInternationalResponse(opponent);
     const selectionReply = nativeResponse?.text ?? campaignStageReplies.rewardSelected[opponent.responseChoices?.rewardSelected];
@@ -698,8 +697,6 @@ function renderCampaignRewardStage({ levels, reward, current, finished, updateSe
           if (reply) status.appendChild(createCampaignStageResponse(reply));
         }
       }
-    } else if (duel >= 0) {
-      status.appendChild(element("div", reward.duels[duel] === "loss" ? "對手獲勝" : "等待對決"));
     }
   }
 }
