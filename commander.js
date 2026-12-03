@@ -337,13 +337,9 @@ function commitCommander(event, effects) {
 }
 
 function getCommanderHandWinRates(state) {
-  const firstBattle = ["first", "first-team"].includes(state.phase);
-  const phases = firstBattle ? ["first", "first-team"] : [state.phase];
-  const previous = state.duel.hands.at(-1) ?? state.records
-    .filter(record => phases.includes(record.phase)).at(-1)?.hands.at(-1);
-  const baseLeft = state.duel.left === "player" ? commanderPlayerWinRate + 22 : 100 * 4 / 7;
-  const adjustment = previous ? (previous.loser === 0 ? 17 : -17) : 0;
-  const left = Math.max(0, Math.min(100, baseLeft + adjustment));
+  // Probabilities among decisive hands; ties keep their existing probability.
+  const teammateBonus = ["first", "first-team", "second"].includes(state.phase);
+  const left = state.duel.left === "player" ? commanderPlayerWinRate : teammateBonus ? 100 * 4 / 7 : 50;
   return { left, right: 100 - left };
 }
 

@@ -7,19 +7,21 @@ vm.runInContext(source.slice(source.indexOf('function getCommanderHandWinRates('
 const rates=s=>JSON.parse(JSON.stringify(ctx.getCommanderHandWinRates(s)));
 const near=(actual,left)=>{assert.ok(Math.abs(actual.left-left)<1e-10);assert.ok(Math.abs(actual.right-(100-left))<1e-10);};
 const state=(left='player',phase='first')=>({phase,records:[],duel:{left,hands:[]}});
-test('both sides adjust 17 percentage points from baseline without stacking',()=>{
- const s=state();assert.deepEqual(rates(s),{left:80,right:20});
- s.duel.hands=[{loser:1}];assert.deepEqual(rates(s),{left:63,right:37});
- s.duel.hands.push({loser:1});assert.deepEqual(rates(s),{left:63,right:37});
- s.duel.hands.push({loser:0});assert.deepEqual(rates(s),{left:97,right:3});
+test('player has fixed eight percentage point advantage over normal in every stage',()=>{
+ for(const phase of ['first','first-team','second','playoff','honor']){
+  const s=state('player',phase);assert.deepEqual(rates(s),{left:58,right:42});
+  for(const loser of [0,1]){s.duel.hands.push({loser});assert.deepEqual(rates(s),{left:58,right:42});}
+ }
 });
-test('computer duels also use adjusted team probabilities',()=>{
- const s=state('ally','first-team');near(rates(s),100*4/7);
- s.duel.hands=[{loser:1,rival:'a'}];s.duel.right='b';near(rates(s),100*4/7-17);
- s.duel.hands=[{loser:0}];near(rates(s),100*4/7+17);
+test('teammates have four-sevenths probability in battles one and two regardless of history',()=>{
+ for(const phase of ['first','first-team','second']){
+  const s=state('ally',phase);near(rates(s),100*4/7);
+  s.records=[{phase:'first',hands:[{loser:1}]}];s.duel.hands=[{loser:0},{loser:1}];near(rates(s),100*4/7);
+  assert.ok(Math.abs(7*rates(s).left/100-4)<1e-10);
+ }
 });
-test('first battle carries team history across representatives; new stages reset',()=>{
- const s=state('ally','first-team');s.records=[{phase:'first',hands:[{loser:1}]}];
- near(rates(s),100*4/7-17);
- for(const phase of ['second','playoff','honor']){s.phase=phase;near(rates(s),100*4/7);}
+test('teammate bonus does not apply to honor or other stages',()=>{
+ for(const phase of ['honor','playoff'])near(rates(state('ally',phase)),50);
+ // Actual honor matchup is player vs teammate: only the player's 8-point advantage remains.
+ assert.deepEqual(rates(state('player','honor')),{left:58,right:42});
 });
