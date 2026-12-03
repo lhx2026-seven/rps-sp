@@ -369,7 +369,6 @@ function renderCommander(message = "") {
     const right = getCommanderPerson(state, duel.right);
     const stageProgress = commanderDuelProgress(state);
     controls.appendChild(element("p", `${stageProgress}${left.name} 對 ${right.name}｜${duel.wins.join("：")}`));
-    controls.appendChild(element("p", `我剩：${getCommanderPerson(state, "player").equipment.join("、") || "0 件"}`));
 
     if (duel.pending) {
       const person = getCommanderPerson(state, duel.pending.id);
@@ -391,7 +390,8 @@ function renderCommander(message = "") {
     });
   } else if (phase === "first-reward") {
     renderCommanderSelection(controls, {
-      instruction: "選一位衣物歸零的對手接受處罰。",
+      instruction: "選擇要處罰的對手",
+      selectionProgress: (selected, count) => `選擇要處罰的對手，已選${selected}/${count}人。`,
       groups: [{ label: "對手", ids: state.rivals.filter(id => !getCommanderPerson(state, id).equipment.length), count: 1 }],
       confirmText: "罰",
       action: ([id]) => ({ type: "reward", id })
@@ -506,8 +506,8 @@ function commanderButton(text, action) {
   return button;
 }
 
-function renderCommanderSelection(controls, { instruction, groups, confirmText = "確定", action }) {
-  controls.appendChild(element("p", instruction));
+function renderCommanderSelection(controls, { instruction, groups, confirmText = "確定", action, selectionProgress }) {
+  if (!selectionProgress) controls.appendChild(element("p", instruction));
   const progress = element("p");
   progress.setAttribute("role", "status");
   const figureById = new Map(Array.from(
@@ -536,8 +536,10 @@ function renderCommanderSelection(controls, { instruction, groups, confirmText =
   const confirm = commanderButton(confirmText, () => chooseCommanderAction(action(picks.flat())));
 
   function update() {
-    progress.textContent = groups.map(({ label, count }, index) =>
-      `${label} ${picks[index].length}／${count}`).join(" · ");
+    progress.textContent = selectionProgress
+      ? selectionProgress(picks[0].length, groups[0].count)
+      : groups.map(({ label, count }, index) =>
+        `${label} ${picks[index].length}／${count}`).join(" · ");
     confirm.disabled = groups.some(({ count }, index) => picks[index].length !== count);
     choices.forEach((group, index) => {
       const selected = picks[index];
@@ -581,11 +583,12 @@ function renderCommanderStage(state) {
   const honor = phase === "honor-setup" || phase === "honor";
   const allies = phase === "second-setup" || honor ? state.teammates : state.allies.filter(id => id !== "player");
   const rivals = phase === "second-setup" ? state.international : honor ? [] : state.rivals;
-  const cast = [...allies, ...rivals].map(id => getCommanderPerson(state, id));
+  const cast = [...new Set([...allies, ...rivals, ...state.settlements.map(({ id }) => id)])]
+    .map(id => getCommanderPerson(state, id));
   const key = cast.map(person => person.id).join("|");
   if (commanderStageKey !== key) {
     commanderStageKey = key;
-    commanderStage = renderStage({ cast, renderStatus() {} });
+    commanderStage = renderStage({ cast, renderStatus() {}, actionRow: true });
     if (commanderStage.nextElementSibling !== operationList) operationList.before(commanderStage);
   }
   let description = commanderStage.querySelector(".participant-stage__description");
@@ -601,6 +604,9 @@ function renderCommanderStage(state) {
   for (const [index, figure] of Array.from(track.children).entries()) {
     const person = cast[index];
     const active = person.id === duel?.left || person.id === duel?.right;
+    const actions = figure.querySelector(".participant-stage__actions");
+    actions.replaceChildren(...state.settlements.filter(({ id }) => id === person.id)
+      .map(({ text }) => element("span", text, "participant-stage__penalty-text")));
     const status = figure.querySelector(".participant-stage__status");
     const team = allies.includes(person.id) ? "我方" : "對方";
     const text = person.equipment.length ? team : `${team} · 脫光全裸`;
