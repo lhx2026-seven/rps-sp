@@ -16,6 +16,7 @@ let commanderState;
 let commanderStage;
 let commanderStageKey;
 const commanderOpeningReplies = new Map();
+const commanderResponseChoices = new Map();
 
 function commanderRoster() {
   const convert = ({ avatar, name, age, origin }) => ({ avatar, name, age, origin });
@@ -48,7 +49,8 @@ function createCommanderState({ domestic, international, version }) {
     people: new Map(characters.map(person => [person.id, { ...person, equipment: [...person.initialEquipment] }])),
     teammates, opponents, international: internationalIds, version,
     allies: ["player", ...teammates], rivals: opponents, phase: "first",
-    schedule: [], duel: null, records: [], settlements: [], gameResults: [], rivalTurn: 0
+    schedule: [], duel: null, records: [], settlements: [], gameResults: [], rivalTurn: 0,
+    responses: new Map()
   };
   const pairs = commanderRotatesRivals(state) ? [["player"]] : opponents.map(id => ["player", id]);
   setCommanderSchedule(state, pairs);
@@ -117,6 +119,7 @@ function applyCommanderEvent(state, event, effects = []) {
       const opponent = getCommanderPerson(state, event.id);
       assertCommander(phase === "first-reward" && opponents.includes(event.id) && !opponent.equipment.length);
       state.settlements.push({ phase, id: event.id, text: campaignRewardPenalty });
+      state.responses.set(event.id, "rewardDefeat");
       effects.push(["penalty", campaignRewardPenalty, opponent]);
       state.phase = "second-setup";
       return;
@@ -124,6 +127,7 @@ function applyCommanderEvent(state, event, effects = []) {
     case "second": {
       assertCommander(phase === "second-setup" && commanderValidOrder(event.ids, teammates, 3) &&
         state.international.includes(event.opponent));
+      state.responses.clear();
       state.phase = "second";
       state.allies = ["player", ...event.ids];
       state.rivals = [event.opponent, ...state.international.filter(id => id !== event.opponent)];
@@ -142,6 +146,7 @@ function applyCommanderEvent(state, event, effects = []) {
     }
     case "honor": {
       assertCommander(phase === "honor-setup" && teammates.includes(event.id));
+      state.responses.clear();
       state.phase = "honor";
       for (const id of ["player", event.id]) {
         const person = getCommanderPerson(state, id);
@@ -158,6 +163,7 @@ function applyCommanderEvent(state, event, effects = []) {
       duel.wins[1 - loser]++;
       const hand = { left: event.left, right: event.right, rival: duel.right, loser };
       duel.hands.push(hand);
+      updateCommanderHandResponses(state);
       const losingId = loser ? duel.right : duel.left;
       const person = getCommanderPerson(state, losingId);
       if (person.equipment.length) duel.pending = { id: losingId, hand };
@@ -174,12 +180,18 @@ function applyCommanderEvent(state, event, effects = []) {
       const items = options[event.index];
       person.equipment = person.equipment.filter(item => !items.includes(item));
       hand.removed = items;
+      const other = getCommanderPerson(state, id === duel.left ? duel.right : duel.left);
+      if (person.equipment.length === 1) {
+        state.responses.set(id, other.equipment.length === 1 ? "caughtAtLastItem" : "firstLastItem");
+      }
       if (!person.equipment.length) {
         hand.stripped = true;
+        state.responses.set(id, "stripped");
         effects.push(["stripped", "脫光全裸", person]);
       } else {
         for (const pattern of getCommanderExposurePatterns(person)) {
           if (!previousPatterns.includes(pattern)) {
+            state.responses.set(id, pattern === "露奶" ? "upperExposure" : "lowerExposure");
             effects.push([pattern === "露奶" ? "upperExposure" : "lowerExposure", pattern, person]);
           }
         }
@@ -232,6 +244,7 @@ function completeCommanderHand(state, effects) {
       if (leftWon) {
         const person = getCommanderPerson(state, duel.right);
         state.settlements.push({ phase, id: duel.right, text: "中出" });
+        state.responses.set(duel.right, "rewardDefeat");
         effects.push(["penalty", "中出", person]);
       }
       state.phase = "finished";
@@ -286,6 +299,7 @@ function restoreCommanderState(save) {
   commanderStage = undefined;
   commanderStageKey = undefined;
   commanderOpeningReplies.clear();
+  commanderResponseChoices.clear();
   scenarioGameActive = true;
   document.body.classList.add("scenario-game", "campaign-reward", "commander-game");
   resultPanel.classList.add("hidden");
@@ -533,6 +547,12 @@ function renderCommanderSelection(controls, { instruction, groups, confirmText =
       if (input.checked) selected.push(id);
       else selected.splice(selected.indexOf(id), 1);
       update();
+      if (commanderState.phase === "first-reward") {
+        figure.querySelector(".campaign-stage__response")?.remove();
+        const reply = getCommanderStageReply(getCommanderPerson(commanderState, id), commanderState,
+          input.checked ? "rewardSelected" : undefined);
+        if (reply) figure.querySelector(".participant-stage__status").appendChild(reply);
+      }
     });
     wrapper.append(input, text);
     figure.querySelector(".participant-stage__status").appendChild(wrapper);
@@ -576,6 +596,52 @@ function getCommanderOpeningReply(person, state) {
   return commanderOpeningReplies.get(person.id);
 }
 
+// Replayable response situations; wording is shared with campaign mode.
+function updateCommanderHandResponses(state) {
+  const { duel, phase } = state;
+  const phases = ["first", "first-team"].includes(phase) ? ["first", "first-team"] : [phase];
+  const hands = state.records.filter(record => phases.includes(record.phase))
+    .flatMap(record => record.hands.map(hand => ({ ...hand, actor: record.left })))
+    .concat(duel.hands.map(hand => ({ ...hand, actor: duel.left })));
+  for (const id of [duel.left, duel.right]) {
+    state.responses.delete(id);
+    const results = hands.filter(hand => hand.actor === id || hand.rival === id)
+      .map(hand => (hand.loser === 0 ? hand.actor : hand.rival) === id ? "loss" : "win");
+    if (results.at(-1) !== "loss") continue;
+    const losses = results.filter(result => result === "loss").length;
+    if (losses === 1) state.responses.set(id, "firstLoss");
+    let streak = 0, hadStreak = false;
+    results.forEach((result, index) => {
+      streak = result === "loss" ? streak + 1 : 0;
+      if (index < results.length - 1 && streak >= 2) hadStreak = true;
+    });
+    if (streak === 2 && !hadStreak) state.responses.set(id, "firstStreak");
+  }
+}
+
+function getCommanderStageReply(person, state, selectedSituation) {
+  if (person.id === "player") return null;
+  let situation = selectedSituation ?? state.responses.get(person.id);
+  const opening = getCommanderOpeningReply(person, state);
+  if (opening && !situation && state.duel) {
+    const other = getCommanderPerson(state, person.id === state.duel.left ? state.duel.right : state.duel.left);
+    const difference = person.equipment.length - other.equipment.length;
+    situation = difference >= 2 ? "openingAdvantage" : difference <= -2 ? "openingDisadvantage" : "";
+  }
+  const international = getCampaignInternationalResponse(person) ?? getDominationHiddenIdentity(person.avatar);
+  if (international) {
+    return ["rewardSelected", "rewardDefeat"].includes(situation)
+      ? createCampaignStageResponse(international.text, international.lang) : null;
+  }
+  if (!commanderResponseChoices.has(person.id)) {
+    commanderResponseChoices.set(person.id, sampleCampaignStageReplies(person.avatar));
+  }
+  const choices = commanderResponseChoices.get(person.id);
+  const response = campaignStageReplies[situation]?.[choices[situation]];
+  const text = [opening, response].filter(Boolean).join("...");
+  return text ? createCampaignStageResponse(text) : null;
+}
+
 function getCommanderStageContext(state) {
   if (!["first", "first-order", "first-team"].includes(state.phase)) return "";
   const reachedThreshold = [state.allies, state.rivals].some(ids =>
@@ -616,8 +682,8 @@ function renderCommanderStage(state) {
     const team = allies.includes(person.id) ? "我方" : "對方";
     const text = person.equipment.length ? team : `${team} · 脫光全裸`;
     status.replaceChildren(element("div", text));
-    const reply = getCommanderOpeningReply(person, state);
-    if (reply) status.appendChild(createCampaignStageResponse(reply));
+    const reply = getCommanderStageReply(person, state);
+    if (reply) status.appendChild(reply);
     figure.setAttribute("aria-current", String(active));
     if (person.id === duel?.right) focus = figure;
   }
