@@ -455,6 +455,8 @@ function validateCampaignState(state) {
         state.completedLevels.some(level => level !== null && (!level ||
           ["hands", "wins", "losses", "ties", "remaining"].some(key =>
             !Number.isInteger(level[key]) || level[key] < 0) ||
+          (level.handSummaryLines !== undefined &&
+            (!Array.isArray(level.handSummaryLines) || level.handSummaryLines.some(line => typeof line !== "string"))) ||
           (level.summaryLines !== undefined &&
             (!Array.isArray(level.summaryLines) || level.summaryLines.some(line => typeof line !== "string"))))))) {
     throw Error("Invalid campaign level summary");
@@ -546,6 +548,7 @@ function recordCampaignLevel() {
     losses: player.losses,
     ties: player.ties,
     remaining: player.equipment.length,
+    handSummaryLines: getCampaignHandSummary(roundHistory, player.id),
     summaryLines: participants.flatMap(person =>
       getRoundParticipantSummaryLines({ gameConfig, roundHistory }, person))
   };
@@ -825,29 +828,57 @@ function playCampaignRewardDuel(fist) {
 }
 
 
-function renderCampaignSummary() {
-  const { levels, completedLevels, reward } = activeCampaign;
-  const lines = [`闖關模式 · 全部 ${levels.length} 關通過`, ""];
-  levels.forEach(([opponent], index) => {
-    const stats = completedLevels[index];
-    const result = stats ? `${stats.wins + stats.losses} 把（不含和局） · ${stats.wins} 勝 ${stats.losses} 敗 · 我剩 ${stats.remaining} 件`
-      : "通過";
-    lines.push(`第 ${index + 1} 關 · ${getParticipantDisplayName(opponent)} · ${result}`);
-    if (stats?.summaryLines) lines.push(...stats.summaryLines, "");
-  });
+function campaignSummaryNumber(number) {
+  const digits = "零一二三四五六七八九";
+  if (number < 10) return digits[number];
+  if (number < 100) return `${number >= 20 ? digits[Math.floor(number / 10)] : ""}十${number % 10 ? digits[number % 10] : ""}`;
+  return String(number);
+}
 
-  lines.push("", "獎懲關");
+function getCampaignHandSummary(history, playerId) {
+  let wins = 0, losses = 0;
+  const lines = [];
+  for (const hand of history) {
+    const result = hand.results?.[playerId];
+    if (result !== "win" && result !== "loss") continue;
+    if (result === "win") wins++; else losses++;
+    const fist = hand.throws?.[playerId];
+    const parts = [`第${campaignSummaryNumber(wins + losses)}把`,
+      `我出${fist ? fistName(fist) + fistEmoji(fist) : "拳未記錄"}${result === "win" ? "贏" : "輸"}`];
+    const byPerson = new Map();
+    for (const discard of hand.equipmentDiscards || []) {
+      const name = String(discard.participantId) === String(playerId) ? "我" : discard.participantName || "對手";
+      if (!byPerson.has(name)) byPerson.set(name, []);
+      byPerson.get(name).push(discard.equipment);
+    }
+    for (const [name, items] of byPerson) parts.push(`${name}脫${items.join("、")}`);
+    parts.push(`我${wins}勝${losses}敗`);
+    lines.push(parts.join("，"));
+  }
+  return lines;
+}
+
+function getCampaignSummaryLines({ levels, completedLevels, reward }) {
+  const lines = [];
+  levels.forEach((opponents, index) => {
+    if (lines.length) lines.push("");
+    lines.push(`第${campaignSummaryNumber(index + 1)}關｜vs ${opponents.map(person => person.name).join("、")}`);
+    const stats = completedLevels[index];
+    // Older saves retain their recorded detail; missing throws are never invented.
+    lines.push(...(stats?.handSummaryLines ?? stats?.summaryLines ?? []));
+  });
   reward.selected.forEach((index, duel) => {
     const opponent = levels[index][0];
-    const result = reward.duels[duel] === "win" ? "我獲勝" : "對手獲勝";
+    const won = reward.duels[duel] === "win";
     const hand = reward.duelThrows?.[duel];
-    const throws = hand ? ` · 我出${fistName(hand.player)} · 對手出${fistName(hand.opponent)}` : "";
-    const penalty = reward.revealed.includes(index) ? ` · 已揭曉處罰：${campaignRewardPenalty}` : "";
-    lines.push(`第 ${duel + 1} 場 · ${getParticipantDisplayName(opponent)}${throws} · ${result}${penalty}`);
-
+    const fist = hand ? `出${fistName(hand.player)}${fistEmoji(hand.player)}` : "";
+    lines.push("", `獎懲關｜vs ${opponent.name}`, `我${fist}${won ? "贏" : "輸"}${won ? `，${campaignRewardPenalty}${opponent.name}` : ""}`);
   });
+  return lines;
+}
 
+function renderCampaignSummary() {
   const section = element("details", undefined, "campaign-summary");
-  section.append(element("summary", "總結比賽"), element("pre", lines.join("\n")));
+  section.append(element("summary", "總結比賽"), element("pre", getCampaignSummaryLines(activeCampaign).join("\n")));
   return section;
 }
