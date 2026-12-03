@@ -34,7 +34,7 @@
 | avatar-07 | ![頭像](../profile/avatar-07.webp) | [查看全身照](avatar-07.webp) | 短版拉鍊外套、短版上衣、短裙、有跟鞋 |
 | avatar-08 | ![頭像](../profile/avatar-08.webp) | [查看全身照](avatar-08.webp) | 泡泡袖上衣、短褲、帆布鞋 |
 | avatar-09 | ![頭像](../profile/avatar-09.webp) | [查看全身照](avatar-09.webp) | 短版上衣、長裙、平底鞋 |
-| avatar-10 | ![頭像](../profile/avatar-10.webp) | [查看全身照](avatar-10.webp) | 西裝外套、背心、牛仔短裙、有跟長靴 |
+| avatar-10 | ![頭像](../profile/avatar-10.webp) | [查看全身照](avatar-10.webp) | 西裝外套、背心、牛仔短裙、低粗跟長靴 |
 | avatar-11 | ![頭像](../profile/avatar-11.webp) | [查看全身照](avatar-11.webp) | 短版泡泡袖上衣、短裙、有跟鞋 |
 | avatar-12 | ![頭像](../profile/avatar-12.webp) | [查看全身照](avatar-12.webp) | 針織上衣、長褲、有跟鞋 |
 | avatar-13 | ![頭像](../profile/avatar-13.webp) | [查看全身照](avatar-13.webp) | 襯衫、針織背心、短裙、帆布鞋 |
@@ -55,7 +55,7 @@
 | avatar-36 | ![頭像](../profile/avatar-36.webp) | [查看全身照](avatar-36.webp) | 合身襯衫、貼身皮長褲、細跟尖頭鞋 |
 | avatar-37 | ![頭像](../profile/avatar-37.webp) | [查看全身照](avatar-37.webp) | 牛仔外套、T恤、牛仔短褲、有跟鞋 |
 | avatar-38 | ![頭像](../profile/avatar-38.webp) | [查看全身照](avatar-38.webp) | 短版襯衫、短裙、有跟鞋 |
-| avatar-39 | ![頭像](../profile/avatar-39.webp) | [查看全身照](avatar-39.webp) | 蝴蝶結襯衫、短裙、褲襪、有跟長靴 |
+| avatar-39 | ![頭像](../profile/avatar-39.webp) | [查看全身照](avatar-39.webp) | 蝴蝶結襯衫、短裙、褲襪、低粗跟長靴 |
 | avatar-40 | ![頭像](../profile/avatar-40.webp) | [查看全身照](avatar-40.webp) | 西裝外套、T恤、牛仔長褲、有跟鞋 |
 | avatar-49 | ![頭像](../profile/avatar-49.webp) | [查看全身照](avatar-49.webp) | 連身裙、有跟鞋 |
 | avatar-50 | ![頭像](../profile/avatar-50.webp) | [查看全身照](avatar-50.webp) | 西裝外套、襯衫、可可棕短裙、深棕細跟包鞋 |
@@ -72,7 +72,7 @@
 | avatar-61 | ![頭像](../profile/avatar-61.webp) | [查看全身照](avatar-61.webp) | 西裝式連身裙、有跟鞋 |
 | avatar-62 | ![頭像](../profile/avatar-62.webp) | [查看全身照](avatar-62.webp) | 單側細肩帶荷葉上衣、短裙、粗跟鞋 |
 | avatar-63 | ![頭像](../profile/avatar-63.webp) | [查看全身照](avatar-63.webp) | 長版大衣、上衣、短裙、有跟鞋 |
-| avatar-64 | ![頭像](../profile/avatar-64.webp) | [查看全身照](avatar-64.webp) | 西裝外套、上衣、牛仔長褲、有跟長靴 |
+| avatar-64 | ![頭像](../profile/avatar-64.webp) | [查看全身照](avatar-64.webp) | 西裝外套、上衣、牛仔長褲、低粗跟長靴 |
 | avatar-73 | ![頭像](../profile/avatar-73.webp) | [查看全身照](avatar-73.webp) | 西裝外套、上衣、短裙、有跟鞋 |
 | avatar-74 | ![頭像](../profile/avatar-74.webp) | [查看全身照](avatar-74.webp) | 無袖上衣、短裙、有跟鞋 |
 | avatar-75 | ![頭像](../profile/avatar-75.webp) | [查看全身照](avatar-75.webp) | 連身旗袍、高跟鞋 |
