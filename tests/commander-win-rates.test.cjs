@@ -7,18 +7,18 @@ vm.runInContext(source.slice(source.indexOf('function getCommanderHandWinRates('
 const rates=s=>JSON.parse(JSON.stringify(ctx.getCommanderHandWinRates(s)));
 const state=(left='player',phase='first')=>({phase,records:[],duel:{left,hands:[]}});
 test('both sides adjust 17 percentage points from baseline without stacking',()=>{
- const s=state();assert.deepEqual(rates(s),{left:58,right:42});
- s.duel.hands=[{loser:1}];assert.deepEqual(rates(s),{left:41,right:59});
- s.duel.hands.push({loser:1});assert.deepEqual(rates(s),{left:41,right:59});
- s.duel.hands.push({loser:0});assert.deepEqual(rates(s),{left:75,right:25});
+ const s=state();assert.deepEqual(rates(s),{left:80,right:20});
+ s.duel.hands=[{loser:1}];assert.deepEqual(rates(s),{left:63,right:37});
+ s.duel.hands.push({loser:1});assert.deepEqual(rates(s),{left:63,right:37});
+ s.duel.hands.push({loser:0});assert.deepEqual(rates(s),{left:97,right:3});
 });
 test('computer duels also use adjusted team probabilities',()=>{
- const s=state('ally','first-team');assert.deepEqual(rates(s),{left:50,right:50});
- s.duel.hands=[{loser:1,rival:'a'}];s.duel.right='b';assert.deepEqual(rates(s),{left:33,right:67});
- s.duel.hands=[{loser:0}];assert.deepEqual(rates(s),{left:67,right:33});
+ const s=state('ally','first-team');assert.deepEqual(rates(s),{left:64,right:36});
+ s.duel.hands=[{loser:1,rival:'a'}];s.duel.right='b';assert.deepEqual(rates(s),{left:47,right:53});
+ s.duel.hands=[{loser:0}];assert.deepEqual(rates(s),{left:81,right:19});
 });
 test('first battle carries team history across representatives; new stages reset',()=>{
  const s=state('ally','first-team');s.records=[{phase:'first',hands:[{loser:1}]}];
- assert.deepEqual(rates(s),{left:33,right:67});
- for(const phase of ['second','playoff','honor']){s.phase=phase;assert.deepEqual(rates(s),{left:50,right:50});}
+ assert.deepEqual(rates(s),{left:47,right:53});
+ for(const phase of ['second','playoff','honor']){s.phase=phase;assert.deepEqual(rates(s),{left:64,right:36});}
 });
