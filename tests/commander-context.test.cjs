@@ -16,7 +16,7 @@ function state(left, right, phase = 'first-team') {
 test('first game context triggers at three stripped members on either team, not combined', () => {
  assert.equal(ctx.getCommanderStageContext(state(2, 2)), '');
  for (const [left, right] of [[3, 0], [0, 3], [4, 1]]) {
-  assert.equal(ctx.getCommanderStageContext(state(left, right)), '如果男生率隊獲勝，要從敗隊裡挑一位女生接受挑戰。');
+  assert.equal(ctx.getCommanderStageContext(state(left, right)), '如果男生率隊獲勝，要從敗隊挑一位女生來幹。');
  }
 });
 test('context is restricted to first game phases', () => {

@@ -364,6 +364,11 @@ function renderCommander(message = "") {
     controls.appendChild(element("p", `第 ${result.game} 戰 · 我方 ${result.leftStripped} 人歸零，對方 ${result.rightStripped} 人歸零 · ${ending}`));
   }
 
+  if (["first", "first-order", "first-team", "second"].includes(phase)) {
+    const count = ids => ids.filter(id => !getCommanderPerson(state, id).equipment.length).length;
+    controls.appendChild(element("p", `我方 ${count(state.allies)} 人脫光全裸，對方 ${count(state.rivals)} 人脫光全裸`));
+  }
+
   if (duel) {
     const left = getCommanderPerson(state, duel.left);
     const right = getCommanderPerson(state, duel.right);
