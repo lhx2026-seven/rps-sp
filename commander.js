@@ -15,6 +15,7 @@ let commanderSave;
 let commanderState;
 let commanderStage;
 let commanderStageKey;
+let commanderStagePhase;
 const commanderOpeningReplies = new Map();
 const commanderResponseChoices = new Map();
 
@@ -300,6 +301,7 @@ function restoreCommanderState(save) {
   commanderSave = structuredClone(save);
   commanderStage = undefined;
   commanderStageKey = undefined;
+  commanderStagePhase = undefined;
   commanderOpeningReplies.clear();
   commanderResponseChoices.clear();
   scenarioGameActive = true;
@@ -414,7 +416,7 @@ function renderCommander(message = "") {
       for (const fist of commanderFists) throws.appendChild(createThrowButton(fist, () => playCommander(fist)));
       controls.appendChild(throws);
     } else {
-      controls.appendChild(commanderButton("進行電腦對決", () => playCommander()));
+      controls.appendChild(commanderButton("Go", () => playCommander()));
     }
   } else if (phase === "first-order") {
     renderCommanderSelection(controls, {
@@ -635,6 +637,8 @@ function getCommanderStageContext(state) {
 
 function renderCommanderStage(state) {
   const { phase, duel } = state;
+  const resetToLeft = ["first-order", "second-setup", "honor-setup"].includes(phase) && commanderStagePhase !== phase;
+  commanderStagePhase = phase;
   const honor = phase === "honor-setup" || phase === "honor";
   const allies = phase === "second-setup" || honor ? state.teammates : state.allies.filter(id => id !== "player");
   const rivals = phase === "second-setup" ? state.international : honor ? [] : state.rivals;
@@ -686,6 +690,7 @@ function renderCommanderStage(state) {
   if (focus && focus !== commanderStage.activeOpponent) {
     track.scrollLeft = focus.offsetLeft - (track.clientWidth - focus.clientWidth) / 2;
   }
+  if (resetToLeft) track.scrollLeft = 0;
   commanderStage.activeOpponent = focus;
 }
 
