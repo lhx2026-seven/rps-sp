@@ -392,7 +392,10 @@ function renderCommander(message = "") {
   document.getElementById("operationHeading").textContent = `統帥模式 · ${commanderTitles[phase]}`;
   renderCommanderStage(state);
   const controls = element("div", undefined, "campaign-reward__controls");
+  const enteredSecondBattle = ["second-setup", "second", "playoff-setup", "playoff", "honor-setup", "honor"].includes(phase) ||
+    state.gameResults.some(result => result.game === 2);
   for (const result of state.gameResults) {
+    if (enteredSecondBattle && result.game === 1) continue;
     const ending = result.leftWon === null ? "雙方加賽" : result.leftWon ? "我方勝" : "我方敗";
     controls.appendChild(element("p", `第${result.game}戰，${result.rightStripped}：${result.leftStripped}，${ending}`));
   }
