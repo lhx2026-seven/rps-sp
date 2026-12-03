@@ -8,6 +8,11 @@ const commanderWardrobeGroups = [
   ["胸罩"],
   ["內褲"]
 ];
+const commanderStageReplies = {
+  teamTrouble: ["被你們害慘了", "哪有這樣的啦", "沒聽錯吧", "蛤？", "會沒事的", "我可以先知道會選誰嗎", "現在轉隊來得及嗎"],
+  honorSelected: ["我會一直贏吧", "你很會選嘛"],
+  honorDefeat: ["我們贏了很開心，我輸掉自己OK的", "比較犧牲，獎金會比較多嗎？"]
+};
 const commanderPlayer = {
   id: "player", name: "我", avatar: "", age: "", initialEquipment: ["外套", "上衣", "褲子", "內褲"]
 };
@@ -156,6 +161,7 @@ function applyCommanderEvent(state, event, effects = []) {
       assertCommander(phase === "honor-setup" && teammates.includes(event.id));
       state.responses.clear();
       state.phase = "honor";
+      state.responses.set(event.id, "honorSelected");
       for (const id of ["player", event.id]) {
         const person = getCommanderPerson(state, id);
         person.equipment = [...person.initialEquipment];
@@ -249,7 +255,7 @@ function completeCommanderHand(state, effects) {
     case "honor":
       if (leftWon) {
         state.settlements.push({ phase, id: duel.right, text: "中出" });
-        state.responses.set(duel.right, "rewardDefeat");
+        state.responses.set(duel.right, "honorDefeat");
       }
       state.phase = "finished";
       break;
@@ -573,10 +579,10 @@ function renderCommanderSelection(controls, { instruction, groups, confirmText =
       if (input.checked) selected.push(id);
       else selected.splice(selected.indexOf(id), 1);
       update();
-      if (commanderState.phase === "first-reward") {
+      if (["first-reward", "honor-setup"].includes(commanderState.phase)) {
         figure.querySelector(".campaign-stage__response")?.remove();
         const reply = getCommanderStageReply(getCommanderPerson(commanderState, id), commanderState,
-          input.checked ? "rewardSelected" : undefined);
+          input.checked ? (commanderState.phase === "first-reward" ? "rewardDefeat" : "honorSelected") : undefined);
         if (reply) figure.querySelector(".participant-stage__status").appendChild(reply);
       }
     });
@@ -625,7 +631,8 @@ function updateCommanderHandResponses(state) {
 
 function getCommanderStageReply(person, state, selectedSituation) {
   if (person.id === "player") return null;
-  const situation = selectedSituation ?? state.responses.get(person.id);
+  const teamTrouble = state.rivals.includes(person.id) && !!getCommanderStageContext(state);
+  const situation = selectedSituation ?? (teamTrouble ? "teamTrouble" : state.responses.get(person.id));
   const opening = getCommanderOpeningReply(person, state);
   const international = getCampaignInternationalResponse(person) ?? getDominationHiddenIdentity(person.avatar);
   if (international) {
@@ -636,8 +643,10 @@ function getCommanderStageReply(person, state, selectedSituation) {
     commanderResponseChoices.set(person.id, sampleCampaignStageReplies(person.avatar));
   }
   const choices = commanderResponseChoices.get(person.id);
-  const response = campaignStageReplies[situation]?.[choices[situation]];
-  const text = [opening, response].filter(Boolean).join("...");
+  const pool = commanderStageReplies[situation] ?? campaignStageReplies[situation];
+  if (pool && choices[situation] === undefined) choices[situation] = Math.floor(Math.random() * pool.length);
+  const response = pool?.[choices[situation]];
+  const text = [situation ? "" : opening, response].filter(Boolean).join("...");
   return text ? createCampaignStageResponse(text) : null;
 }
 
