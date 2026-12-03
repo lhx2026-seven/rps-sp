@@ -392,7 +392,7 @@ function renderCommander(message = "") {
   document.getElementById("operationHeading").textContent = `統帥模式 · ${commanderTitles[phase]}`;
   renderCommanderStage(state);
   const controls = element("div", undefined, "campaign-reward__controls");
-  const enteredSecondBattle = ["second", "playoff-setup", "playoff", "honor-setup", "honor"].includes(phase) ||
+  const enteredSecondBattle = ["second-setup", "second", "playoff-setup", "playoff", "honor-setup", "honor"].includes(phase) ||
     state.gameResults.some(result => result.game === 2);
   for (const result of state.gameResults) {
     if (enteredSecondBattle && result.game === 1) continue;
