@@ -2276,13 +2276,14 @@ function renderNormalResults(
   activeParticipants,
   throws,
   results,
-  newlyEliminated
+  newlyEliminated,
+  handNumber = roundNumber
 ) {
   resultPanel.classList.remove("hidden");
   resultList.innerHTML = "";
 
   const roundTitle = document.createElement("h3");
-  roundTitle.textContent = `第 ${roundNumber} 次出拳`;
+  roundTitle.textContent = `第 ${handNumber} 次出拳`;
   resultList.appendChild(roundTitle);
 
   activeParticipants.forEach(function (participant) {
@@ -6465,4 +6466,9 @@ function animateStage(ids, effect) {
     node.classList.add(className);
     node.addEventListener("animationend", () => node.classList.remove(className), {once: true});
   });
+}
+
+// Scenario modes share the campaign's normal hand-result cards.
+function renderScenarioHandResults({ cast, throws, number }) {
+  renderNormalResults(cast, throws, calculateNormalResults(cast, throws), [], number);
 }

@@ -258,11 +258,7 @@ function renderDomination(message = "") {
   } else {
     renderDominationResults(controls, local, international);
   }
-  if (message) {
-    const feedback = element("p", message);
-    feedback.setAttribute("role", "status");
-    controls.appendChild(feedback);
-  }
+  if (message) renderScenarioHandResults(message);
   operationList.replaceChildren(controls);
 }
 
@@ -421,9 +417,14 @@ function playDominationHand(opponent, player) {
     opponent: computerFistAgainst(player, opponentRate, 100 - opponentRate)
   };
   const result = getDominationResult(hand);
-  const detail = `我 ${fistEmoji(player)}　${opponent.name} ${fistEmoji(hand.opponent)}`;
+  const detail = {
+    cast: [{ id: "player", name: "我", avatar: "" }, { ...opponent, id: "opponent" }],
+    throws: { player, opponent: hand.opponent },
+    number: (dominationState.displayHandNumber = (dominationState.displayHandNumber ??
+      dominationState.local.concat(dominationState.international).reduce((total, person) => total + person.hands.length, 0)) + 1)
+  };
   if (result === "tie") {
-    renderDomination(`${detail}　平手，再猜一把。`);
+    renderDomination(detail);
     return;
   }
   opponent.hands.push(hand);
@@ -440,7 +441,7 @@ function playDominationHand(opponent, player) {
       }
     }
   }
-  renderDomination(`${detail}　${result === "win" ? "我獲勝" : "對手獲勝"}。`);
+  renderDomination(detail);
   if (newlyStripped.length) {
     animateStage(newlyStripped.map(participant => participant.id), "shake");
     for (const participant of newlyStripped) {
