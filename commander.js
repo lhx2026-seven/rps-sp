@@ -368,6 +368,22 @@ const commanderTitles = {
   "honor-setup": "榮譽戰 · 選擇隊友", honor: "榮譽戰", finished: "比賽總結"
 };
 
+function getCommanderEncouragement(state) {
+  const { phase, records, gameResults } = state;
+  if (phase === "finished") {
+    const honor = records.find(record => record.phase === "honor");
+    if (honor) return honor.leftWon
+      ? "和隊友共享勝利的甜美果實！"
+      : "一路征戰，辛苦了，應該不是一無所獲吧？";
+  }
+  if (!["first-reward", "second-setup", "honor-setup", "finished"].includes(phase)) return "";
+  const result = gameResults.at(-1);
+  if (!result || result.leftWon === null) return "";
+  if (result.game === 1) return result.leftWon
+    ? "成功晉級，對手獲得懲罰。" : "可惜...無緣晉級。";
+  return result.leftWon ? "恭喜征服海內外。" : "可惜...兵敗第二戰。";
+}
+
 function renderCommander(message = "") {
   const state = commanderState;
   const { phase, duel, records } = state;
@@ -443,10 +459,13 @@ function renderCommander(message = "") {
       groups: [{ label: "榮譽戰隊友", ids: state.teammates, count: 1 }],
       action: ([id]) => ({ type: "honor", id })
     });
-  } else if (phase === "finished") {
-    const honor = records.find(record => record.phase === "honor");
-    if (honor) controls.appendChild(element("p", honor.leftWon ? "我贏得榮譽戰。" : "隊友贏得榮譽戰。"));
-    else if (state.gameResults.at(-1)?.game === 2) controls.appendChild(element("p", "第二戰落敗，統帥模式結束。"));
+  }
+
+  const encouragement = getCommanderEncouragement(state);
+  if (encouragement) {
+    const ending = element("p", encouragement);
+    ending.setAttribute("role", "status");
+    controls.appendChild(ending);
   }
 
   if (message) renderScenarioHandResults(message);
