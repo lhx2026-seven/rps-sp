@@ -330,10 +330,10 @@ function playCommander(playerFist) {
       ? computerFistAgainst(left, 100 - commanderPlayerWinRate, commanderPlayerWinRate)
       : randomFist();
     const result = getDominationResult({ player: left, opponent: right });
-    const leftName = getCommanderPerson(state, duel.left).name;
-    const rightName = getCommanderPerson(state, duel.right).name;
-    const winner = result === "tie" ? "平手，重猜" : result === "win" ? `${leftName}獲勝` : `${rightName}獲勝`;
-    message = `${leftName}出${fistName(left)}，${rightName}出${fistName(right)}。 ${winner}。`;
+    const cast = [getCommanderPerson(state, duel.left), getCommanderPerson(state, duel.right)];
+    message = { cast, throws: { [duel.left]: left, [duel.right]: right },
+      number: (state.displayHandNumber = (state.displayHandNumber ??
+        state.records.reduce((total, record) => total + record.hands.length, 0) + duel.hands.length) + 1) };
     // Ties have no lasting effect and do not belong in the save log.
     if (result !== "tie") commitCommander({ type: "hand", left, right }, effects);
     if (duel.pending && !playerFist) {
@@ -445,11 +445,7 @@ function renderCommander(message = "") {
     else if (state.gameResults.at(-1)?.game === 2) controls.appendChild(element("p", "第二戰落敗，統帥模式結束。"));
   }
 
-  if (message) {
-    const feedback = element("p", message);
-    feedback.setAttribute("role", "status");
-    controls.appendChild(feedback);
-  }
+  if (message) renderScenarioHandResults(message);
   if (records.length) controls.appendChild(renderCommanderSummary(state));
   operationList.replaceChildren(controls);
 }
