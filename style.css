@@ -697,3 +697,11 @@ body.scenario-game {
   outline: 2px solid #9c2431;
   outline-offset: -2px;
 }
+
+.commander-rankings { margin: 20px 0; }
+.commander-rankings__teams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.commander-rankings table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.commander-rankings caption { padding: 8px; font-weight: bold; }
+.commander-rankings th, .commander-rankings td { padding: 8px 6px; text-align: center; border-bottom: 1px solid var(--border, #ddd); overflow-wrap: anywhere; }
+.commander-rankings th:nth-child(2), .commander-rankings td:nth-child(2) { text-align: left; }
+@media (max-width: 540px) { .commander-rankings__teams { grid-template-columns: 1fr; } }

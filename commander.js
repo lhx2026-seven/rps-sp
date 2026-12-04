@@ -496,6 +496,7 @@ function renderCommander(message = "") {
   }
 
   if (message) renderScenarioHandResults(message);
+  controls.appendChild(renderCommanderRankings(state));
   if (records.length) controls.appendChild(renderCommanderSummary(state));
   operationList.replaceChildren(controls);
 }
@@ -679,6 +680,57 @@ function getCommanderStageRecords(state) {
     }
   }
   return totals;
+}
+
+function getCommanderRankings(state) {
+  const totals = getCommanderStageRecords(state);
+  const honor = ["honor-setup", "honor"].includes(state.phase) ||
+    (state.phase === "finished" && state.records.some(record => record.phase === "honor"));
+  const honorRecord = state.records.find(record => record.phase === "honor");
+  const teams = honor
+    ? [["我方", ["player"]], ["對方", state.phase === "honor-setup" ? state.teammates : [state.duel?.right ?? honorRecord.right]]]
+    : [["我方", state.allies], ["對方", state.phase === "second-setup" ? state.international : state.rivals]];
+  return teams.map(([label, ids]) => {
+    const rows = ids.map(id => ({ id, ...(totals.get(id) ?? { wins: 0, losses: 0 }) }))
+      .sort((a, b) => b.wins - a.wins || a.losses - b.losses);
+    rows.forEach((row, index) => {
+      const previous = rows[index - 1];
+      row.rank = previous && row.wins === previous.wins && row.losses === previous.losses
+        ? previous.rank : index + 1;
+    });
+    return { label, rows };
+  });
+}
+
+function renderCommanderRankings(state) {
+  const panel = element("section", undefined, "commander-rankings");
+  panel.appendChild(element("h3", "即時勝敗排名"));
+  panel.appendChild(element("p", "累積每把勝敗，跨戰延續；勝場多者優先，同勝場時敗場少者優先，相同戰績並列。", "small"));
+  const teams = element("div", undefined, "commander-rankings__teams");
+  for (const { label, rows } of getCommanderRankings(state)) {
+    const table = element("table");
+    table.appendChild(element("caption", label));
+    const head = element("thead");
+    const headings = element("tr");
+    for (const text of ["排名", "選手", "勝", "敗"]) {
+      const cell = element("th", text);
+      cell.scope = "col";
+      headings.appendChild(cell);
+    }
+    head.appendChild(headings);
+    const body = element("tbody");
+    for (const { id, rank, wins, losses } of rows) {
+      const row = element("tr");
+      for (const value of [rank, getCommanderPerson(state, id).name, wins, losses]) {
+        row.appendChild(element("td", String(value)));
+      }
+      body.appendChild(row);
+    }
+    table.append(head, body);
+    teams.appendChild(table);
+  }
+  panel.appendChild(teams);
+  return panel;
 }
 
 function renderCommanderStage(state) {

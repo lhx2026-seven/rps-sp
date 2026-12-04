@@ -1,0 +1,34 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs'), vm = require('node:vm');
+const source = fs.readFileSync(require('node:path').join(__dirname, '../commander.js'), 'utf8');
+const ctx = vm.createContext({});
+vm.runInContext(source.slice(source.indexOf('function getCommanderStageRecords('), source.indexOf('function renderCommanderStage(')), ctx);
+const rankings = state => JSON.parse(JSON.stringify(ctx.getCommanderRankings(state)));
+const fixture = () => ({ phase: 'first', allies: ['player', 'ally', 'bench'], rivals: ['a', 'b'], teammates: ['ally', 'bench'], international: ['c', 'd'], records: [], duel: null });
+test('includes unplayed players, shared ranks, and reorders immediately after each hand', () => {
+ const s = fixture();
+ assert.deepEqual(rankings(s)[0].rows.map(r => r.rank), [1, 1, 1]);
+ s.duel = { left: 'ally', hands: [{ rival: 'a', loser: 1 }] };
+ assert.deepEqual(rankings(s)[0].rows.map(r => r.id), ['ally', 'player', 'bench']);
+ s.duel.hands.push({ rival: 'b', loser: 0 });
+ assert.deepEqual(rankings(s)[1].rows.map(r => r.id), ['b', 'a']);
+ s.records.push(s.duel); s.duel = null;
+ assert.equal(rankings(s)[0].rows[0].wins, 1);
+});
+test('second battle, playoff and honor retain each player cumulative results', () => {
+ const s = fixture();
+ s.records = [{ phase: 'first', left: 'player', hands: [{ rival: 'a', loser: 1 }] }, { phase: 'first-team', left: 'ally', hands: [{ rival: 'b', loser: 0 }] }];
+ s.phase = 'second-setup';
+ assert.deepEqual(rankings(s)[1].rows.map(r => r.id), ['c', 'd']);
+ s.phase = 'second'; s.allies = ['player', 'ally']; s.rivals = ['c', 'd'];
+ s.records.push({ phase: 'second', left: 'player', hands: [{ rival: 'c', loser: 1 }] });
+ s.phase = 'playoff'; s.duel = { left: 'player', right: 'd', hands: [{ rival: 'd', loser: 0 }] };
+ assert.deepEqual(rankings(s)[0].rows[0], { id: 'player', wins: 2, losses: 1, rank: 1 });
+ s.records.push({ ...s.duel, phase: 'playoff' });
+ s.phase = 'honor'; s.duel = { left: 'player', right: 'ally', hands: [{ rival: 'ally', loser: 0 }] };
+ assert.deepEqual(rankings(s)[0].rows[0], { id: 'player', wins: 2, losses: 2, rank: 1 });
+ assert.deepEqual(rankings(s)[1].rows[0], { id: 'ally', wins: 1, losses: 1, rank: 1 });
+ s.records.push({ ...s.duel, phase: 'honor' }); s.duel = null; s.phase = 'finished';
+ assert.equal(rankings(s)[1].rows[0].id, 'ally');
+});
