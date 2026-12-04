@@ -301,7 +301,16 @@ function initScenarioMenu() {
   }
 }
 
-function drawCampaignOrigin() {
+const avatar37Origins = Object.freeze(["台北", "台南", "澳洲", "巴西"]);
+
+function isAvatar37(avatar) {
+  return avatar === "assets/profile/avatar-37.webp";
+}
+
+function drawCampaignOrigin(avatar) {
+  if (isAvatar37(avatar)) {
+    return avatar37Origins[Math.floor(Math.random() * avatar37Origins.length)];
+  }
   let roll = Math.random() * 100;
   for (const [origin, weight] of campaignOriginWeights) {
     if (roll < weight) return origin;
@@ -324,7 +333,7 @@ function createCampaignLevels(levelCount) {
     opponent.name = names[index];
     opponent.age = createRandomParticipantAge(opponent.avatar);
     if (!getInternationalParticipantIdentity(opponent.avatar)) {
-      opponent.origin = drawCampaignOrigin();
+      opponent.origin = drawCampaignOrigin(opponent.avatar);
       opponent.responseChoices = sampleCampaignStageReplies(opponent.avatar);
     }
   });
@@ -434,7 +443,8 @@ function validateCampaignState(state) {
           typeof opponent.name !== "string" || !Number.isInteger(opponent.age) ||
           opponent.age < 18 || opponent.age > 120 || !Number.isFinite(opponent.winRate) ||
           opponent.winRate < 0 || opponent.winRate > 100 ||
-          (opponent.origin !== undefined && (international || !campaignOriginWeights.has(opponent.origin)))) {
+          (opponent.origin !== undefined && (international || (!campaignOriginWeights.has(opponent.origin) &&
+            !(isAvatar37(opponent.avatar) && avatar37Origins.includes(opponent.origin)))))) {
         throw Error("Invalid campaign opponent");
       }
       used.add(opponent.avatar);
@@ -474,7 +484,7 @@ function restoreCampaignState(state) {
   const levels = state.levels.map(opponents => opponents.map(({ name, avatar, age, origin, winRate }) => {
     const restored = { name, avatar, age, origin, winRate: Math.round(winRate) };
     if (!getInternationalParticipantIdentity(restored.avatar)) {
-      restored.origin ??= drawCampaignOrigin();
+      restored.origin ??= drawCampaignOrigin(restored.avatar);
       restored.responseChoices = sampleCampaignStageReplies(restored.avatar);
     }
     return restored;
