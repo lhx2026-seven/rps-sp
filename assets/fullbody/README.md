@@ -30,7 +30,7 @@
 | avatar-04 | ![頭像](../profile/avatar-04.webp) | [查看全身照](avatar-04.webp) | 襯衫、針織背心、短裙、有跟鞋 |
 | avatar-05 | ![頭像](../profile/avatar-05.webp) | [查看全身照](avatar-05.webp) | 細肩帶上衣、短裙、平底鞋 |
 | avatar-06 | ![頭像](../profile/avatar-06.webp) | [查看全身照](avatar-06.webp) | 連帽上衣、牛仔長褲、帆布鞋 |
-| avatar-07 | ![頭像](../profile/avatar-07.webp) | [查看全身照](avatar-07.webp) | 短版拉鍊外套、短版上衣、短裙、有跟鞋 |
+| avatar-07 | ![頭像](../profile/avatar-07.webp) | [查看全身照](avatar-07.webp) | 細肩帶短版上衣、短裙、有跟鞋 |
 | avatar-08 | ![頭像](../profile/avatar-08.webp) | [查看全身照](avatar-08.webp) | 泡泡袖上衣、短褲、帆布鞋 |
 | avatar-09 | ![頭像](../profile/avatar-09.webp) | [查看全身照](avatar-09.webp) | 短版上衣、長裙、平底鞋 |
 | avatar-10 | ![頭像](../profile/avatar-10.webp) | [查看全身照](avatar-10.webp) | 西裝外套、背心、牛仔短裙、低粗跟長靴 |

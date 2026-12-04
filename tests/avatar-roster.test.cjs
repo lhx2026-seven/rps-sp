@@ -33,3 +33,8 @@ test('numbered roster contains exactly the four new ranges with matching assets 
   assert.deepEqual(Array.from(ctx.getCampaignOpeningReplies(avatar(id))), []);
  }
 });
+
+test('camisole avatar has no jacket and hidden Russian dress stays one garment', () => {
+ assert.deepEqual(Array.from(ctx.getInitialEquipmentForAvatar(avatar(7))), ['上衣', '裙子', '胸罩', '內褲']);
+ assert.deepEqual(Array.from(ctx.getInitialEquipmentForAvatar('assets/hidden/profile/avatar-ru.webp')), ['洋裝', '胸罩', '內褲']);
+});

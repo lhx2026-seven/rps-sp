@@ -23,3 +23,5 @@
 | avatar-jjw | 演員 | 深藍色無袖緞面膝上小禮服、黑色尖頭高跟鞋 | ![jjw](profile/avatar-jjw.webp) | [查看](fullbody/avatar-jjw.webp) |
 | avatar-tmy | 啦啦隊 | 紅黑配色短版賽車風上衣、短裙、黑色高跟短靴；車模造型 | ![tmy](profile/avatar-tmy.webp) | [查看](fullbody/avatar-tmy.webp) |
 | avatar-lyl | 主播 | 象牙白西裝外套、粉色上衣、膝上窄裙、裸色高跟鞋；主播造型 | ![lyl](profile/avatar-lyl.webp) | [查看](fullbody/avatar-lyl.webp) |
+
+俄國角色 avatar-ru 依全身照設定初始衣物為「洋裝、胸罩、內褲」，斜肩亮片洋裝為單件服裝。

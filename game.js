@@ -5128,7 +5128,7 @@ const PARTICIPANT_INITIAL_EQUIPMENT = Object.freeze({
   "avatar-04": Object.freeze(["外套", "上衣", "裙子", "胸罩", "內褲"]),
   "avatar-05": Object.freeze(["上衣", "裙子", "胸罩", "內褲"]),
   "avatar-06": Object.freeze(["上衣", "褲子", "胸罩", "內褲"]),
-  "avatar-07": Object.freeze(["外套", "上衣", "裙子", "胸罩", "內褲"]),
+  "avatar-07": Object.freeze(["上衣", "裙子", "胸罩", "內褲"]),
   "avatar-08": Object.freeze(["上衣", "褲子", "胸罩", "內褲"]),
   "avatar-09": Object.freeze(["上衣", "裙子", "胸罩", "內褲"]),
   "avatar-10": Object.freeze(["外套", "上衣", "裙子", "胸罩", "內褲"]),
@@ -5194,6 +5194,9 @@ const PARTICIPANT_INITIAL_EQUIPMENT = Object.freeze({
 
 function getInitialEquipmentForAvatar(avatar) {
   const normalized = normalizeImportedAvatar(avatar);
+  if (normalized === "assets/hidden/profile/avatar-ru.webp") {
+    return ["洋裝", "胸罩", "內褲"];
+  }
   const match = /(?:^|\/)assets\/profile\/(avatar-(?:\d{2}|jp|kr|vn|us))\.webp$/.exec(normalized);
   const equipment = match ? PARTICIPANT_INITIAL_EQUIPMENT[match[1]] : undefined;
   return [...(equipment || DEFAULT_EQUIPMENT)];
