@@ -684,50 +684,45 @@ function getCommanderStageRecords(state) {
 
 function getCommanderRankings(state) {
   const totals = getCommanderStageRecords(state);
-  const honor = ["honor-setup", "honor"].includes(state.phase) ||
-    (state.phase === "finished" && state.records.some(record => record.phase === "honor"));
-  const honorRecord = state.records.find(record => record.phase === "honor");
-  const teams = honor
-    ? [["我方", ["player"]], ["對方", state.phase === "honor-setup" ? state.teammates : [state.duel?.right ?? honorRecord.right]]]
-    : [["我方", state.allies], ["對方", state.phase === "second-setup" ? state.international : state.rivals]];
-  return teams.map(([label, ids]) => {
-    const rows = ids.map(id => ({ id, ...(totals.get(id) ?? { wins: 0, losses: 0 }) }))
-      .sort((a, b) => b.wins - a.wins || a.losses - b.losses);
-    rows.forEach((row, index) => {
-      const previous = rows[index - 1];
-      row.rank = previous && row.wins === previous.wins && row.losses === previous.losses
-        ? previous.rank : index + 1;
-    });
-    return { label, rows };
+  const ids = [...new Set([
+    "player", ...state.teammates, ...(state.opponents ?? []),
+    ...state.allies, ...state.rivals,
+    ...(state.phase === "second-setup" ? state.international : []),
+    ...totals.keys()
+  ])];
+  const rows = ids.map(id => ({
+    id, team: id === "player" || state.teammates.includes(id) ? "我方" : "對手",
+    ...(totals.get(id) ?? { wins: 0, losses: 0 })
+  })).sort((a, b) => b.wins - a.wins || a.losses - b.losses);
+  rows.forEach((row, index) => {
+    const previous = rows[index - 1];
+    row.rank = previous && row.wins === previous.wins && row.losses === previous.losses
+      ? previous.rank : index + 1;
   });
+  return rows;
 }
 
 function renderCommanderRankings(state) {
   const panel = element("section", undefined, "commander-rankings");
-  const teams = element("div", undefined, "commander-rankings__teams");
-  for (const { label, rows } of getCommanderRankings(state)) {
-    const table = element("table");
-    table.appendChild(element("caption", label));
-    const head = element("thead");
-    const headings = element("tr");
-    for (const text of ["排名", "選手", "勝", "敗"]) {
-      const cell = element("th", text);
-      cell.scope = "col";
-      headings.appendChild(cell);
-    }
-    head.appendChild(headings);
-    const body = element("tbody");
-    for (const { id, rank, wins, losses } of rows) {
-      const row = element("tr");
-      for (const value of [rank, getCommanderPerson(state, id).name, wins, losses]) {
-        row.appendChild(element("td", String(value)));
-      }
-      body.appendChild(row);
-    }
-    table.append(head, body);
-    teams.appendChild(table);
+  const table = element("table");
+  const head = element("thead");
+  const headings = element("tr");
+  for (const text of ["排名", "選手", "隊伍", "勝", "敗"]) {
+    const cell = element("th", text);
+    cell.scope = "col";
+    headings.appendChild(cell);
   }
-  panel.appendChild(teams);
+  head.appendChild(headings);
+  const body = element("tbody");
+  for (const { id, rank, team, wins, losses } of getCommanderRankings(state)) {
+    const row = element("tr");
+    for (const value of [rank, getCommanderPerson(state, id).name, team, wins, losses]) {
+      row.appendChild(element("td", String(value)));
+    }
+    body.appendChild(row);
+  }
+  table.append(head, body);
+  panel.appendChild(table);
   return panel;
 }
 
