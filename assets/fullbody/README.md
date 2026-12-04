@@ -57,7 +57,7 @@
 | avatar-39 | ![頭像](../profile/avatar-39.webp) | [查看全身照](avatar-39.webp) | 蝴蝶結襯衫、短裙、褲襪、低粗跟長靴 |
 | avatar-40 | ![頭像](../profile/avatar-40.webp) | [查看全身照](avatar-40.webp) | 西裝外套、T恤、牛仔長褲、有跟鞋 |
 | avatar-49 | ![頭像](../profile/avatar-49.webp) | [查看全身照](avatar-49.webp) | 連身裙、有跟鞋 |
-| avatar-50 | ![頭像](../profile/avatar-50.webp) | [查看全身照](avatar-50.webp) | 西裝外套、襯衫、可可棕短裙、深棕細跟包鞋 |
+| avatar-50 | ![頭像](../profile/avatar-50.webp) | [查看全身照](avatar-50.webp) | 西裝外套、襯衫、短裙、細跟包鞋 |
 | avatar-51 | ![頭像](../profile/avatar-51.webp) | [查看全身照](avatar-51.webp) | 皮外套、上衣、長裙、有跟鞋 |
 | avatar-52 | ![頭像](../profile/avatar-52.webp) | [查看全身照](avatar-52.webp) | 翻領針織上衣、長褲、高跟鞋 |
 | avatar-53 | ![頭像](../profile/avatar-53.webp) | [查看全身照](avatar-53.webp) | 襯衫、短裙、有跟鞋 |
