@@ -1,4 +1,5 @@
 const campaignScenario = "campaign";
+const avatar37Origins = Object.freeze(["台北", "台南", "澳洲", "巴西"]);
 const campaignAssetVersion = new URL(document.currentScript.src).searchParams.get("v");
 const campaignMilestones = [5, 10, 15, 20];
 const campaignRewardPenalty = "插入";
@@ -301,7 +302,6 @@ function initScenarioMenu() {
   }
 }
 
-const avatar37Origins = Object.freeze(["台北", "台南", "澳洲", "巴西"]);
 
 function isAvatar37(avatar) {
   return avatar === "assets/profile/avatar-37.webp";
