@@ -704,8 +704,6 @@ function getCommanderRankings(state) {
 
 function renderCommanderRankings(state) {
   const panel = element("section", undefined, "commander-rankings");
-  panel.appendChild(element("h3", "即時勝敗排名"));
-  panel.appendChild(element("p", "累積每把勝敗，跨戰延續；勝場多者優先，同勝場時敗場少者優先，相同戰績並列。", "small"));
   const teams = element("div", undefined, "commander-rankings__teams");
   for (const { label, rows } of getCommanderRankings(state)) {
     const table = element("table");
