@@ -48,11 +48,11 @@
 | avatar-30 | ![頭像](../profile/avatar-30.webp) | [查看全身照](avatar-30.webp) | 休閒外套、上衣、膝上裙、平底鞋 |
 | avatar-31 | ![頭像](../profile/avatar-31.webp) | [查看全身照](avatar-31.webp) | 西裝外套、高領上衣、短裙、平底鞋 |
 | avatar-32 | ![頭像](../profile/avatar-32.webp) | [查看全身照](avatar-32.webp) | 長袖上衣、短褲、運動鞋 |
-| avatar-33 | ![頭像](../profile/avatar-33.webp) | [查看全身照](avatar-33.webp) | 牛仔外套、短版上衣、牛仔短褲、平底鞋 |
+| avatar-33 | ![頭像](../profile/avatar-33.webp) | [查看全身照](avatar-33.webp) | 一字領上衣、短裙、高筒跟靴 |
 | avatar-34 | ![頭像](../profile/avatar-34.webp) | [查看全身照](avatar-34.webp) | 短版短袖襯衫、短裙、細跟鞋 |
 | avatar-35 | ![頭像](../profile/avatar-35.webp) | [查看全身照](avatar-35.webp) | 運動背心、運動短褲、運動鞋 |
 | avatar-36 | ![頭像](../profile/avatar-36.webp) | [查看全身照](avatar-36.webp) | 合身襯衫、貼身皮長褲、細跟尖頭鞋 |
-| avatar-37 | ![頭像](../profile/avatar-37.webp) | [查看全身照](avatar-37.webp) | 一字領上衣、短裙、高筒跟靴 |
+| avatar-37 | ![頭像](../profile/avatar-37.webp) | [查看全身照](avatar-37.webp) | 牛仔外套、短版上衣、牛仔短褲、平底鞋 |
 | avatar-38 | ![頭像](../profile/avatar-38.webp) | [查看全身照](avatar-38.webp) | 短版襯衫、短裙、有跟鞋 |
 | avatar-39 | ![頭像](../profile/avatar-39.webp) | [查看全身照](avatar-39.webp) | 蝴蝶結襯衫、短裙、褲襪、低粗跟長靴 |
 | avatar-40 | ![頭像](../profile/avatar-40.webp) | [查看全身照](avatar-40.webp) | 西裝外套、T恤、牛仔長褲、有跟鞋 |

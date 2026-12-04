@@ -1,5 +1,5 @@
 const campaignScenario = "campaign";
-const avatar37Origins = Object.freeze(["台北", "台南", "澳洲", "巴西"]);
+const avatar33Origins = Object.freeze(["台北", "台南", "澳洲", "巴西"]);
 const campaignAssetVersion = new URL(document.currentScript.src).searchParams.get("v");
 const campaignMilestones = [5, 10, 15, 20];
 const campaignRewardPenalty = "插入";
@@ -303,13 +303,13 @@ function initScenarioMenu() {
 }
 
 
-function isAvatar37(avatar) {
-  return avatar === "assets/profile/avatar-37.webp";
+function isAvatar33(avatar) {
+  return avatar === "assets/profile/avatar-33.webp";
 }
 
 function drawCampaignOrigin(avatar) {
-  if (isAvatar37(avatar)) {
-    return avatar37Origins[Math.floor(Math.random() * avatar37Origins.length)];
+  if (isAvatar33(avatar)) {
+    return avatar33Origins[Math.floor(Math.random() * avatar33Origins.length)];
   }
   let roll = Math.random() * 100;
   for (const [origin, weight] of campaignOriginWeights) {
@@ -444,7 +444,7 @@ function validateCampaignState(state) {
           opponent.age < 18 || opponent.age > 120 || !Number.isFinite(opponent.winRate) ||
           opponent.winRate < 0 || opponent.winRate > 100 ||
           (opponent.origin !== undefined && (international || (!campaignOriginWeights.has(opponent.origin) &&
-            !(isAvatar37(opponent.avatar) && avatar37Origins.includes(opponent.origin)))))) {
+            !(isAvatar33(opponent.avatar) && avatar33Origins.includes(opponent.origin)))))) {
         throw Error("Invalid campaign opponent");
       }
       used.add(opponent.avatar);

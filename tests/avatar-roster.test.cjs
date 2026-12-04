@@ -38,3 +38,19 @@ test('camisole avatar has no jacket and hidden Russian dress stays one garment',
  assert.deepEqual(Array.from(ctx.getInitialEquipmentForAvatar(avatar(7))), ['上衣', '裙子', '胸罩', '內褲']);
  assert.deepEqual(Array.from(ctx.getInitialEquipmentForAvatar('assets/hidden/profile/avatar-ru.webp')), ['洋裝', '胸罩', '內褲']);
 });
+
+test('swapped avatars keep their character clothing and special origin together', () => {
+ assert.deepEqual(Array.from(ctx.getInitialEquipmentForAvatar(avatar(33))), ['上衣', '裙子', '胸罩', '內褲']);
+ assert.deepEqual(Array.from(ctx.getInitialEquipmentForAvatar(avatar(37))), ['外套', '上衣', '褲子', '胸罩', '內褲']);
+ const origins = vm.createContext({});
+ vm.runInContext(
+  campaign.slice(campaign.indexOf('const avatar33Origins ='), campaign.indexOf('const campaignAssetVersion =')) +
+  campaign.slice(campaign.indexOf('const campaignOriginWeights ='), campaign.indexOf('const campaignInternationalResponses =')) +
+  campaign.slice(campaign.indexOf('function isAvatar33('), campaign.indexOf('function createCampaignLevels(')), origins);
+ for (const [roll, expected] of [[0, '台北'], [0.25, '台南'], [0.5, '澳洲'], [0.75, '巴西']]) {
+  vm.runInContext(`Math.random = () => ${roll}`, origins);
+  assert.equal(origins.drawCampaignOrigin(avatar(33)), expected);
+ }
+ vm.runInContext('Math.random = () => 0.5', origins);
+ assert.equal(origins.drawCampaignOrigin(avatar(37)), '桃園');
+});
