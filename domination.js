@@ -55,7 +55,7 @@ function createDominationRoster(group) {
       avatar,
       name: hidden?.name ?? names[index],
       age: createDominationAge(avatar),
-      origin: group === "local" ? drawCampaignOrigin() : "",
+      origin: group === "local" ? drawCampaignOrigin(avatar) : "",
       hands: [],
       quit: false,
       penalized: false
