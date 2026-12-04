@@ -41,7 +41,8 @@ test('camisole avatar has no jacket and hidden Russian dress stays one garment',
 
 test('swapped avatars keep their character clothing and special origin together', () => {
  assert.deepEqual(Array.from(ctx.getInitialEquipmentForAvatar(avatar(33))), ['上衣', '裙子', '胸罩', '內褲']);
- assert.deepEqual(Array.from(ctx.getInitialEquipmentForAvatar(avatar(37))), ['外套', '上衣', '褲子', '胸罩', '內褲']);
+ assert.deepEqual(Array.from(ctx.getInitialEquipmentForAvatar(avatar(12))), ['外套', '上衣', '褲子', '胸罩', '內褲']);
+ assert.deepEqual(Array.from(ctx.getInitialEquipmentForAvatar(avatar(37))), ['上衣', '褲子', '胸罩', '內褲']);
  const origins = vm.createContext({});
  vm.runInContext(
   campaign.slice(campaign.indexOf('const avatar33Origins ='), campaign.indexOf('const campaignAssetVersion =')) +
