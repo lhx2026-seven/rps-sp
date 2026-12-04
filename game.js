@@ -5990,7 +5990,16 @@ function playNextGameEffect() {
     }
   }
   overlay.appendChild(content);
-  document.body.appendChild(overlay);
+  // Scenario frames grow with their content; use the outer viewport for effects.
+  let effectDocument = document;
+  try {
+    if (window.frameElement?.closest("#scenarioGame")) {
+      effectDocument = window.frameElement.ownerDocument;
+    }
+  } catch {
+    // Standalone or cross-origin embeds keep their own viewport.
+  }
+  effectDocument.body.appendChild(overlay);
   // A timer also cleans up if CSS animations are disabled or interrupted.
   setTimeout(() => {
     overlay.remove();
