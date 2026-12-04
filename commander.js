@@ -733,11 +733,16 @@ function renderCommanderRankings(state) {
   return panel;
 }
 
+function isCommanderHonorStage(state) {
+  return ["honor-setup", "honor"].includes(state.phase) ||
+    (state.phase === "finished" && state.records.some(record => record.phase === "honor"));
+}
+
 function renderCommanderStage(state) {
   const { phase, duel } = state;
   const resetToLeft = ["first-order", "second-setup", "honor-setup"].includes(phase) && commanderStagePhase !== phase;
   commanderStagePhase = phase;
-  const honor = phase === "honor-setup" || phase === "honor";
+  const honor = isCommanderHonorStage(state);
   const allies = phase === "second-setup" || honor ? state.teammates : state.allies.filter(id => id !== "player");
   const rivals = phase === "second-setup" ? state.international : honor ? [] : state.rivals;
   const settledCast = state.settlements.filter(({ phase: settledPhase }) =>
