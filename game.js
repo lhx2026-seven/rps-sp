@@ -5899,13 +5899,16 @@ function markParticipantEliminated(participant) {
 }
 
 function queueGameEffect(kind, text, participant, onComplete) {
-  const avatar = participant.avatar || "";
-  const stageImage = isOnStage(participant)
-    ? getStageImage(participant)
-    : "";
-  if (!onComplete && scenarioGameActive && ["upperExposure", "lowerExposure", "stripped"].includes(kind)) {
-    onComplete = prepareCampaignExposureReply(participant, kind);
+  if (scenarioGameActive) {
+    // All scenarios omit event overlays, but still complete their state/reply work.
+    if (!onComplete && ["upperExposure", "lowerExposure", "stripped"].includes(kind)) {
+      onComplete = prepareCampaignExposureReply(participant, kind);
+    }
+    if (onComplete) queueMicrotask(onComplete);
+    return;
   }
+  const avatar = participant.avatar || "";
+  const stageImage = isOnStage(participant) ? getStageImage(participant) : "";
   gameEffectQueue.push({
     kind, text, name: getParticipantDisplayName(participant), avatar, onComplete,
     fullbody: stageImage !== avatar ? stageImage : ""
