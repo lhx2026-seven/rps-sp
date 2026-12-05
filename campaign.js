@@ -646,11 +646,7 @@ function renderCampaignReward(message = "") {
       : `恭喜，${penalizedNames.join("、")}將接受處罰`));
     if (rewardComplete) controls.appendChild(renderCampaignSummary());
   }
-  if (message) {
-    const feedback = element("p", message);
-    feedback.setAttribute("role", "status");
-    controls.appendChild(feedback);
-  }
+  if (message) renderScenarioHandResults(message);
   operationList.appendChild(controls);
 
   renderCampaignRewardStage({ levels, reward, current, finished, updateSelection });
@@ -826,15 +822,19 @@ function playCampaignRewardDuel(fist) {
   const opponentFist = computerFistAgainst(fist, opponent.winRate, participants[0].winRate);
   const outcomes = calculateNormalResults([{id: 1}, {id: 2}], {1: fist, 2: opponentFist});
   const result = outcomes[1];
-  const detail = `我 ${fistEmoji(fist)}　${opponent.name} ${fistEmoji(opponentFist)}`;
+  const detail = {
+    cast: [{ ...participants[0], id: "player", name: "我" }, { ...opponent, id: "opponent" }],
+    throws: { player: fist, opponent: opponentFist },
+    number: (reward.displayHandNumber = (reward.displayHandNumber ?? reward.duels.length) + 1)
+  };
   if (result === "tie") {
-    renderCampaignReward(`${detail}　平手，再猜一把。`);
+    renderCampaignReward(detail);
     return;
   }
   reward.duelThrows ||= Array(reward.duels.length).fill(null);
   reward.duelThrows.push({ player: fist, opponent: opponentFist });
   reward.duels.push(result);
-  renderCampaignReward(`${detail}　${result === "win" ? "我獲勝" : "對手獲勝"}。`);
+  renderCampaignReward(detail);
 }
 
 
