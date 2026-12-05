@@ -707,7 +707,7 @@ function renderCommanderRankings(state) {
   const table = element("table");
   const head = element("thead");
   const headings = element("tr");
-  for (const text of ["排名", "選手", "隊伍", "勝", "敗"]) {
+  for (const text of ["排名", "選手", "隊伍", "勝", "敗", "處罰"]) {
     const cell = element("th", text);
     cell.scope = "col";
     headings.appendChild(cell);
@@ -716,7 +716,10 @@ function renderCommanderRankings(state) {
   const body = element("tbody");
   for (const { id, rank, team, wins, losses } of getCommanderRankings(state)) {
     const row = element("tr");
-    for (const value of [rank, getCommanderPerson(state, id).name, team, wins, losses]) {
+    const penalties = state.settlements
+      .filter(settlement => settlement.id === id && settlement.revealed)
+      .map(settlement => settlement.text).join("、");
+    for (const value of [rank, getCommanderPerson(state, id).name, team, wins, losses, penalties]) {
       row.appendChild(element("td", String(value)));
     }
     body.appendChild(row);
