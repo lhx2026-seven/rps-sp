@@ -734,23 +734,38 @@ function isCommanderHonorStage(state) {
     (state.phase === "finished" && state.records.some(record => record.phase === "honor"));
 }
 
+function getCommanderStageIds(state) {
+  const second = ["second-setup", "second", "playoff-setup", "playoff"].includes(state.phase) ||
+    (state.phase === "finished" && !isCommanderHonorStage(state) && state.gameResults?.some(result => result.game === 2));
+  const honor = isCommanderHonorStage(state);
+  const firstRivals = state.opponents ?? [];
+  const secondRivals = state.phase === "second-setup" ? state.international :
+    state.rivals.filter(id => state.international?.includes(id));
+  return [...new Set([
+    ...state.teammates,
+    ...(second ? [...secondRivals, ...firstRivals] : honor ? [...firstRivals, ...secondRivals] : state.rivals)
+  ])];
+}
+
+function isCommanderResting(state, id) {
+  if (state.duel && [state.duel.left, state.duel.right].includes(id)) return false;
+  const { phase } = state;
+  if (phase === "first-order") return !state.teammates.includes(id);
+  if (phase === "second-setup") return ![...state.teammates, ...state.international].includes(id);
+  if (phase === "honor-setup") return !state.teammates.includes(id);
+  if (phase === "playoff-setup") return !commanderEligiblePlayoff(state).includes(id);
+  if (phase === "first-reward") return !(state.opponents.includes(id) && !getCommanderPerson(state, id).equipment.length);
+  if (["first", "first-team"].includes(phase) && state.opponents.includes(id)) return false;
+  if (phase === "first" && state.teammates.includes(id)) return false;
+  return !(state.schedule ?? []).some(pair => pair.includes(id));
+}
+
 function renderCommanderStage(state) {
   const { phase, duel } = state;
   const resetToLeft = ["first-order", "second-setup", "honor-setup"].includes(phase) && commanderStagePhase !== phase;
   commanderStagePhase = phase;
   const honor = isCommanderHonorStage(state);
-  const allies = phase === "second-setup" || honor ? state.teammates : state.allies.filter(id => id !== "player");
-  const rivals = phase === "second-setup" ? state.international : honor ? [] : state.rivals;
-  const carriedSettlements = state.settlements.map(({ id }) => id).filter(id => !rivals.includes(id));
-  const eliminatedRivals = [...(state.opponents ?? []), ...(state.international ?? [])]
-    .filter(id => getCommanderPerson(state, id).equipment?.length === 0);
-  const ids = [...new Set([...allies, ...carriedSettlements, ...eliminatedRivals, ...rivals])];
-  // Keep eliminated and settled portraits in place as later battles change the cast.
-  const previousIds = commanderStageKey?.split("|") ?? [];
-  const orderedIds = state.settlements.length || eliminatedRivals.length
-    ? [...previousIds.filter(id => ids.includes(id)), ...ids.filter(id => !previousIds.includes(id))]
-    : ids;
-  const cast = orderedIds.map(id => getCommanderPerson(state, id));
+  const cast = getCommanderStageIds(state).map(id => getCommanderPerson(state, id));
   const key = cast.map(person => person.id).join("|");
   if (commanderStageKey !== key) {
     commanderStageKey = key;
@@ -770,7 +785,6 @@ function renderCommanderStage(state) {
   let focus;
   for (const [index, figure] of Array.from(track.children).entries()) {
     const person = cast[index];
-    figure.toggleAttribute("data-eliminated", person.equipment.length === 0);
     const computerDuel = duel && duel.left !== "player";
     const active = person.id === duel?.left || (!computerDuel && person.id === duel?.right);
     const actions = figure.querySelector(".participant-stage__actions");
@@ -792,6 +806,7 @@ function renderCommanderStage(state) {
     const { wins, losses } = totals.get(person.id) ?? { wins: 0, losses: 0 };
     const details = [`${wins} 勝 ${losses} 敗`];
     if (!person.equipment.length) details.push("脫光全裸");
+    if (isCommanderResting(state, person.id)) details.push("休");
     status.replaceChildren(element("div", details.join(" · ")));
     const reply = getCommanderStageReply(person, state);
     if (reply) status.appendChild(reply);
