@@ -24,7 +24,7 @@ const dominationFifthRoundReplies = [
 const dominationFists = ["rock", "paper", "scissors"];
 const dominationHiddenCast = {
   mx: { name: "賈西亞小姐", country: "墨西哥", lang: "es", text: "¡Chingada madre! ¿De verdad vamos a coger?" },
-  fr: { name: "馬汀小姐", country: "法國", lang: "fr", text: "Putain, espèce de pervers !" },
+  fr: { name: "貝納小姐", country: "法國", lang: "fr", text: "Putain, espèce de pervers !" },
   ru: { name: "斯密諾夫小姐", country: "俄羅斯", lang: "ru", text: "Только попробуй выиграть этот раунд!" },
   in: { name: "辛格小姐", country: "印度", lang: "hi", text: "हाय... मैं अपने परिवार का सामना नहीं कर पाऊँगी।" }
 };

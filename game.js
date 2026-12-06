@@ -5197,6 +5197,9 @@ function getInitialEquipmentForAvatar(avatar) {
   if (normalized === "assets/hidden/profile/avatar-ru.webp") {
     return ["洋裝", "胸罩", "內褲"];
   }
+  if (normalized === "assets/hidden/profile/avatar-fr.webp") {
+    return ["外套", "上衣", "裙子", "褲襪", "胸罩", "內褲"];
+  }
   const match = /(?:^|\/)assets\/profile\/(avatar-(?:\d{2}|jp|kr|vn|us))\.webp$/.exec(normalized);
   const equipment = match ? PARTICIPANT_INITIAL_EQUIPMENT[match[1]] : undefined;
   return [...(equipment || DEFAULT_EQUIPMENT)];

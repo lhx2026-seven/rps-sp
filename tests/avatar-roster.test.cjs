@@ -55,3 +55,12 @@ test('swapped avatars keep their character clothing and special origin together'
  vm.runInContext('Math.random = () => 0.5', origins);
  assert.equal(origins.drawCampaignOrigin(avatar(37)), '桃園');
 });
+
+
+test('French hidden character wears the pictured coat, top, skirt and tights', () => {
+ assert.deepEqual(Array.from(ctx.getInitialEquipmentForAvatar('assets/hidden/profile/avatar-fr.webp')), ['外套', '上衣', '裙子', '褲襪', '胸罩', '內褲']);
+ const domination = fs.readFileSync(path.join(root, 'domination.js'), 'utf8');
+ const identity = vm.createContext({});
+ vm.runInContext(domination.slice(domination.indexOf('const dominationHiddenCast ='), domination.indexOf('function getDominationAvatars(')), identity);
+ assert.equal(vm.runInContext('dominationHiddenCast.fr.name', identity), '貝納小姐');
+});
