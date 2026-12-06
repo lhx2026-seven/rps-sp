@@ -87,3 +87,10 @@ test('04 and 14 initial clothing follows the exchanged characters', () => {
  assert.deepEqual(Array.from(ctx.getInitialEquipmentForAvatar(avatar(4))), ['上衣', '裙子', '胸罩', '內褲']);
  assert.deepEqual(Array.from(ctx.getInitialEquipmentForAvatar(avatar(14))), ['外套', '上衣', '裙子', '胸罩', '內褲']);
 });
+
+
+test('54 sleeveless dress and 58 patchwork dress are single garments', () => {
+ for (const id of [54, 58]) {
+  assert.deepEqual(Array.from(ctx.getInitialEquipmentForAvatar(avatar(id))), ['洋裝', '胸罩', '內褲']);
+ }
+});

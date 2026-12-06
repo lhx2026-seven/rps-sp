@@ -61,11 +61,11 @@
 | avatar-51 | ![頭像](../profile/avatar-51.webp) | [查看全身照](avatar-51.webp) | 皮外套、上衣、長裙、有跟鞋 |
 | avatar-52 | ![頭像](../profile/avatar-52.webp) | [查看全身照](avatar-52.webp) | 翻領針織上衣、長褲、高跟鞋 |
 | avatar-53 | ![頭像](../profile/avatar-53.webp) | [查看全身照](avatar-53.webp) | 襯衫、短裙、有跟鞋 |
-| avatar-54 | ![頭像](../profile/avatar-54.webp) | [查看全身照](avatar-54.webp) | 襯衫、短裙、運動鞋 |
+| avatar-54 | ![頭像](../profile/avatar-54.webp) | [查看全身照](avatar-54.webp) | 無袖洋裝、運動鞋 |
 | avatar-55 | ![頭像](../profile/avatar-55.webp) | [查看全身照](avatar-55.webp) | 連身裙、平底鞋 |
 | avatar-56 | ![頭像](../profile/avatar-56.webp) | [查看全身照](avatar-56.webp) | 蝴蝶結襯衫、短裙、有跟鞋 |
 | avatar-57 | ![頭像](../profile/avatar-57.webp) | [查看全身照](avatar-57.webp) | 襯衫、短裙、有跟鞋 |
-| avatar-58 | ![頭像](../profile/avatar-58.webp) | [查看全身照](avatar-58.webp) | 針織上衣、無肩帶連身裙、平底鞋 |
+| avatar-58 | ![頭像](../profile/avatar-58.webp) | [查看全身照](avatar-58.webp) | 針織拼布連身裙、平底鞋 |
 | avatar-59 | ![頭像](../profile/avatar-59.webp) | [查看全身照](avatar-59.webp) | 西裝外套、上衣、長裙、有跟鞋 |
 | avatar-60 | ![頭像](../profile/avatar-60.webp) | [查看全身照](avatar-60.webp) | 西裝褲套裝、襯衫、針織背心、有跟鞋 |
 | avatar-61 | ![頭像](../profile/avatar-61.webp) | [查看全身照](avatar-61.webp) | 西裝式連身裙、有跟鞋 |
