@@ -220,7 +220,7 @@ function renderDomination(message = "") {
   const { phase, round, local, international } = dominationState;
   const current = getDominationOpponent();
   const finished = phase === "finished";
-  const title = phase === "international" ? "國際制霸" : "制霸模式";
+  const title = phase === "international" ? "制霸模式 · 國際制霸" : "制霸模式";
   document.getElementById("operationHeading").textContent = finished ? "制霸模式 · 比賽總結" :
     `${title} · 第 ${round}／${dominationRounds} 輪`;
 

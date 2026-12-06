@@ -609,7 +609,7 @@ function renderCampaignReward(message = "") {
   const rewardComplete = finished && reward.revealed.length === penalizedNames.length;
   const current = reward.locked && !finished ? reward.selected[reward.duels.length] : -1;
   document.body.classList.add("campaign-reward");
-  document.getElementById("operationHeading").textContent = "獎懲關";
+  document.getElementById("operationHeading").textContent = "闖關模式 · 獎懲關";
   resultPanel.classList.add("hidden");
   operationList.replaceChildren();
 

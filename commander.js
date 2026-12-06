@@ -387,11 +387,11 @@ function chooseCommanderAction(event) {
 }
 
 const commanderTitles = {
-  first: "第一戰", "first-order": "第一戰 · 安排隊友", "first-team": "第一戰",
-  "first-reward": "第一戰 · 選擇處罰對象", "first-penalty": "第一戰 · 處罰",
-  "second-setup": "第二戰 · 排兵布陣", second: "第二戰",
+  first: "第一戰", "first-order": "第一戰 · 戰術布局", "first-team": "第一戰",
+  "first-reward": "第一戰 · 處罰遊戲", "first-penalty": "第一戰 · 處罰遊戲",
+  "second-setup": "第二戰 · 戰術布局", second: "第二戰",
   "playoff-setup": "第二戰 · 選擇加賽對手", playoff: "第二戰 · 加賽",
-  "honor-setup": "榮譽戰 · 選擇隊友", honor: "榮譽戰", finished: "比賽總結"
+  "honor-setup": "榮譽戰", honor: "榮譽戰", finished: "比賽總結"
 };
 
 function getCommanderEncouragement(state) {
@@ -413,7 +413,9 @@ function getCommanderEncouragement(state) {
 function renderCommander(message = "") {
   const state = commanderState;
   const { phase, duel, records } = state;
-  document.getElementById("operationHeading").textContent = `統帥模式 · ${commanderTitles[phase]}`;
+  const title = phase === "finished" && state.settlements.some(item => item.phase === "honor")
+    ? "榮譽戰 · 處罰遊戲" : commanderTitles[phase];
+  document.getElementById("operationHeading").textContent = `統帥模式 · ${title}`;
   renderCommanderStage(state);
   const controls = element("div", undefined, "campaign-reward__controls");
   const enteredSecondBattle = ["second-setup", "second", "playoff-setup", "playoff", "honor-setup", "honor"].includes(phase) ||
