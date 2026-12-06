@@ -16,3 +16,9 @@ test('honor settlement keeps the same cast order and existing stage', () => {
  assert.throws(() => ctx.renderCommanderStage(state), /cast checked/);
  assert.equal(builds, 1);
 });
+test('first battle settlement stays ahead of newly added international cast', () => {
+ const state = { phase:'second-setup', duel:null, teammates:['a','b'], allies:['player','a','b'], rivals:['x','y'], international:['i','j'], settlements:[{phase:'first-reward',id:'x',revealed:true}], records:[] };
+ const ctx = vm.createContext({ commanderStagePhase:'first-penalty', commanderStageKey:'a|b|x|y', commanderStage:undefined, operationList:{before(){}}, getCommanderPerson:(s,id)=>({id}), renderStage:({cast})=>{assert.deepEqual(Array.from(cast,p=>p.id),['a','b','x','i','j']);return {nextElementSibling:null,querySelector(){throw Error('cast checked');}};} });
+ vm.runInContext(source.slice(source.indexOf('function isCommanderHonorStage('),source.indexOf('function getCommanderSummaryLines(')),ctx);
+ assert.throws(()=>ctx.renderCommanderStage(state),/cast checked/);
+});

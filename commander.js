@@ -741,10 +741,14 @@ function renderCommanderStage(state) {
   const honor = isCommanderHonorStage(state);
   const allies = phase === "second-setup" || honor ? state.teammates : state.allies.filter(id => id !== "player");
   const rivals = phase === "second-setup" ? state.international : honor ? [] : state.rivals;
-  const settledCast = state.settlements.filter(({ phase: settledPhase }) =>
-    settledPhase !== "first-reward" || ["first", "first-order", "first-team", "first-reward", "first-penalty"].includes(phase));
-  const cast = [...new Set([...allies, ...rivals, ...settledCast.map(({ id }) => id)])]
-    .map(id => getCommanderPerson(state, id));
+  const carriedSettlements = state.settlements.map(({ id }) => id).filter(id => !rivals.includes(id));
+  const ids = [...new Set([...allies, ...carriedSettlements, ...rivals])];
+  // Keep settled portraits in the existing lineup when the next battle adds a cast.
+  const previousIds = commanderStageKey?.split("|") ?? [];
+  const orderedIds = state.settlements.length
+    ? [...previousIds.filter(id => ids.includes(id)), ...ids.filter(id => !previousIds.includes(id))]
+    : ids;
+  const cast = orderedIds.map(id => getCommanderPerson(state, id));
   const key = cast.map(person => person.id).join("|");
   if (commanderStageKey !== key) {
     commanderStageKey = key;
