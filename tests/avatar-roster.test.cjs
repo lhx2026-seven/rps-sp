@@ -66,7 +66,7 @@ test('French hidden character wears the pictured coat, top, skirt and tights', (
 });
 
 
-test('avatar 14 adds Hong Kong and Canada without changing other origin pools', () => {
+test('avatar 04 adds Hong Kong and Canada without changing other origin pools', () => {
  const origins = vm.createContext({});
  vm.runInContext(
   campaign.slice(campaign.indexOf('const avatar33Origins ='), campaign.indexOf('const campaignAssetVersion =')) +
@@ -74,9 +74,16 @@ test('avatar 14 adds Hong Kong and Canada without changing other origin pools', 
   campaign.slice(campaign.indexOf('function isAvatar33('), campaign.indexOf('function createCampaignLevels(')), origins);
  for (const [roll, expected] of [[0, '台北'], [100.25 / 101, '香港'], [100.75 / 101, '加拿大']]) {
   vm.runInContext(`Math.random = () => ${roll}`, origins);
-  assert.equal(origins.drawCampaignOrigin(avatar(14)), expected);
+  assert.equal(origins.drawCampaignOrigin(avatar(4)), expected);
  }
  vm.runInContext('Math.random = () => 0.99999', origins);
  assert.equal(origins.drawCampaignOrigin(avatar(12)), '美國');
+ assert.equal(origins.drawCampaignOrigin(avatar(14)), '美國');
  assert.equal(origins.drawCampaignOrigin(avatar(33)), '巴西');
+});
+
+
+test('04 and 14 initial clothing follows the exchanged characters', () => {
+ assert.deepEqual(Array.from(ctx.getInitialEquipmentForAvatar(avatar(4))), ['上衣', '裙子', '胸罩', '內褲']);
+ assert.deepEqual(Array.from(ctx.getInitialEquipmentForAvatar(avatar(14))), ['外套', '上衣', '裙子', '胸罩', '內褲']);
 });
