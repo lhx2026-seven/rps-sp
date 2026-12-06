@@ -311,8 +311,11 @@ function drawCampaignOrigin(avatar) {
   if (isAvatar33(avatar)) {
     return avatar33Origins[Math.floor(Math.random() * avatar33Origins.length)];
   }
-  let roll = Math.random() * 100;
-  for (const [origin, weight] of campaignOriginWeights) {
+  const weights = avatar === "assets/profile/avatar-14.webp"
+    ? new Map([...campaignOriginWeights, ["香港", 0.5], ["加拿大", 0.5]])
+    : campaignOriginWeights;
+  let roll = Math.random() * [...weights.values()].reduce((sum, weight) => sum + weight, 0);
+  for (const [origin, weight] of weights) {
     if (roll < weight) return origin;
     roll -= weight;
   }
@@ -444,7 +447,8 @@ function validateCampaignState(state) {
           opponent.age < 18 || opponent.age > 120 || !Number.isFinite(opponent.winRate) ||
           opponent.winRate < 0 || opponent.winRate > 100 ||
           (opponent.origin !== undefined && (international || (!campaignOriginWeights.has(opponent.origin) &&
-            !(isAvatar33(opponent.avatar) && avatar33Origins.includes(opponent.origin)))))) {
+            !(isAvatar33(opponent.avatar) && avatar33Origins.includes(opponent.origin)) &&
+            !(opponent.avatar === "assets/profile/avatar-14.webp" && ["香港", "加拿大"].includes(opponent.origin)))))) {
         throw Error("Invalid campaign opponent");
       }
       used.add(opponent.avatar);

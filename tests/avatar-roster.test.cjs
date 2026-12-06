@@ -64,3 +64,19 @@ test('French hidden character wears the pictured coat, top, skirt and tights', (
  vm.runInContext(domination.slice(domination.indexOf('const dominationHiddenCast ='), domination.indexOf('function getDominationAvatars(')), identity);
  assert.equal(vm.runInContext('dominationHiddenCast.fr.name', identity), '貝納小姐');
 });
+
+
+test('avatar 14 adds Hong Kong and Canada without changing other origin pools', () => {
+ const origins = vm.createContext({});
+ vm.runInContext(
+  campaign.slice(campaign.indexOf('const avatar33Origins ='), campaign.indexOf('const campaignAssetVersion =')) +
+  campaign.slice(campaign.indexOf('const campaignOriginWeights ='), campaign.indexOf('const campaignInternationalResponses =')) +
+  campaign.slice(campaign.indexOf('function isAvatar33('), campaign.indexOf('function createCampaignLevels(')), origins);
+ for (const [roll, expected] of [[0, '台北'], [100.25 / 101, '香港'], [100.75 / 101, '加拿大']]) {
+  vm.runInContext(`Math.random = () => ${roll}`, origins);
+  assert.equal(origins.drawCampaignOrigin(avatar(14)), expected);
+ }
+ vm.runInContext('Math.random = () => 0.99999', origins);
+ assert.equal(origins.drawCampaignOrigin(avatar(12)), '美國');
+ assert.equal(origins.drawCampaignOrigin(avatar(33)), '巴西');
+});
