@@ -350,7 +350,8 @@ function refreshDominationStage(current) {
   dominationCast.forEach((participant, index) => {
     const { opponent } = participant;
     const figure = dominationTrack.children[index];
-    figure.hidden = opponent.quit && !finished;
+    figure.hidden = false;
+    figure.style.order = opponent.quit ? "1" : "0";
     figure.toggleAttribute("data-quit", opponent.quit);
     const active = opponent === current;
     figure.setAttribute("aria-current", String(active));
@@ -360,7 +361,7 @@ function refreshDominationStage(current) {
     const stripped = isDominationStripped(opponent, current);
     const details = [`${wins} 勝 ${losses} 敗`];
     if (stripped) details.push("脫光全裸");
-    if (opponent.quit) details.push("已退場");
+    if (opponent.quit) details.push("休");
     const reply = getDominationReply(participant, current);
     const canQuit = !finished && !current && stripped && losses < dominationRounds && !opponent.quit;
     const canPenalize = finished && losses === dominationRounds;
