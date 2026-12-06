@@ -216,6 +216,20 @@ function getDominationReply(participant, current) {
   return { text: campaignStageReplies[situation]?.[choices[situation]] };
 }
 
+function getDominationRoundResults(roster) {
+  const lines = [];
+  for (let round = 1; round <= dominationRounds; round++) {
+    const played = roster.filter(person => person.hands.length >= round);
+    if (!played.length || roster.some(person => !person.quit && person.hands.length < round)) break;
+    const winners = played.filter(person => getDominationResult(person.hands[round - 1]) === "win");
+    const stripped = winners.filter(person => person.hands.slice(0, round)
+      .filter(hand => getDominationResult(hand) === "win").length === 3).map(person => person.name);
+    const ending = stripped.length ? `（${stripped.join("、")}全裸）` : "";
+    lines.push(`第${campaignSummaryNumber(round)}輪，${winners.length}勝${played.length - winners.length}敗${ending}`);
+  }
+  return lines;
+}
+
 function renderDomination(message = "") {
   const { phase, round, local, international } = dominationState;
   const current = getDominationOpponent();
@@ -246,9 +260,6 @@ function renderDomination(message = "") {
     controls.appendChild(throws);
   } else if (!finished) {
     const roster = dominationState[phase];
-    const hands = roster.flatMap(opponent => opponent.hands.slice(round - 1, round));
-    const wins = hands.filter(hand => getDominationResult(hand) === "win").length;
-    controls.appendChild(element("p", `第${round}輪結束，本輪${wins}勝${hands.length - wins}敗。`));
     const hasNextRound = round < dominationRounds && roster.some(opponent => !opponent.quit);
     const next = element("button", hasNextRound ? "下一輪" :
       phase === "local" && canUnlockDomination(local) ? "進入國際制霸" : "比賽總結");
@@ -258,6 +269,14 @@ function renderDomination(message = "") {
   } else {
     renderDominationResults(controls, local, international);
   }
+  const history = element("div", undefined, "domination-round-results");
+  for (const [label, roster] of [["制霸模式", local], ["國際制霸", international]]) {
+    const lines = getDominationRoundResults(roster);
+    if (!lines.length) continue;
+    if (international.length) history.appendChild(element("h3", label));
+    for (const line of lines) history.appendChild(element("p", line));
+  }
+  controls.prepend(history);
   if (message) renderScenarioHandResults(message);
   operationList.replaceChildren(controls);
 }
