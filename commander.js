@@ -742,10 +742,12 @@ function renderCommanderStage(state) {
   const allies = phase === "second-setup" || honor ? state.teammates : state.allies.filter(id => id !== "player");
   const rivals = phase === "second-setup" ? state.international : honor ? [] : state.rivals;
   const carriedSettlements = state.settlements.map(({ id }) => id).filter(id => !rivals.includes(id));
-  const ids = [...new Set([...allies, ...carriedSettlements, ...rivals])];
-  // Keep settled portraits in the existing lineup when the next battle adds a cast.
+  const eliminatedRivals = [...(state.opponents ?? []), ...(state.international ?? [])]
+    .filter(id => getCommanderPerson(state, id).equipment?.length === 0);
+  const ids = [...new Set([...allies, ...carriedSettlements, ...eliminatedRivals, ...rivals])];
+  // Keep eliminated and settled portraits in place as later battles change the cast.
   const previousIds = commanderStageKey?.split("|") ?? [];
-  const orderedIds = state.settlements.length
+  const orderedIds = state.settlements.length || eliminatedRivals.length
     ? [...previousIds.filter(id => ids.includes(id)), ...ids.filter(id => !previousIds.includes(id))]
     : ids;
   const cast = orderedIds.map(id => getCommanderPerson(state, id));
@@ -768,6 +770,7 @@ function renderCommanderStage(state) {
   let focus;
   for (const [index, figure] of Array.from(track.children).entries()) {
     const person = cast[index];
+    figure.toggleAttribute("data-eliminated", person.equipment.length === 0);
     const computerDuel = duel && duel.left !== "player";
     const active = person.id === duel?.left || (!computerDuel && person.id === duel?.right);
     const actions = figure.querySelector(".participant-stage__actions");

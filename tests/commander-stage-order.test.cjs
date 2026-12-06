@@ -22,3 +22,10 @@ test('first battle settlement stays ahead of newly added international cast', ()
  vm.runInContext(source.slice(source.indexOf('function isCommanderHonorStage('),source.indexOf('function getCommanderSummaryLines(')),ctx);
  assert.throws(()=>ctx.renderCommanderStage(state),/cast checked/);
 });
+test('honor stage retains eliminated opponents from both battles in existing order', () => {
+ const state = { phase:'honor-setup', duel:null, teammates:['a','b','c'], allies:['player','a','c'], opponents:['x'], international:['i','j'], rivals:['i','j'], settlements:[], records:[] };
+ const people = new Map(['a','b','c','x','i','j'].map(id=>[id,{id,equipment:['x','i'].includes(id)?[]:['top']}]));
+ const ctx = vm.createContext({commanderStagePhase:'second',commanderStageKey:'a|c|x|i|j',commanderStage:undefined,operationList:{before(){}},getCommanderPerson:(s,id)=>people.get(id),renderStage:({cast})=>{assert.deepEqual(Array.from(cast,p=>p.id),['a','c','x','i','b']);return {nextElementSibling:null,querySelector(){throw Error('cast checked');}};}});
+ vm.runInContext(source.slice(source.indexOf('function isCommanderHonorStage('),source.indexOf('function getCommanderSummaryLines(')),ctx);
+ assert.throws(()=>ctx.renderCommanderStage(state),/cast checked/);
+});

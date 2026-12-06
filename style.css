@@ -702,3 +702,5 @@ body.scenario-game {
 .commander-rankings table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .commander-rankings th, .commander-rankings td { padding: 8px 6px; text-align: center; border-bottom: 1px solid var(--border, #ddd); overflow-wrap: anywhere; }
 .commander-rankings th:nth-child(2), .commander-rankings td:nth-child(2) { text-align: left; }
+
+.commander-game .participant-stage__person[data-eliminated] { background: #e5e7eb; border-radius: 8px; }
