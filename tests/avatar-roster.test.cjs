@@ -94,3 +94,8 @@ test('54 sleeveless dress and 58 patchwork dress are single garments', () => {
   assert.deepEqual(Array.from(ctx.getInitialEquipmentForAvatar(avatar(id))), ['洋裝', '胸罩', '內褲']);
  }
 });
+
+
+test('Indian hidden character starts with a jacket', () => {
+ assert.deepEqual(Array.from(ctx.getInitialEquipmentForAvatar('assets/hidden/profile/avatar-in.webp')), ['外套', '上衣', '裙子', '胸罩', '內褲']);
+});
