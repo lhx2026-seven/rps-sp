@@ -38,7 +38,7 @@ function getDominationAvatars(group) {
   const regular = DEFAULT_PARTICIPANT_AVATARS.filter(avatar =>
     Boolean(getInternationalParticipantIdentity(avatar)) === (group === "international"));
   return group === "local" ? regular : regular.concat(
-    Object.keys(dominationHiddenCast).map(code => `assets/hidden/profile/avatar-${code}.webp`)
+    Object.keys(dominationHiddenCast).map(code => `assets/avatar/hidden/profile/avatar-${code}.webp`)
   );
 }
 
@@ -64,13 +64,13 @@ function createDominationRoster(group) {
 }
 
 function getDominationHiddenIdentity(avatar) {
-  const code = avatar.match(/^assets\/hidden\/profile\/avatar-([a-z]{2})\.webp$/)?.[1];
+  const code = avatar.match(/^assets\/avatar\/hidden\/profile\/avatar-([a-z]{2})\.webp$/)?.[1];
   return dominationHiddenCast[code];
 }
 
 function createDominationAge(avatar) {
   // Hidden opponents use the standard international age range.
-  return createRandomParticipantAge(getDominationHiddenIdentity(avatar) ? "assets/profile/avatar-jp.webp" : avatar);
+  return createRandomParticipantAge(getDominationHiddenIdentity(avatar) ? "assets/avatar/regular/profile/avatar-jp.webp" : avatar);
 }
 
 function startDomination() {

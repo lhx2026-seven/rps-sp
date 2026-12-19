@@ -228,7 +228,7 @@ function initScenarioMenu() {
     importInput.value = "";
     if (!file) return;
     try {
-      const state = JSON.parse(await file.text());
+      const state = JSON.parse(await file.text(), avatarSaveReviver);
       const scenario = Object.hasOwn(modes, state?.scenario) ? state.scenario : campaignScenario;
       modes[scenario].validate(state);
       selection.value = scenario;
@@ -304,14 +304,14 @@ function initScenarioMenu() {
 
 
 function isAvatar33(avatar) {
-  return avatar === "assets/profile/avatar-33.webp";
+  return avatar === "assets/avatar/regular/profile/avatar-33.webp";
 }
 
 function drawCampaignOrigin(avatar) {
   if (isAvatar33(avatar)) {
     return avatar33Origins[Math.floor(Math.random() * avatar33Origins.length)];
   }
-  const weights = avatar === "assets/profile/avatar-04.webp"
+  const weights = avatar === "assets/avatar/regular/profile/avatar-04.webp"
     ? new Map([...campaignOriginWeights, ["香港", 0.5], ["加拿大", 0.5]])
     : campaignOriginWeights;
   let roll = Math.random() * [...weights.values()].reduce((sum, weight) => sum + weight, 0);
@@ -448,7 +448,7 @@ function validateCampaignState(state) {
           opponent.winRate < 0 || opponent.winRate > 100 ||
           (opponent.origin !== undefined && (international || (!campaignOriginWeights.has(opponent.origin) &&
             !(isAvatar33(opponent.avatar) && avatar33Origins.includes(opponent.origin)) &&
-            !(opponent.avatar === "assets/profile/avatar-04.webp" && ["香港", "加拿大"].includes(opponent.origin)))))) {
+            !(opponent.avatar === "assets/avatar/regular/profile/avatar-04.webp" && ["香港", "加拿大"].includes(opponent.origin)))))) {
         throw Error("Invalid campaign opponent");
       }
       used.add(opponent.avatar);

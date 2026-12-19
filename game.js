@@ -3269,7 +3269,7 @@ function importGameData(event) {
 
   reader.onload = function (e) {
     try {
-      const data = JSON.parse(e.target.result);
+      const data = JSON.parse(e.target.result, avatarSaveReviver);
 
       if (
         !data.gameConfig ||
@@ -5194,16 +5194,16 @@ const PARTICIPANT_INITIAL_EQUIPMENT = Object.freeze({
 
 function getInitialEquipmentForAvatar(avatar) {
   const normalized = normalizeImportedAvatar(avatar);
-  if (normalized === "assets/hidden/profile/avatar-ru.webp") {
+  if (normalized === "assets/avatar/hidden/profile/avatar-ru.webp") {
     return ["洋裝", "胸罩", "內褲"];
   }
-  if (normalized === "assets/hidden/profile/avatar-fr.webp") {
+  if (normalized === "assets/avatar/hidden/profile/avatar-fr.webp") {
     return ["外套", "上衣", "裙子", "褲襪", "胸罩", "內褲"];
   }
-  if (normalized === "assets/hidden/profile/avatar-in.webp") {
+  if (normalized === "assets/avatar/hidden/profile/avatar-in.webp") {
     return ["外套", "上衣", "裙子", "胸罩", "內褲"];
   }
-  const match = /(?:^|\/)assets\/profile\/(avatar-(?:\d{2}|jp|kr|vn|us))\.webp$/.exec(normalized);
+  const match = /(?:^|\/)assets\/avatar\/regular\/profile\/(avatar-(?:\d{2}|jp|kr|vn|us))\.webp$/.exec(normalized);
   const equipment = match ? PARTICIPANT_INITIAL_EQUIPMENT[match[1]] : undefined;
   return [...(equipment || DEFAULT_EQUIPMENT)];
 }
@@ -5217,23 +5217,34 @@ const INTERNATIONAL_PARTICIPANT_IDENTITIES = Object.freeze({
 });
 
 function getInternationalParticipantIdentity(avatar) {
-  const match = /(?:^|\/)assets\/profile\/(avatar-(?:jp|kr|vn|us))\.webp$/.exec(avatar || "");
+  const match = /(?:^|\/)assets\/avatar\/regular\/profile\/(avatar-(?:jp|kr|vn|us))\.webp$/.exec(avatar || "");
   return match ? INTERNATIONAL_PARTICIPANT_IDENTITIES[match[1]] : undefined;
 }
 
 // AI-generated fictional adult portraits, bundled locally for reliable loading.
 const DEFAULT_PARTICIPANT_AVATARS = Object.freeze(
   Array.from({ length: 64 }, (_, index) =>
-    `assets/profile/avatar-${String(1 + Math.floor(index / 16) * 24 + index % 16).padStart(2, "0")}.webp`
+    `assets/avatar/regular/profile/avatar-${String(1 + Math.floor(index / 16) * 24 + index % 16).padStart(2, "0")}.webp`
   ).concat(Object.keys(INTERNATIONAL_PARTICIPANT_IDENTITIES).map(id =>
-    `assets/profile/${id}.webp`
+    `assets/avatar/regular/profile/${id}.webp`
   ))
 );
 
+function migrateLegacyAvatarPath(value) {
+  if (typeof value !== "string") return value;
+  return value
+    .replace(/^assets\/hidden\/(profile|fullbody)\//, "assets/avatar/hidden/$1/")
+    .replace(/^assets\/(profile|fullbody)\//, "assets/avatar/regular/$1/")
+    .replace(/^assets\/avatars\/(avatar-\d{2}\.webp)$/, "assets/avatar/regular/profile/$1");
+}
+
+function avatarSaveReviver(key, value) {
+  return migrateLegacyAvatarPath(value);
+}
+
 function normalizeImportedAvatar(avatar) {
   if (typeof avatar !== "string") return "";
-  const legacy = avatar.match(/(?:^|\/)assets\/avatars\/(avatar-\d{2}\.webp)$/);
-  return legacy ? `assets/profile/${legacy[1]}` : avatar;
+  return migrateLegacyAvatarPath(avatar);
 }
 
 function normalizeParticipantAge(value) {
@@ -5264,7 +5275,9 @@ function createRandomParticipantAvatars(count) {
   const internationalCount = DEFAULT_PARTICIPANT_AVATARS.filter(avatar =>
     getInternationalParticipantIdentity(avatar)
   ).length;
-  const pool = DEFAULT_PARTICIPANT_AVATARS.map(avatar => ({
+  const pool = DEFAULT_PARTICIPANT_AVATARS
+    .filter(avatar => avatar.startsWith("assets/avatar/regular/profile/"))
+    .map(avatar => ({
     avatar,
     weight: getInternationalParticipantIdentity(avatar) ? 1 / internationalCount : 1
   }));
@@ -6023,13 +6036,13 @@ initializeEquipmentControls();
 // Stage preferences travel with participant snapshots and exported game data.
 function getStageImage(participant) {
   if (participant.stageImage) return participant.stageImage;
-  const match = (participant.avatar || "").match(/(?:^|\/)assets\/profile\/(avatar-(?:\d{2}|jp|kr|vn|us))\.webp$/);
-  return match ? `assets/fullbody/${match[1]}.webp` : participant.avatar || "";
+  const match = (participant.avatar || "").match(/(?:^|\/)assets\/avatar\/regular\/profile\/(avatar-(?:\d{2}|jp|kr|vn|us))\.webp$/);
+  return match ? `assets/avatar/regular/fullbody/${match[1]}.webp` : participant.avatar || "";
 }
 
 function isOnStage(participant) {
   if (typeof participant.onStage === "boolean") return participant.onStage;
-  return /(?:^|\/)assets\/profile\/avatar-(?:\d{2}|jp|kr|vn|us)\.webp$/.test(participant.avatar || "");
+  return /(?:^|\/)assets\/avatar\/regular\/profile\/avatar-(?:\d{2}|jp|kr|vn|us)\.webp$/.test(participant.avatar || "");
 }
 
 function stageNoteCharacters(value) {

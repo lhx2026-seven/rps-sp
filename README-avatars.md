@@ -15,4 +15,4 @@ Numbered IDs are 01–16, 25–40, 49–64, and 73–88 (64 characters total); t
 
 ## 國際角色
 
-[外國角色頭身對照表（常態 4 位、hidden 4 位）](../foreign/README.md)
+[外國角色頭身對照表（常態 4 位、hidden 4 位）](README-foreign.md)

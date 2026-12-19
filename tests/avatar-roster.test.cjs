@@ -11,7 +11,7 @@ vm.runInContext(source.slice(source.indexOf('const EQUIPMENT_TYPES ='), source.i
 vm.runInContext(campaign.slice(campaign.indexOf('const campaignOpeningRepliesYounger ='), campaign.indexOf('const campaignOpeningRepliesOlder =')) + campaign.slice(campaign.indexOf('const campaignOpeningRepliesOlder ='), campaign.indexOf('\n];', campaign.indexOf('const campaignOpeningRepliesOlder =')) + 3), ctx);
 vm.runInContext(campaign.slice(campaign.indexOf('function getCampaignOpeningReplies('), campaign.indexOf('function sampleCampaignStageReplies(')), ctx);
 const ids = Array.from({length: 64}, (_, i) => 1 + Math.floor(i / 16) * 24 + i % 16);
-const avatar = id => `assets/profile/avatar-${String(id).padStart(2, '0')}.webp`;
+const avatar = id => `assets/avatar/regular/profile/avatar-${String(id).padStart(2, '0')}.webp`;
 test('numbered roster contains exactly the four new ranges with matching assets and equipment', () => {
  const roster = Array.from(vm.runInContext('DEFAULT_PARTICIPANT_AVATARS', ctx));
  assert.equal(roster.length, 68);
@@ -36,7 +36,7 @@ test('numbered roster contains exactly the four new ranges with matching assets 
 
 test('camisole avatar has no jacket and hidden Russian dress stays one garment', () => {
  assert.deepEqual(Array.from(ctx.getInitialEquipmentForAvatar(avatar(7))), ['上衣', '裙子', '胸罩', '內褲']);
- assert.deepEqual(Array.from(ctx.getInitialEquipmentForAvatar('assets/hidden/profile/avatar-ru.webp')), ['洋裝', '胸罩', '內褲']);
+ assert.deepEqual(Array.from(ctx.getInitialEquipmentForAvatar('assets/avatar/hidden/profile/avatar-ru.webp')), ['洋裝', '胸罩', '內褲']);
 });
 
 test('swapped avatars keep their character clothing and special origin together', () => {
@@ -58,7 +58,7 @@ test('swapped avatars keep their character clothing and special origin together'
 
 
 test('French hidden character wears the pictured coat, top, skirt and tights', () => {
- assert.deepEqual(Array.from(ctx.getInitialEquipmentForAvatar('assets/hidden/profile/avatar-fr.webp')), ['外套', '上衣', '裙子', '褲襪', '胸罩', '內褲']);
+ assert.deepEqual(Array.from(ctx.getInitialEquipmentForAvatar('assets/avatar/hidden/profile/avatar-fr.webp')), ['外套', '上衣', '裙子', '褲襪', '胸罩', '內褲']);
  const domination = fs.readFileSync(path.join(root, 'domination.js'), 'utf8');
  const identity = vm.createContext({});
  vm.runInContext(domination.slice(domination.indexOf('const dominationHiddenCast ='), domination.indexOf('function getDominationAvatars(')), identity);
@@ -97,5 +97,33 @@ test('54 sleeveless dress and 58 patchwork dress are single garments', () => {
 
 
 test('Indian hidden character starts with a jacket', () => {
- assert.deepEqual(Array.from(ctx.getInitialEquipmentForAvatar('assets/hidden/profile/avatar-in.webp')), ['外套', '上衣', '裙子', '胸罩', '內褲']);
+ assert.deepEqual(Array.from(ctx.getInitialEquipmentForAvatar('assets/avatar/hidden/profile/avatar-in.webp')), ['外套', '上衣', '裙子', '胸罩', '內褲']);
+});
+
+test('regular roster matches its directory and excludes hidden characters', () => {
+ const roster = Array.from(vm.runInContext('DEFAULT_PARTICIPANT_AVATARS', ctx));
+ const files = fs.readdirSync(path.join(root, 'assets/avatar/regular/profile'))
+  .filter(file => /^avatar-.*\.webp$/.test(file)).map(file => 'assets/avatar/regular/profile/' + file);
+ assert.deepEqual([...roster].sort(), files.sort());
+ const random = vm.createContext({});
+ vm.runInContext(source.slice(source.indexOf('const EQUIPMENT_TYPES ='), source.indexOf('const PARTICIPANT_SURNAMES =')), random);
+ for (let i = 0; i < 20; i++) {
+  const selected = Array.from(random.createRandomParticipantAvatars(68));
+  assert.equal(selected.length, 68);
+  assert.equal(new Set(selected).size, 68);
+  assert.ok(selected.every(avatar => avatar.startsWith('assets/avatar/regular/profile/')));
+ }
+});
+
+test('old ordinary and scenario saves migrate portrait and full-body paths', () => {
+ const old = {avatar: 'assets/profile/avatar-04.webp',
+  hidden: {avatar: 'assets/hidden/profile/avatar-in.webp', stageImage: 'assets/hidden/fullbody/avatar-in.webp'},
+  fullbody: 'assets/fullbody/avatar-04.webp', upload: 'data:image/png;base64,abc'};
+ const migrated = JSON.parse(JSON.stringify(old), ctx.avatarSaveReviver);
+ assert.equal(migrated.avatar, 'assets/avatar/regular/profile/avatar-04.webp');
+ assert.equal(migrated.hidden.avatar, 'assets/avatar/hidden/profile/avatar-in.webp');
+ assert.equal(migrated.hidden.stageImage, 'assets/avatar/hidden/fullbody/avatar-in.webp');
+ assert.equal(migrated.fullbody, 'assets/avatar/regular/fullbody/avatar-04.webp');
+ assert.equal(migrated.upload, old.upload);
+ assert.equal(ctx.normalizeImportedAvatar('assets/avatars/avatar-04.webp'), migrated.avatar);
 });
