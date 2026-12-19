@@ -5195,7 +5195,7 @@ const PARTICIPANT_INITIAL_EQUIPMENT = Object.freeze({
 const HIDDEN_DOMESTIC_PARTICIPANT_IDENTITIES = Object.freeze({
   "avatar-24": Object.freeze({ minAge: 18, maxAge: 24, cupSize: "C" }),
   "avatar-48": Object.freeze({ minAge: 25, maxAge: 31, cupSize: "B" }),
-  "avatar-72": Object.freeze({ minAge: 32, maxAge: 38, cupSize: "E" }),
+  "avatar-72": Object.freeze({ minAge: 32, maxAge: 38, cupSize: "D" }),
   "avatar-96": Object.freeze({ minAge: 39, maxAge: 45, cupSize: "C" })
 });
 

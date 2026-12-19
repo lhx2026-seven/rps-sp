@@ -132,7 +132,7 @@ test('hidden bikini characters keep age bands, metadata and exclusion from ordin
  const hidden = vm.createContext({});
  vm.runInContext(source.slice(source.indexOf('const EQUIPMENT_TYPES ='), source.indexOf('const PARTICIPANT_SURNAMES =')), hidden);
  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'assets/avatar/hidden/manifest.json'), 'utf8'));
- for (const [id, minAge, cup] of [[24, 18, 'C'], [48, 25, 'B'], [72, 32, 'E'], [96, 39, 'C']]) {
+ for (const [id, minAge, cup] of [[24, 18, 'C'], [48, 25, 'B'], [72, 32, 'D'], [96, 39, 'C']]) {
   const image = `assets/avatar/hidden/profile/avatar-${id}.webp`;
   const entry = manifest.characters.find(character => character.id === `avatar-${id}`);
   assert.equal(entry.minAge, minAge);
