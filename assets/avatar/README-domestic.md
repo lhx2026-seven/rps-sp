@@ -1,13 +1,13 @@
 # Domestic 人物頭身對照表
 
-- 共 64 位，皆屬 regular；一般版每位抽選權重為 1。
+- 共 68 位：regular 64 位、hidden 4 位；一般版僅抽 regular，每位抽選權重為 1。
 
 | 編號範圍 | 人數 | 遊戲新建年齡 |
 |---|---|---|
-| 01～16 | 16 | 18～24 |
-| 25～40 | 16 | 25～31 |
-| 49～64 | 16 | 32～38 |
-| 73～88 | 16 | 39～45 |
+| 01～16、24 | 17 | 18～24 |
+| 25～40、48 | 17 | 25～31 |
+| 49～64、72 | 17 | 32～38 |
+| 73～88、96 | 17 | 39～45 |
 
 ## 配置（01～16、25～40、49～64、73～88，共 64 人）
 
@@ -24,6 +24,10 @@
 - 01～16、25～40 中短版露腰上衣：10 人（31.25%），編號 01、03、05、07、09、11、12、15、34、38。
 - 髮長：及肩或更長 48 人（含綁髮或盤髮）；未及肩 16 人（02、04、12、16、26、28、36、40、52、61、64、73、74、76、81、88）。
 - 染髮：32 人（01、04、05、07、10、11、12、15、28、29、30、31、32、33、36、37、39、49、51、52、54、57、61、63、76、77、78、79、80、82、83、84）；未染髮 32 人。
+
+## 比基尼配置（24、48、72、96，共 4 人）
+
+- 比基尼：4 位；赤足：4 位。
 
 ## 逐張對照
 
@@ -45,6 +49,7 @@
 | avatar-14 | <img src="regular/profile/avatar-14.webp" alt="頭像" width="240" height="240"> | [查看全身照](regular/fullbody/avatar-14.webp) | 襯衫、針織背心、短裙、有跟鞋 |
 | avatar-15 | <img src="regular/profile/avatar-15.webp" alt="頭像" width="240" height="240"> | [查看全身照](regular/fullbody/avatar-15.webp) | 低領短版短袖上衣、短裙、有跟鞋 |
 | avatar-16 | <img src="regular/profile/avatar-16.webp" alt="頭像" width="240" height="240"> | [查看全身照](regular/fullbody/avatar-16.webp) | 針織外套、牛仔長褲、有跟鞋 |
+| avatar-24 | <img src="hidden/profile/avatar-24.webp" alt="頭像" width="240" height="240"> | [查看全身照](hidden/fullbody/avatar-24.webp) | 比基尼、赤足 |
 | avatar-25 | <img src="regular/profile/avatar-25.webp" alt="頭像" width="240" height="240"> | [查看全身照](regular/fullbody/avatar-25.webp) | 長袖上衣、短裙、有跟鞋 |
 | avatar-26 | <img src="regular/profile/avatar-26.webp" alt="頭像" width="240" height="240"> | [查看全身照](regular/fullbody/avatar-26.webp) | 西裝外套、襯衫、短裙、褲襪、有跟鞋 |
 | avatar-27 | <img src="regular/profile/avatar-27.webp" alt="頭像" width="240" height="240"> | [查看全身照](regular/fullbody/avatar-27.webp) | 針織上衣、長裙、有跟鞋 |
@@ -61,6 +66,7 @@
 | avatar-38 | <img src="regular/profile/avatar-38.webp" alt="頭像" width="240" height="240"> | [查看全身照](regular/fullbody/avatar-38.webp) | 短版襯衫、短裙、有跟鞋 |
 | avatar-39 | <img src="regular/profile/avatar-39.webp" alt="頭像" width="240" height="240"> | [查看全身照](regular/fullbody/avatar-39.webp) | 蝴蝶結襯衫、短裙、褲襪、低粗跟長靴 |
 | avatar-40 | <img src="regular/profile/avatar-40.webp" alt="頭像" width="240" height="240"> | [查看全身照](regular/fullbody/avatar-40.webp) | 西裝外套、T恤、牛仔長褲、有跟鞋 |
+| avatar-48 | <img src="hidden/profile/avatar-48.webp" alt="頭像" width="240" height="240"> | [查看全身照](hidden/fullbody/avatar-48.webp) | 比基尼、赤足 |
 | avatar-49 | <img src="regular/profile/avatar-49.webp" alt="頭像" width="240" height="240"> | [查看全身照](regular/fullbody/avatar-49.webp) | 連身裙、有跟鞋 |
 | avatar-50 | <img src="regular/profile/avatar-50.webp" alt="頭像" width="240" height="240"> | [查看全身照](regular/fullbody/avatar-50.webp) | 西裝外套、襯衫、短裙、細跟包鞋 |
 | avatar-51 | <img src="regular/profile/avatar-51.webp" alt="頭像" width="240" height="240"> | [查看全身照](regular/fullbody/avatar-51.webp) | 皮外套、上衣、長裙、有跟鞋 |
@@ -77,6 +83,7 @@
 | avatar-62 | <img src="regular/profile/avatar-62.webp" alt="頭像" width="240" height="240"> | [查看全身照](regular/fullbody/avatar-62.webp) | 單側細肩帶荷葉上衣、短裙、粗跟鞋 |
 | avatar-63 | <img src="regular/profile/avatar-63.webp" alt="頭像" width="240" height="240"> | [查看全身照](regular/fullbody/avatar-63.webp) | 長版大衣、上衣、短裙、有跟鞋 |
 | avatar-64 | <img src="regular/profile/avatar-64.webp" alt="頭像" width="240" height="240"> | [查看全身照](regular/fullbody/avatar-64.webp) | 西裝外套、上衣、牛仔長褲、低粗跟長靴 |
+| avatar-72 | <img src="hidden/profile/avatar-72.webp" alt="頭像" width="240" height="240"> | [查看全身照](hidden/fullbody/avatar-72.webp) | 比基尼、赤足 |
 | avatar-73 | <img src="regular/profile/avatar-73.webp" alt="頭像" width="240" height="240"> | [查看全身照](regular/fullbody/avatar-73.webp) | 西裝外套、上衣、短裙、有跟鞋 |
 | avatar-74 | <img src="regular/profile/avatar-74.webp" alt="頭像" width="240" height="240"> | [查看全身照](regular/fullbody/avatar-74.webp) | 無袖上衣、短裙、短跟靴 |
 | avatar-75 | <img src="regular/profile/avatar-75.webp" alt="頭像" width="240" height="240"> | [查看全身照](regular/fullbody/avatar-75.webp) | 連身旗袍、高跟鞋 |
@@ -93,3 +100,4 @@
 | avatar-86 | <img src="regular/profile/avatar-86.webp" alt="頭像" width="240" height="240"> | [查看全身照](regular/fullbody/avatar-86.webp) | 垂領上衣、短裙、有跟鞋 |
 | avatar-87 | <img src="regular/profile/avatar-87.webp" alt="頭像" width="240" height="240"> | [查看全身照](regular/fullbody/avatar-87.webp) | 交襟長袖襯衫、長裙、有跟鞋 |
 | avatar-88 | <img src="regular/profile/avatar-88.webp" alt="頭像" width="240" height="240"> | [查看全身照](regular/fullbody/avatar-88.webp) | 長版大衣、針織上衣、牛仔長褲、有跟鞋 |
+| avatar-96 | <img src="hidden/profile/avatar-96.webp" alt="頭像" width="240" height="240"> | [查看全身照](hidden/fullbody/avatar-96.webp) | 比基尼、赤足 |

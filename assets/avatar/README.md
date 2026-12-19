@@ -2,10 +2,10 @@
 
 | 對照表 | 人數 | regular | hidden |
 |---|---:|---:|---:|
-| [domestic](README-domestic.md) | 64 | 64 | 0 |
+| [domestic](README-domestic.md) | 68 | 64 | 4 |
 | [international](README-international.md) | 8 | 4 | 4 |
 | [super](README-super.md) | 4 | 0 | 4 |
-| 合計 | 76 | 68 | 8 |
+| 合計 | 80 | 68 | 12 |
 
 - 一般版只從 regular 抽選：domestic 每位權重 1，international 每位權重 1/4。
 

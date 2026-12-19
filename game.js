@@ -5192,8 +5192,23 @@ const PARTICIPANT_INITIAL_EQUIPMENT = Object.freeze({
   "avatar-us": Object.freeze(["洋裝", "胸罩", "內褲"])
 });
 
+const HIDDEN_DOMESTIC_PARTICIPANT_IDENTITIES = Object.freeze({
+  "avatar-24": Object.freeze({ minAge: 18, maxAge: 24, cupSize: "C" }),
+  "avatar-48": Object.freeze({ minAge: 25, maxAge: 31, cupSize: "B" }),
+  "avatar-72": Object.freeze({ minAge: 32, maxAge: 38, cupSize: "E" }),
+  "avatar-96": Object.freeze({ minAge: 39, maxAge: 45, cupSize: "C" })
+});
+
+function getHiddenDomesticParticipantIdentity(avatar) {
+  const match = /^assets\/avatar\/hidden\/profile\/(avatar-(?:24|48|72|96))\.webp$/.exec(avatar || "");
+  return match ? HIDDEN_DOMESTIC_PARTICIPANT_IDENTITIES[match[1]] : undefined;
+}
+
 function getInitialEquipmentForAvatar(avatar) {
   const normalized = normalizeImportedAvatar(avatar);
+  if (getHiddenDomesticParticipantIdentity(normalized)) {
+    return ["胸罩", "內褲"];
+  }
   if (normalized === "assets/avatar/hidden/profile/avatar-ru.webp") {
     return ["洋裝", "胸罩", "內褲"];
   }
@@ -5259,7 +5274,7 @@ function getParticipantDisplayName(participant) {
 }
 
 function createRandomParticipantAge(avatar) {
-  const identity = getInternationalParticipantIdentity(avatar);
+  const identity = getHiddenDomesticParticipantIdentity(normalizeImportedAvatar(avatar)) || getInternationalParticipantIdentity(avatar);
   if (identity) {
     return identity.minAge + Math.floor(Math.random() * (identity.maxAge - identity.minAge + 1));
   }

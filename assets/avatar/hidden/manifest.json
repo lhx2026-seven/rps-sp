@@ -73,6 +73,62 @@
       "appearanceReference": "YouTuber 眼肉芽",
       "outfit": "象牙白西裝外套、粉色上衣、膝上窄裙、裸色高跟鞋；主播造型",
       "appearanceNotes": "AI 生成的成年女性角色；外貌參考指定公眾人物，頭像與全身照保持人物及服裝一致。"
+    },
+    {
+      "id": "avatar-24",
+      "nationality": "台灣人",
+      "profile": "profile/avatar-24.webp",
+      "fullbody": "fullbody/avatar-24.webp",
+      "minAge": 18,
+      "maxAge": 24,
+      "cupSize": "C",
+      "outfit": "比基尼、赤足",
+      "initialEquipment": [
+        "胸罩",
+        "內褲"
+      ]
+    },
+    {
+      "id": "avatar-48",
+      "nationality": "台灣人",
+      "profile": "profile/avatar-48.webp",
+      "fullbody": "fullbody/avatar-48.webp",
+      "minAge": 25,
+      "maxAge": 31,
+      "cupSize": "B",
+      "outfit": "比基尼、赤足",
+      "initialEquipment": [
+        "胸罩",
+        "內褲"
+      ]
+    },
+    {
+      "id": "avatar-72",
+      "nationality": "台灣人",
+      "profile": "profile/avatar-72.webp",
+      "fullbody": "fullbody/avatar-72.webp",
+      "minAge": 32,
+      "maxAge": 38,
+      "cupSize": "E",
+      "outfit": "比基尼、赤足",
+      "initialEquipment": [
+        "胸罩",
+        "內褲"
+      ]
+    },
+    {
+      "id": "avatar-96",
+      "nationality": "台灣人",
+      "profile": "profile/avatar-96.webp",
+      "fullbody": "fullbody/avatar-96.webp",
+      "minAge": 39,
+      "maxAge": 45,
+      "cupSize": "C",
+      "outfit": "比基尼、赤足",
+      "initialEquipment": [
+        "胸罩",
+        "內褲"
+      ]
     }
   ]
 }

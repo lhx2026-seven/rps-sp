@@ -127,3 +127,26 @@ test('old ordinary and scenario saves migrate portrait and full-body paths', () 
  assert.equal(migrated.upload, old.upload);
  assert.equal(ctx.normalizeImportedAvatar('assets/avatars/avatar-04.webp'), migrated.avatar);
 });
+
+test('hidden bikini characters keep age bands, metadata and exclusion from ordinary draws', () => {
+ const hidden = vm.createContext({});
+ vm.runInContext(source.slice(source.indexOf('const EQUIPMENT_TYPES ='), source.indexOf('const PARTICIPANT_SURNAMES =')), hidden);
+ const manifest = JSON.parse(fs.readFileSync(path.join(root, 'assets/avatar/hidden/manifest.json'), 'utf8'));
+ for (const [id, minAge, cup] of [[24, 18, 'C'], [48, 25, 'B'], [72, 32, 'E'], [96, 39, 'C']]) {
+  const image = `assets/avatar/hidden/profile/avatar-${id}.webp`;
+  const entry = manifest.characters.find(character => character.id === `avatar-${id}`);
+  assert.equal(entry.minAge, minAge);
+  assert.equal(entry.maxAge, minAge + 6);
+  assert.equal(entry.cupSize, cup);
+  assert.ok(fs.existsSync(path.join(root, image)));
+  assert.ok(fs.existsSync(path.join(root, image.replace('/profile/', '/fullbody/'))));
+  assert.deepEqual(Array.from(hidden.getInitialEquipmentForAvatar(image)), ['胸罩', '內褲']);
+  vm.runInContext('Math.random = () => 0', hidden);
+  assert.equal(hidden.createRandomParticipantAge(image), minAge);
+  vm.runInContext('Math.random = () => 0.999999', hidden);
+  assert.equal(hidden.createRandomParticipantAge(image), minAge + 6);
+ }
+ const pool = Array.from(hidden.createRandomParticipantAvatars(100));
+ assert.equal(pool.length, 68);
+ assert.ok(pool.every(image => image.startsWith('assets/avatar/regular/profile/')));
+});
