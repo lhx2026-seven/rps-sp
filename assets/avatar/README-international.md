@@ -4,13 +4,13 @@
 - 一般模式抽選：常態每位權重 1/4，hidden 為 0；64 位編號角色每位權重 1。
 - 第一抽：任一常態外國角色合計 1/65（約 1.54%），指定一位 1/260（約 0.38%）。
 
-| 類別 | 編號 | 國家 | 姓名 | 頭像 | 全身照 |
-|---|---|---|---|---|---|
-| regular | avatar-jp | 日本 | 佐藤小姐 | ![avatar-jp 頭像](regular/profile/avatar-jp.webp) | ![avatar-jp 全身照](regular/fullbody/avatar-jp.webp) |
-| regular | avatar-kr | 韓國 | 金小姐 | ![avatar-kr 頭像](regular/profile/avatar-kr.webp) | ![avatar-kr 全身照](regular/fullbody/avatar-kr.webp) |
-| regular | avatar-vn | 越南 | 阮小姐 | ![avatar-vn 頭像](regular/profile/avatar-vn.webp) | ![avatar-vn 全身照](regular/fullbody/avatar-vn.webp) |
-| regular | avatar-us | 美國 | 史密斯小姐 | ![avatar-us 頭像](regular/profile/avatar-us.webp) | ![avatar-us 全身照](regular/fullbody/avatar-us.webp) |
-| hidden | avatar-mx | 墨西哥 | 賈西亞小姐 | ![avatar-mx 頭像](hidden/profile/avatar-mx.webp) | ![avatar-mx 全身照](hidden/fullbody/avatar-mx.webp) |
-| hidden | avatar-fr | 法國 | 貝納小姐 | ![avatar-fr 頭像](hidden/profile/avatar-fr.webp) | ![avatar-fr 全身照](hidden/fullbody/avatar-fr.webp) |
-| hidden | avatar-ru | 俄羅斯 | 斯密諾夫小姐 | ![avatar-ru 頭像](hidden/profile/avatar-ru.webp) | ![avatar-ru 全身照](hidden/fullbody/avatar-ru.webp) |
-| hidden | avatar-in | 印度 | 辛格小姐 | ![avatar-in 頭像](hidden/profile/avatar-in.webp) | ![avatar-in 全身照](hidden/fullbody/avatar-in.webp) |
+| 編號 | 國家 | 姓名 | 頭像 | 全身照 |
+|---|---|---|---|---|
+| avatar-jp | 日本 | 佐藤小姐 | <img src="regular/profile/avatar-jp.webp" alt="avatar-jp 頭像" width="240" height="240"> | [查看全身照](regular/fullbody/avatar-jp.webp) |
+| avatar-kr | 韓國 | 金小姐 | <img src="regular/profile/avatar-kr.webp" alt="avatar-kr 頭像" width="240" height="240"> | [查看全身照](regular/fullbody/avatar-kr.webp) |
+| avatar-vn | 越南 | 阮小姐 | <img src="regular/profile/avatar-vn.webp" alt="avatar-vn 頭像" width="240" height="240"> | [查看全身照](regular/fullbody/avatar-vn.webp) |
+| avatar-us | 美國 | 史密斯小姐 | <img src="regular/profile/avatar-us.webp" alt="avatar-us 頭像" width="240" height="240"> | [查看全身照](regular/fullbody/avatar-us.webp) |
+| avatar-mx | 墨西哥 | 賈西亞小姐 | <img src="hidden/profile/avatar-mx.webp" alt="avatar-mx 頭像" width="240" height="240"> | [查看全身照](hidden/fullbody/avatar-mx.webp) |
+| avatar-fr | 法國 | 貝納小姐 | <img src="hidden/profile/avatar-fr.webp" alt="avatar-fr 頭像" width="240" height="240"> | [查看全身照](hidden/fullbody/avatar-fr.webp) |
+| avatar-ru | 俄羅斯 | 斯密諾夫小姐 | <img src="hidden/profile/avatar-ru.webp" alt="avatar-ru 頭像" width="240" height="240"> | [查看全身照](hidden/fullbody/avatar-ru.webp) |
+| avatar-in | 印度 | 辛格小姐 | <img src="hidden/profile/avatar-in.webp" alt="avatar-in 頭像" width="240" height="240"> | [查看全身照](hidden/fullbody/avatar-in.webp) |
