@@ -82,7 +82,7 @@
       "minAge": 18,
       "maxAge": 24,
       "cupSize": "C",
-      "outfit": "比基尼、赤足",
+      "outfit": "白色比基尼、單側胸前蝴蝶結裝飾、赤足",
       "initialEquipment": [
         "胸罩",
         "內褲"
@@ -96,7 +96,7 @@
       "minAge": 25,
       "maxAge": 31,
       "cupSize": "B",
-      "outfit": "比基尼、赤足",
+      "outfit": "磚紅色比基尼、腳踝編織環、赤足",
       "initialEquipment": [
         "胸罩",
         "內褲"
@@ -110,7 +110,7 @@
       "minAge": 32,
       "maxAge": 38,
       "cupSize": "D",
-      "outfit": "比基尼、赤足",
+      "outfit": "黑白斑點比基尼、赤足",
       "initialEquipment": [
         "胸罩",
         "內褲"
@@ -124,7 +124,7 @@
       "minAge": 39,
       "maxAge": 45,
       "cupSize": "C",
-      "outfit": "比基尼、赤足",
+      "outfit": "黑色蕾絲比基尼、赤足",
       "initialEquipment": [
         "胸罩",
         "內褲"
