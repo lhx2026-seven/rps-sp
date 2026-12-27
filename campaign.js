@@ -312,7 +312,9 @@ function drawCampaignOrigin(avatar) {
     ? { domestic: ["台北", "台南"], overseas: ["美國", "澳洲", "巴西", "南非"] }
     : avatar === "assets/avatar/regular/profile/avatar-04.webp"
       ? { domestic: ["台北", "桃園", "台中", "台南", "高雄"], overseas: ["美國", "加拿大", "香港"] }
-      : null;
+      : avatar === "assets/avatar/regular/profile/avatar-10.webp"
+        ? { domestic: ["台北", "桃園", "台中", "台南", "高雄"], overseas: ["越南", "泰國", "菲律賓", "印尼"] }
+        : null;
   let weights = campaignOriginWeights;
   if (special) {
     const domestic = special.domestic.map(origin => [origin, campaignOriginWeights.get(origin)]);
@@ -453,7 +455,8 @@ function validateCampaignState(state) {
           opponent.winRate < 0 || opponent.winRate > 100 ||
           (opponent.origin !== undefined && (international || (!campaignOriginWeights.has(opponent.origin) &&
             !(isAvatar33(opponent.avatar) && avatar33Origins.includes(opponent.origin)) &&
-            !(opponent.avatar === "assets/avatar/regular/profile/avatar-04.webp" && ["香港", "加拿大"].includes(opponent.origin)))))) {
+            !(opponent.avatar === "assets/avatar/regular/profile/avatar-04.webp" && ["香港", "加拿大"].includes(opponent.origin)) &&
+            !(opponent.avatar === "assets/avatar/regular/profile/avatar-10.webp" && ["越南", "泰國", "菲律賓", "印尼"].includes(opponent.origin)))))) {
         throw Error("Invalid campaign opponent");
       }
       used.add(opponent.avatar);
