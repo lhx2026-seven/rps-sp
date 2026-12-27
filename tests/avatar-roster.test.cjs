@@ -184,3 +184,17 @@ test('avatar 10 retains selected domestic percentages and splits 29 percent acro
  }
  assert.deepEqual(counts, {'台北':1520, '桃園':320, '台中':300, '台南':300, '高雄':400, '越南':290, '泰國':290, '菲律賓':290, '印尼':290});
 });
+
+test('avatar 49 keeps five domestic percentages and splits remaining probability between Japan and Hong Kong', () => {
+ const origins = vm.createContext({});
+ vm.runInContext(
+  campaign.slice(campaign.indexOf('const campaignOriginWeights ='), campaign.indexOf('const campaignInternationalResponses =')) +
+  campaign.slice(campaign.indexOf('function isAvatar33('), campaign.indexOf('function createCampaignLevels(')), origins);
+ const counts = {};
+ for (let i = 0; i < 4000; i++) {
+  vm.runInContext('Math.random = () => ' + ((i + 0.5) / 4000), origins);
+  const origin = origins.drawCampaignOrigin(avatar(49));
+  counts[origin] = (counts[origin] || 0) + 1;
+ }
+ assert.deepEqual(counts, {'台北':1520, '桃園':320, '台中':300, '台南':300, '高雄':400, '日本':580, '香港':580});
+});
