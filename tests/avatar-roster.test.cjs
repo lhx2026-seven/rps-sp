@@ -198,3 +198,20 @@ test('avatar 49 keeps five domestic percentages and splits remaining probability
  }
  assert.deepEqual(counts, {'台北':1520, '桃園':320, '台中':300, '台南':300, '高雄':400, '日本':580, '香港':580});
 });
+
+test('avatars 50, 73 and 74 preserve requested domestic percentages and evenly split the remainder', () => {
+ const origins = vm.createContext({});
+ vm.runInContext(
+  campaign.slice(campaign.indexOf('const campaignOriginWeights ='), campaign.indexOf('const campaignInternationalResponses =')) +
+  campaign.slice(campaign.indexOf('function isAvatar33('), campaign.indexOf('function createCampaignLevels(')), origins);
+ const expected = {"50":{"台北":4560,"桃園":960,"台中":900,"台南":900,"高雄":1200,"日本":1160,"韓國":1160,"越南":1160},"73":{"台北":3600,"高雄":1200,"桃園":960,"基隆":900,"台中":900,"台南":900,"新竹":480,"彰化":480,"宜蘭":240,"雲林":240,"嘉義":240,"屏東":240,"苗栗":120,"南投":120,"花蓮":90,"台東":90,"澎湖":60,"金門":60,"馬祖":60,"新加坡":340,"馬來西亞":340,"香港":340},"74":{"台北":3600,"高雄":1200,"桃園":960,"基隆":900,"台中":900,"台南":900,"新竹":480,"彰化":480,"宜蘭":240,"雲林":240,"嘉義":240,"屏東":240,"苗栗":120,"南投":120,"花蓮":90,"台東":90,"澎湖":60,"金門":60,"馬祖":60,"新加坡":510,"馬來西亞":510}};
+ for (const id of [50, 73, 74]) {
+  const counts = {};
+  for (let i = 0; i < 12000; i++) {
+   vm.runInContext('Math.random = () => ' + ((i + 0.5) / 12000), origins);
+   const origin = origins.drawCampaignOrigin(avatar(id));
+   counts[origin] = (counts[origin] || 0) + 1;
+  }
+  assert.deepEqual(counts, expected[id]);
+ }
+});

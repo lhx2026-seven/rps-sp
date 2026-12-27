@@ -316,10 +316,17 @@ function drawCampaignOrigin(avatar) {
         ? { domestic: ["台北", "桃園", "台中", "台南", "高雄"], overseas: ["越南", "泰國", "菲律賓", "印尼"] }
         : avatar === "assets/avatar/regular/profile/avatar-49.webp"
           ? { domestic: ["台北", "桃園", "台中", "台南", "高雄"], overseas: ["日本", "香港"] }
-          : null;
+          : avatar === "assets/avatar/regular/profile/avatar-50.webp"
+            ? { domestic: ["台北", "桃園", "台中", "台南", "高雄"], overseas: ["日本", "韓國", "越南"] }
+            : ["assets/avatar/regular/profile/avatar-73.webp", "assets/avatar/regular/profile/avatar-74.webp"].includes(avatar)
+              ? { domestic: [...campaignOriginWeights.keys()].filter(origin => origin !== "美國"),
+                  taipeiWeight: 30,
+                  overseas: avatar.endsWith("avatar-73.webp") ? ["新加坡", "馬來西亞", "香港"] : ["新加坡", "馬來西亞"] }
+              : null;
   let weights = campaignOriginWeights;
   if (special) {
-    const domestic = special.domestic.map(origin => [origin, campaignOriginWeights.get(origin)]);
+    const domestic = special.domestic.map(origin => [origin, origin === "台北" && special.taipeiWeight !== undefined
+      ? special.taipeiWeight : campaignOriginWeights.get(origin)]);
     const remaining = 100 - domestic.reduce((sum, [, weight]) => sum + weight, 0);
     weights = new Map([...domestic, ...special.overseas.map(origin => [origin, remaining / special.overseas.length])]);
   }
@@ -459,7 +466,10 @@ function validateCampaignState(state) {
             !(isAvatar33(opponent.avatar) && avatar33Origins.includes(opponent.origin)) &&
             !(opponent.avatar === "assets/avatar/regular/profile/avatar-04.webp" && ["香港", "加拿大"].includes(opponent.origin)) &&
             !(opponent.avatar === "assets/avatar/regular/profile/avatar-10.webp" && ["越南", "泰國", "菲律賓", "印尼"].includes(opponent.origin)) &&
-            !(opponent.avatar === "assets/avatar/regular/profile/avatar-49.webp" && ["日本", "香港"].includes(opponent.origin)))))) {
+            !(opponent.avatar === "assets/avatar/regular/profile/avatar-49.webp" && ["日本", "香港"].includes(opponent.origin)) &&
+            !(opponent.avatar === "assets/avatar/regular/profile/avatar-50.webp" && ["日本", "韓國", "越南"].includes(opponent.origin)) &&
+            !(opponent.avatar === "assets/avatar/regular/profile/avatar-73.webp" && ["新加坡", "馬來西亞", "香港"].includes(opponent.origin)) &&
+            !(opponent.avatar === "assets/avatar/regular/profile/avatar-74.webp" && ["新加坡", "馬來西亞"].includes(opponent.origin)))))) {
         throw Error("Invalid campaign opponent");
       }
       used.add(opponent.avatar);
