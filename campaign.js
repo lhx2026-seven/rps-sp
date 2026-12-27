@@ -317,7 +317,7 @@ function drawCampaignOrigin(avatar) {
         : avatar === "assets/avatar/regular/profile/avatar-49.webp"
           ? { domestic: ["台北", "桃園", "台中", "台南", "高雄"], overseas: ["日本", "香港"] }
           : avatar === "assets/avatar/regular/profile/avatar-50.webp"
-            ? { domestic: ["台北", "桃園", "台中", "台南", "高雄"], overseas: ["日本", "韓國", "越南"] }
+            ? { domestic: ["台北", "桃園", "台中", "台南", "高雄"], overseas: ["日本", "韓國", "馬來西亞"] }
             : ["assets/avatar/regular/profile/avatar-73.webp", "assets/avatar/regular/profile/avatar-74.webp"].includes(avatar)
               ? { domestic: [...campaignOriginWeights.keys()].filter(origin => origin !== "美國"),
                   taipeiWeight: 30,
@@ -467,7 +467,7 @@ function validateCampaignState(state) {
             !(opponent.avatar === "assets/avatar/regular/profile/avatar-04.webp" && ["香港", "加拿大"].includes(opponent.origin)) &&
             !(opponent.avatar === "assets/avatar/regular/profile/avatar-10.webp" && ["越南", "泰國", "菲律賓", "印尼"].includes(opponent.origin)) &&
             !(opponent.avatar === "assets/avatar/regular/profile/avatar-49.webp" && ["日本", "香港"].includes(opponent.origin)) &&
-            !(opponent.avatar === "assets/avatar/regular/profile/avatar-50.webp" && ["日本", "韓國", "越南"].includes(opponent.origin)) &&
+            !(opponent.avatar === "assets/avatar/regular/profile/avatar-50.webp" && ["日本", "韓國", "馬來西亞"].includes(opponent.origin)) &&
             !(opponent.avatar === "assets/avatar/regular/profile/avatar-73.webp" && ["新加坡", "馬來西亞", "香港"].includes(opponent.origin)) &&
             !(opponent.avatar === "assets/avatar/regular/profile/avatar-74.webp" && ["新加坡", "馬來西亞"].includes(opponent.origin)))))) {
         throw Error("Invalid campaign opponent");
