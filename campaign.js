@@ -1,5 +1,5 @@
 const campaignScenario = "campaign";
-const avatar33Origins = Object.freeze(["台北", "台南", "澳洲", "巴西"]);
+const avatar33Origins = Object.freeze(["台北", "台南", "美國", "澳洲", "巴西", "南非"]);
 const campaignAssetVersion = new URL(document.currentScript.src).searchParams.get("v");
 const campaignMilestones = [5, 10, 15, 20];
 const campaignRewardPenalty = "插入";
@@ -308,12 +308,17 @@ function isAvatar33(avatar) {
 }
 
 function drawCampaignOrigin(avatar) {
-  if (isAvatar33(avatar)) {
-    return avatar33Origins[Math.floor(Math.random() * avatar33Origins.length)];
+  const special = isAvatar33(avatar)
+    ? { domestic: ["台北", "台南"], overseas: ["美國", "澳洲", "巴西", "南非"] }
+    : avatar === "assets/avatar/regular/profile/avatar-04.webp"
+      ? { domestic: ["台北", "桃園", "台中", "台南", "高雄"], overseas: ["美國", "加拿大", "香港"] }
+      : null;
+  let weights = campaignOriginWeights;
+  if (special) {
+    const domestic = special.domestic.map(origin => [origin, campaignOriginWeights.get(origin)]);
+    const remaining = 100 - domestic.reduce((sum, [, weight]) => sum + weight, 0);
+    weights = new Map([...domestic, ...special.overseas.map(origin => [origin, remaining / special.overseas.length])]);
   }
-  const weights = avatar === "assets/avatar/regular/profile/avatar-04.webp"
-    ? new Map([...campaignOriginWeights, ["香港", 0.5], ["加拿大", 0.5]])
-    : campaignOriginWeights;
   let roll = Math.random() * [...weights.values()].reduce((sum, weight) => sum + weight, 0);
   for (const [origin, weight] of weights) {
     if (roll < weight) return origin;

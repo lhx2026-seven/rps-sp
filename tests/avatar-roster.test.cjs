@@ -48,7 +48,7 @@ test('swapped avatars keep their character clothing and special origin together'
   campaign.slice(campaign.indexOf('const avatar33Origins ='), campaign.indexOf('const campaignAssetVersion =')) +
   campaign.slice(campaign.indexOf('const campaignOriginWeights ='), campaign.indexOf('const campaignInternationalResponses =')) +
   campaign.slice(campaign.indexOf('function isAvatar33('), campaign.indexOf('function createCampaignLevels(')), origins);
- for (const [roll, expected] of [[0, '台北'], [0.25, '台南'], [0.5, '澳洲'], [0.75, '巴西']]) {
+ for (const [roll, expected] of [[0, '台北'], [0.4, '台南'], [0.5, '美國'], [0.6, '澳洲'], [0.75, '巴西'], [0.9, '南非']]) {
   vm.runInContext(`Math.random = () => ${roll}`, origins);
   assert.equal(origins.drawCampaignOrigin(avatar(33)), expected);
  }
@@ -66,20 +66,20 @@ test('French hidden character wears the pictured coat, top, skirt and tights', (
 });
 
 
-test('avatar 04 adds Hong Kong and Canada without changing other origin pools', () => {
+test('avatar 04 preserves selected domestic probabilities and evenly splits the remainder', () => {
  const origins = vm.createContext({});
  vm.runInContext(
   campaign.slice(campaign.indexOf('const avatar33Origins ='), campaign.indexOf('const campaignAssetVersion =')) +
   campaign.slice(campaign.indexOf('const campaignOriginWeights ='), campaign.indexOf('const campaignInternationalResponses =')) +
   campaign.slice(campaign.indexOf('function isAvatar33('), campaign.indexOf('function createCampaignLevels(')), origins);
- for (const [roll, expected] of [[0, '台北'], [100.25 / 101, '香港'], [100.75 / 101, '加拿大']]) {
+ for (const [roll, expected] of [[0, '台北'], [0.4, '桃園'], [0.5, '台中'], [0.55, '台南'], [0.65, '高雄'], [0.75, '美國'], [0.85, '加拿大'], [0.95, '香港']]) {
   vm.runInContext(`Math.random = () => ${roll}`, origins);
   assert.equal(origins.drawCampaignOrigin(avatar(4)), expected);
  }
  vm.runInContext('Math.random = () => 0.99999', origins);
  assert.equal(origins.drawCampaignOrigin(avatar(12)), '美國');
  assert.equal(origins.drawCampaignOrigin(avatar(14)), '美國');
- assert.equal(origins.drawCampaignOrigin(avatar(33)), '巴西');
+ assert.equal(origins.drawCampaignOrigin(avatar(33)), '南非');
 });
 
 
@@ -149,4 +149,24 @@ test('hidden bikini characters keep age bands, metadata and exclusion from ordin
  const pool = Array.from(hidden.createRandomParticipantAvatars(100));
  assert.equal(pool.length, 68);
  assert.ok(pool.every(image => image.startsWith('assets/avatar/regular/profile/')));
+});
+
+test('special origin pools retain exact domestic percentages and split all remaining weight', () => {
+ const origins = vm.createContext({});
+ vm.runInContext(
+  campaign.slice(campaign.indexOf('const avatar33Origins ='), campaign.indexOf('const campaignAssetVersion =')) +
+  campaign.slice(campaign.indexOf('const campaignOriginWeights ='), campaign.indexOf('const campaignInternationalResponses =')) +
+  campaign.slice(campaign.indexOf('function isAvatar33('), campaign.indexOf('function createCampaignLevels(')), origins);
+ for (const [id, expected] of [
+  [33, {'台北':1520, '台南':300, '美國':545, '澳洲':545, '巴西':545, '南非':545}],
+  [4, {'台北':1520, '桃園':320, '台中':300, '台南':300, '高雄':400, '美國':387, '加拿大':386, '香港':387}]
+ ]) {
+  const counts = {};
+  for (let i = 0; i < 4000; i++) {
+   vm.runInContext('Math.random = () => ' + ((i + 0.5) / 4000), origins);
+   const origin = origins.drawCampaignOrigin(avatar(id));
+   counts[origin] = (counts[origin] || 0) + 1;
+  }
+  assert.deepEqual(counts, expected);
+ }
 });
