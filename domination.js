@@ -23,10 +23,10 @@ const dominationFifthRoundReplies = [
 ];
 const dominationFists = ["rock", "paper", "scissors"];
 const dominationHiddenCast = {
-  cn1: { name: "劉小姐", country: "東北", group: "international", lang: "zh-Hant" },
-  cn2: { name: "王小姐", country: "上海", group: "international", lang: "zh-Hant" },
-  cn3: { name: "張小姐", country: "新疆", group: "international", lang: "zh-Hant" },
-  cn4: { name: "陳小姐", country: "香港", group: "international", lang: "zh-Hant" },
+  cn1: { country: "東北", group: "international", lang: "zh-Hant" },
+  cn2: { country: "上海", group: "international", lang: "zh-Hant" },
+  cn3: { country: "新疆", group: "international", lang: "zh-Hant" },
+  cn4: { country: "香港", group: "international", lang: "zh-Hant" },
   mx: { name: "賈西亞小姐", country: "墨西哥", lang: "es", text: "¡Chingada madre! ¿De verdad vamos a coger?" },
   fr: { name: "貝納小姐", country: "法國", lang: "fr", text: "Putain, espèce de pervers !" },
   ru: { name: "斯密諾夫小姐", country: "俄羅斯", lang: "ru", text: "Только попробуй выиграть этот раунд!" },

@@ -5205,10 +5205,10 @@ function getHiddenDomesticParticipantIdentity(avatar) {
 }
 
 const HIDDEN_CN_PARTICIPANT_IDENTITIES = Object.freeze({
-  "avatar-cn1": Object.freeze({ origin: "東北", name: "劉小姐", minAge: 22, maxAge: 30, equipment: Object.freeze(["洋裝", "胸罩", "內褲"]) }),
-  "avatar-cn2": Object.freeze({ origin: "上海", name: "王小姐", minAge: 22, maxAge: 30, equipment: Object.freeze(["上衣", "褲子", "胸罩", "內褲"]) }),
-  "avatar-cn3": Object.freeze({ origin: "新疆", name: "張小姐", minAge: 22, maxAge: 30, equipment: Object.freeze(["上衣", "裙子", "胸罩", "內褲"]) }),
-  "avatar-cn4": Object.freeze({ origin: "香港", name: "陳小姐", minAge: 22, maxAge: 30, equipment: Object.freeze(["上衣", "褲子", "胸罩", "內褲"]) })
+  "avatar-cn1": Object.freeze({ origin: "東北", minAge: 22, maxAge: 30, equipment: Object.freeze(["洋裝", "胸罩", "內褲"]) }),
+  "avatar-cn2": Object.freeze({ origin: "上海", minAge: 22, maxAge: 30, equipment: Object.freeze(["上衣", "褲子", "胸罩", "內褲"]) }),
+  "avatar-cn3": Object.freeze({ origin: "新疆", minAge: 22, maxAge: 30, equipment: Object.freeze(["上衣", "裙子", "胸罩", "內褲"]) }),
+  "avatar-cn4": Object.freeze({ origin: "香港", minAge: 22, maxAge: 30, equipment: Object.freeze(["上衣", "褲子", "胸罩", "內褲"]) })
 });
 
 function getHiddenCnParticipantIdentity(avatar) {
@@ -5350,7 +5350,9 @@ function createRandomParticipantNames(count, avatars = []) {
   return surnames
     .slice(0, count)
     .map((surname, index) =>
-      `${getInternationalParticipantIdentity(avatars[index])?.surname || surname}小姐`
+      `${getHiddenCnParticipantIdentity(avatars[index])
+        ? ["王", "張", "劉", "陳"][Math.floor(Math.random() * 4)]
+        : getInternationalParticipantIdentity(avatars[index])?.surname || surname}小姐`
     );
 }
 

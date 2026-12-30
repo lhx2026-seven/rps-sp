@@ -28,3 +28,16 @@ test('four hidden international characters have matching assets, clothing, origi
  for (const code of ['fr','in','ru','mx']) assert.ok(international.includes(`assets/avatar/hidden/profile/avatar-${code}.webp`));
  assert.equal(vm.runInContext('DEFAULT_PARTICIPANT_AVATARS.length',ctx),68);
 });
+
+test('CN surnames are drawn at creation rather than bound to an avatar', () => {
+ const names = vm.createContext({});
+ vm.runInContext(game.slice(game.indexOf('const EQUIPMENT_TYPES ='), game.indexOf('const EQUIPMENT_BLOCKERS =')), names);
+ for (let i = 1; i <= 4; i++) {
+  const avatar = `assets/avatar/hidden/profile/avatar-cn${i}.webp`;
+  for (const [roll, surname] of [[0,'王'],[0.25,'張'],[0.5,'劉'],[0.999,'陳']]) {
+   vm.runInContext(`Math.random = () => ${roll}`, names);
+   assert.equal(names.createRandomParticipantNames(1, [avatar])[0], surname + '小姐');
+  }
+  assert.equal(ctx.getDominationHiddenIdentity(avatar).name, undefined);
+ }
+});
