@@ -2,8 +2,8 @@
 
 | 對照表 | 人數 | regular | hidden |
 |---|---:|---:|---:|
-| [domestic](README-domestic.md) | 72 | 64 | 8 |
-| [international](README-international.md) | 8 | 4 | 4 |
+| [domestic](README-domestic.md) | 68 | 64 | 4 |
+| [international](README-international.md) | 12 | 4 | 8 |
 | [super](README-super.md) | 4 | 0 | 4 |
 | 合計 | 84 | 68 | 16 |
 

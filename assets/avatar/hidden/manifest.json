@@ -133,7 +133,7 @@
     {
       "id": "avatar-cn1",
       "origin": "東北",
-      "category": "domestic",
+      "category": "international",
       "profile": "profile/avatar-cn1.webp",
       "fullbody": "fullbody/avatar-cn1.webp",
       "minAge": 22,
@@ -151,7 +151,7 @@
     {
       "id": "avatar-cn2",
       "origin": "上海",
-      "category": "domestic",
+      "category": "international",
       "profile": "profile/avatar-cn2.webp",
       "fullbody": "fullbody/avatar-cn2.webp",
       "minAge": 22,
@@ -168,7 +168,7 @@
     {
       "id": "avatar-cn3",
       "origin": "新疆",
-      "category": "domestic",
+      "category": "international",
       "profile": "profile/avatar-cn3.webp",
       "fullbody": "fullbody/avatar-cn3.webp",
       "minAge": 22,
@@ -184,7 +184,7 @@
     {
       "id": "avatar-cn4",
       "origin": "香港",
-      "category": "domestic",
+      "category": "international",
       "profile": "profile/avatar-cn4.webp",
       "fullbody": "fullbody/avatar-cn4.webp",
       "minAge": 22,

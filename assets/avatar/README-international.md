@@ -1,6 +1,6 @@
 # International 人物頭身對照表
 
-- 共 8 位：常態 4 位、hidden 4 位。
+- 共 12 位：常態 4 位、hidden 8 位。
 - 一般模式抽選：常態每位權重 1/4，hidden 為 0；64 位編號角色每位權重 1。
 - 第一抽：任一常態外國角色合計 1/65（約 1.54%），指定一位 1/260（約 0.38%）。
 
@@ -14,3 +14,12 @@
 | avatar-fr | 法國 | 貝納小姐 | <img src="hidden/profile/avatar-fr.webp" alt="avatar-fr 頭像" width="240" height="240"> | [查看全身照](hidden/fullbody/avatar-fr.webp) |
 | avatar-ru | 俄羅斯 | 斯密諾夫小姐 | <img src="hidden/profile/avatar-ru.webp" alt="avatar-ru 頭像" width="240" height="240"> | [查看全身照](hidden/fullbody/avatar-ru.webp) |
 | avatar-in | 印度 | 辛格小姐 | <img src="hidden/profile/avatar-in.webp" alt="avatar-in 頭像" width="240" height="240"> | [查看全身照](hidden/fullbody/avatar-in.webp) |
+
+## 新增隱藏角色（22～30 歲）
+
+| 編號 | 出身 | 頭像 | 全身照 | 造型 |
+|---|---|---|---|---|
+| avatar-cn1 | 東北 | <img src="hidden/profile/avatar-cn1.webp" alt="avatar-cn1 頭像" width="240" height="240"> | [查看全身照](hidden/fullbody/avatar-cn1.webp) | 桃紅短版仿皮草外套、金色亮片上衣、黑色短裙、黑色長靴 |
+| avatar-cn2 | 上海 | <img src="hidden/profile/avatar-cn2.webp" alt="avatar-cn2 頭像" width="240" height="240"> | [查看全身照](hidden/fullbody/avatar-cn2.webp) | 豹紋襯衫、紅色亮面短裙、金色腰鏈與高跟鞋 |
+| avatar-cn3 | 新疆 | <img src="hidden/profile/avatar-cn3.webp" alt="avatar-cn3 頭像" width="240" height="240"> | [查看全身照](hidden/fullbody/avatar-cn3.webp) | 孔雀藍亮片長袖短洋裝、金色耳環手鐲與高跟鞋 |
+| avatar-cn4 | 香港 | <img src="hidden/profile/avatar-cn4.webp" alt="avatar-cn4 頭像" width="240" height="240"> | [查看全身照](hidden/fullbody/avatar-cn4.webp) | 紫色短版外套、銀色亮片上衣、黑色皮質短裙、銀色厚底跟鞋 |
