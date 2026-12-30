@@ -23,6 +23,10 @@ const dominationFifthRoundReplies = [
 ];
 const dominationFists = ["rock", "paper", "scissors"];
 const dominationHiddenCast = {
+  cn1: { name: "張小姐", country: "東北", group: "local", lang: "zh-Hant" },
+  cn2: { name: "陳小姐", country: "上海", group: "local", lang: "zh-Hant" },
+  cn3: { name: "阿依小姐", country: "新疆", group: "local", lang: "zh-Hant" },
+  cn4: { name: "梁小姐", country: "香港", group: "local", lang: "zh-Hant" },
   mx: { name: "賈西亞小姐", country: "墨西哥", lang: "es", text: "¡Chingada madre! ¿De verdad vamos a coger?" },
   fr: { name: "貝納小姐", country: "法國", lang: "fr", text: "Putain, espèce de pervers !" },
   ru: { name: "斯密諾夫小姐", country: "俄羅斯", lang: "ru", text: "Только попробуй выиграть этот раунд!" },
@@ -37,8 +41,10 @@ const dominationPendingPenalties = new Set();
 function getDominationAvatars(group) {
   const regular = DEFAULT_PARTICIPANT_AVATARS.filter(avatar =>
     Boolean(getInternationalParticipantIdentity(avatar)) === (group === "international"));
-  return group === "local" ? regular : regular.concat(
-    Object.keys(dominationHiddenCast).map(code => `assets/avatar/hidden/profile/avatar-${code}.webp`)
+  return regular.concat(
+    Object.keys(dominationHiddenCast)
+      .filter(code => (dominationHiddenCast[code].group || "international") === group)
+      .map(code => `assets/avatar/hidden/profile/avatar-${code}.webp`)
   );
 }
 
@@ -55,7 +61,7 @@ function createDominationRoster(group) {
       avatar,
       name: hidden?.name ?? names[index],
       age: createDominationAge(avatar),
-      origin: group === "local" ? drawCampaignOrigin(avatar) : "",
+      origin: hidden?.group === "local" ? hidden.country : group === "local" ? drawCampaignOrigin(avatar) : "",
       hands: [],
       quit: false,
       penalized: false
@@ -64,12 +70,12 @@ function createDominationRoster(group) {
 }
 
 function getDominationHiddenIdentity(avatar) {
-  const code = avatar.match(/^assets\/avatar\/hidden\/profile\/avatar-([a-z]{2})\.webp$/)?.[1];
+  const code = avatar.match(/^assets\/avatar\/hidden\/profile\/avatar-([a-z]{2}|cn[1-4])\.webp$/)?.[1];
   return dominationHiddenCast[code];
 }
 
 function createDominationAge(avatar) {
-  // Hidden opponents use the standard international age range.
+  // These hidden groups both use ages 22–30.
   return createRandomParticipantAge(getDominationHiddenIdentity(avatar) ? "assets/avatar/regular/profile/avatar-jp.webp" : avatar);
 }
 
@@ -124,7 +130,10 @@ function validateDominationState(state) {
     const roster = state[group];
     const round = current ? state.round : dominationRounds;
     let waiting = false;
-    if (!Array.isArray(roster) || roster.length !== avatars.size) throw new Error("Invalid domination roster");
+    // Existing local saves predate the four optional CN characters.
+    const legacyLocal = group === "local" && roster?.length === avatars.size - 4 &&
+      !roster.some(opponent => /avatar-cn[1-4]\.webp$/.test(opponent?.avatar));
+    if (!Array.isArray(roster) || (roster.length !== avatars.size && !legacyLocal)) throw new Error("Invalid domination roster");
     for (const opponent of roster) {
       const { avatar, name, age, origin, hands, quit, penalized } = opponent;
       if (!avatars.delete(avatar) || typeof name !== "string" || !name.trim() || name.length > 64 ||
@@ -192,7 +201,7 @@ function getDominationReply(participant, current) {
   const { opponent, choices, hidden } = participant;
   const { losses } = getDominationRecord(opponent);
   if (opponent === current && dominationState.round === dominationRounds && losses === 4) {
-    const internationalReply = getCampaignInternationalResponse(opponent) ?? hidden;
+    const internationalReply = getCampaignInternationalResponse(opponent) ?? (hidden?.text ? hidden : undefined);
     if (internationalReply) return internationalReply;
     choices.fifthRound ??= Math.floor(Math.random() * dominationFifthRoundReplies.length);
     return { text: dominationFifthRoundReplies[choices.fifthRound] };

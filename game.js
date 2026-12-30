@@ -5204,8 +5204,22 @@ function getHiddenDomesticParticipantIdentity(avatar) {
   return match ? HIDDEN_DOMESTIC_PARTICIPANT_IDENTITIES[match[1]] : undefined;
 }
 
+const HIDDEN_CN_PARTICIPANT_IDENTITIES = Object.freeze({
+  "avatar-cn1": Object.freeze({ origin: "東北", name: "張小姐", minAge: 22, maxAge: 30, equipment: Object.freeze(["外套", "上衣", "裙子", "胸罩", "內褲"]) }),
+  "avatar-cn2": Object.freeze({ origin: "上海", name: "陳小姐", minAge: 22, maxAge: 30, equipment: Object.freeze(["上衣", "裙子", "胸罩", "內褲"]) }),
+  "avatar-cn3": Object.freeze({ origin: "新疆", name: "阿依小姐", minAge: 22, maxAge: 30, equipment: Object.freeze(["洋裝", "胸罩", "內褲"]) }),
+  "avatar-cn4": Object.freeze({ origin: "香港", name: "梁小姐", minAge: 22, maxAge: 30, equipment: Object.freeze(["外套", "上衣", "裙子", "胸罩", "內褲"]) })
+});
+
+function getHiddenCnParticipantIdentity(avatar) {
+  const id = /^assets\/avatar\/hidden\/profile\/(avatar-cn[1-4])\.webp$/.exec(avatar || "")?.[1];
+  return HIDDEN_CN_PARTICIPANT_IDENTITIES[id];
+}
+
 function getInitialEquipmentForAvatar(avatar) {
   const normalized = normalizeImportedAvatar(avatar);
+  const cn = getHiddenCnParticipantIdentity(normalized);
+  if (cn) return [...cn.equipment];
   if (getHiddenDomesticParticipantIdentity(normalized)) {
     return ["胸罩", "內褲"];
   }
@@ -5274,7 +5288,7 @@ function getParticipantDisplayName(participant) {
 }
 
 function createRandomParticipantAge(avatar) {
-  const identity = getHiddenDomesticParticipantIdentity(normalizeImportedAvatar(avatar)) || getInternationalParticipantIdentity(avatar);
+  const identity = getHiddenCnParticipantIdentity(normalizeImportedAvatar(avatar)) || getHiddenDomesticParticipantIdentity(normalizeImportedAvatar(avatar)) || getInternationalParticipantIdentity(avatar);
   if (identity) {
     return identity.minAge + Math.floor(Math.random() * (identity.maxAge - identity.minAge + 1));
   }

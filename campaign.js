@@ -737,6 +737,7 @@ function renderCampaignRewardStage({ levels, reward, current, finished, updateSe
 
 
 function getCampaignOpeningReplies(avatar) {
+  if (/^assets\/avatar\/hidden\/profile\/avatar-cn[1-4]\.webp$/.test(avatar || "")) return campaignOpeningRepliesYounger;
   const number = Number(avatar?.match(/(?:^|\/)avatar-(\d{2})\.webp$/)?.[1]);
   if ((number >= 1 && number <= 16) || (number >= 25 && number <= 40)) return campaignOpeningRepliesYounger;
   if ((number >= 49 && number <= 64) || (number >= 73 && number <= 88)) return campaignOpeningRepliesOlder;

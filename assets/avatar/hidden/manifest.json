@@ -129,6 +129,75 @@
         "胸罩",
         "內褲"
       ]
+    },
+    {
+      "id": "avatar-cn1",
+      "origin": "東北",
+      "category": "domestic",
+      "profile": "profile/avatar-cn1.webp",
+      "fullbody": "fullbody/avatar-cn1.webp",
+      "minAge": 22,
+      "maxAge": 30,
+      "outfit": "桃紅短版仿皮草外套、金色亮片上衣、黑色短裙、黑色長靴",
+      "initialEquipment": [
+        "外套",
+        "上衣",
+        "裙子",
+        "胸罩",
+        "內褲"
+      ],
+      "appearanceNotes": "虛構成年女性，高顏值、俗豔濃妝與華麗配飾造型。"
+    },
+    {
+      "id": "avatar-cn2",
+      "origin": "上海",
+      "category": "domestic",
+      "profile": "profile/avatar-cn2.webp",
+      "fullbody": "fullbody/avatar-cn2.webp",
+      "minAge": 22,
+      "maxAge": 30,
+      "outfit": "豹紋襯衫、紅色亮面短裙、金色腰鏈與高跟鞋",
+      "initialEquipment": [
+        "上衣",
+        "裙子",
+        "胸罩",
+        "內褲"
+      ],
+      "appearanceNotes": "虛構成年女性，高顏值、俗豔濃妝與華麗配飾造型。"
+    },
+    {
+      "id": "avatar-cn3",
+      "origin": "新疆",
+      "category": "domestic",
+      "profile": "profile/avatar-cn3.webp",
+      "fullbody": "fullbody/avatar-cn3.webp",
+      "minAge": 22,
+      "maxAge": 30,
+      "outfit": "孔雀藍亮片長袖短洋裝、金色耳環手鐲與高跟鞋",
+      "initialEquipment": [
+        "洋裝",
+        "胸罩",
+        "內褲"
+      ],
+      "appearanceNotes": "虛構成年女性，高顏值、俗豔濃妝與華麗配飾造型。"
+    },
+    {
+      "id": "avatar-cn4",
+      "origin": "香港",
+      "category": "domestic",
+      "profile": "profile/avatar-cn4.webp",
+      "fullbody": "fullbody/avatar-cn4.webp",
+      "minAge": 22,
+      "maxAge": 30,
+      "outfit": "紫色短版外套、銀色亮片上衣、黑色皮質短裙、銀色厚底跟鞋",
+      "initialEquipment": [
+        "外套",
+        "上衣",
+        "裙子",
+        "胸罩",
+        "內褲"
+      ],
+      "appearanceNotes": "虛構成年女性，高顏值、俗豔濃妝與華麗配飾造型。"
     }
   ]
 }
