@@ -19,7 +19,7 @@ test('four hidden international characters have matching assets, clothing, origi
   assert.ok(fs.existsSync(path.join(root, avatar)));
   assert.ok(fs.existsSync(path.join(root, avatar.replace('/profile/', '/fullbody/'))));
   assert.equal(ctx.getDominationHiddenIdentity(avatar).country, ['東北','上海','新疆','香港'][i-1]);
-  assert.deepEqual(Array.from(ctx.getInitialEquipmentForAvatar(avatar)), [null, ['洋裝','胸罩','內褲'], ['上衣','裙子','胸罩','內褲'], ['上衣','裙子','胸罩','內褲'], ['上衣','褲子','胸罩','內褲']][i]);
+  assert.deepEqual(Array.from(ctx.getInitialEquipmentForAvatar(avatar)), [null, ['洋裝','胸罩','內褲'], ['上衣','褲子','胸罩','內褲'], ['上衣','裙子','胸罩','內褲'], ['上衣','褲子','胸罩','內褲']][i]);
   for (let j = 0; j < 50; j++) {
    const age = ctx.createRandomParticipantAge(avatar);
    assert.ok(age >= 22 && age <= 30);
