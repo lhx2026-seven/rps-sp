@@ -5205,10 +5205,10 @@ function getHiddenDomesticParticipantIdentity(avatar) {
 }
 
 const HIDDEN_CN_PARTICIPANT_IDENTITIES = Object.freeze({
-  "avatar-cn1": Object.freeze({ origin: "東北", name: "張小姐", minAge: 22, maxAge: 30, equipment: Object.freeze(["外套", "上衣", "裙子", "胸罩", "內褲"]) }),
+  "avatar-cn1": Object.freeze({ origin: "東北", name: "張小姐", minAge: 22, maxAge: 30, equipment: Object.freeze(["洋裝", "胸罩", "內褲"]) }),
   "avatar-cn2": Object.freeze({ origin: "上海", name: "陳小姐", minAge: 22, maxAge: 30, equipment: Object.freeze(["上衣", "裙子", "胸罩", "內褲"]) }),
-  "avatar-cn3": Object.freeze({ origin: "新疆", name: "阿依小姐", minAge: 22, maxAge: 30, equipment: Object.freeze(["洋裝", "胸罩", "內褲"]) }),
-  "avatar-cn4": Object.freeze({ origin: "香港", name: "梁小姐", minAge: 22, maxAge: 30, equipment: Object.freeze(["外套", "上衣", "裙子", "胸罩", "內褲"]) })
+  "avatar-cn3": Object.freeze({ origin: "新疆", name: "阿依小姐", minAge: 22, maxAge: 30, equipment: Object.freeze(["上衣", "裙子", "胸罩", "內褲"]) }),
+  "avatar-cn4": Object.freeze({ origin: "香港", name: "梁小姐", minAge: 22, maxAge: 30, equipment: Object.freeze(["上衣", "褲子", "胸罩", "內褲"]) })
 });
 
 function getHiddenCnParticipantIdentity(avatar) {

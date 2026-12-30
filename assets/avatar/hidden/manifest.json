@@ -138,11 +138,9 @@
       "fullbody": "fullbody/avatar-cn1.webp",
       "minAge": 22,
       "maxAge": 30,
-      "outfit": "桃紅短版仿皮草外套、金色亮片上衣、黑色短裙、黑色長靴",
+      "outfit": "紅色露肩緞面短洋裝、裸色尖頭高跟鞋",
       "initialEquipment": [
-        "外套",
-        "上衣",
-        "裙子",
+        "洋裝",
         "胸罩",
         "內褲"
       ],
@@ -173,9 +171,10 @@
       "fullbody": "fullbody/avatar-cn3.webp",
       "minAge": 22,
       "maxAge": 30,
-      "outfit": "孔雀藍亮片長袖短洋裝、金色耳環手鐲與高跟鞋",
+      "outfit": "象牙色緞面交襟襯衫、豹紋短裙、金色腰鏈與高跟涼鞋",
       "initialEquipment": [
-        "洋裝",
+        "上衣",
+        "裙子",
         "胸罩",
         "內褲"
       ],
@@ -189,11 +188,10 @@
       "fullbody": "fullbody/avatar-cn4.webp",
       "minAge": 22,
       "maxAge": 30,
-      "outfit": "紫色短版外套、銀色亮片上衣、黑色皮質短裙、銀色厚底跟鞋",
+      "outfit": "紫紅細肩帶小可愛、牛仔熱褲、紅色尖頭高跟鞋",
       "initialEquipment": [
-        "外套",
         "上衣",
-        "裙子",
+        "褲子",
         "胸罩",
         "內褲"
       ],

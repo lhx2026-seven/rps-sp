@@ -19,7 +19,7 @@
 
 | 編號 | 出身 | 頭像 | 全身照 | 造型 |
 |---|---|---|---|---|
-| avatar-cn1 | 東北 | <img src="hidden/profile/avatar-cn1.webp" alt="avatar-cn1 頭像" width="240" height="240"> | [查看全身照](hidden/fullbody/avatar-cn1.webp) | 桃紅短版仿皮草外套、金色亮片上衣、黑色短裙、黑色長靴 |
+| avatar-cn1 | 東北 | <img src="hidden/profile/avatar-cn1.webp" alt="avatar-cn1 頭像" width="240" height="240"> | [查看全身照](hidden/fullbody/avatar-cn1.webp) | 紅色露肩緞面短洋裝、裸色尖頭高跟鞋 |
 | avatar-cn2 | 上海 | <img src="hidden/profile/avatar-cn2.webp" alt="avatar-cn2 頭像" width="240" height="240"> | [查看全身照](hidden/fullbody/avatar-cn2.webp) | 豹紋襯衫、紅色亮面短裙、金色腰鏈與高跟鞋 |
-| avatar-cn3 | 新疆 | <img src="hidden/profile/avatar-cn3.webp" alt="avatar-cn3 頭像" width="240" height="240"> | [查看全身照](hidden/fullbody/avatar-cn3.webp) | 孔雀藍亮片長袖短洋裝、金色耳環手鐲與高跟鞋 |
-| avatar-cn4 | 香港 | <img src="hidden/profile/avatar-cn4.webp" alt="avatar-cn4 頭像" width="240" height="240"> | [查看全身照](hidden/fullbody/avatar-cn4.webp) | 紫色短版外套、銀色亮片上衣、黑色皮質短裙、銀色厚底跟鞋 |
+| avatar-cn3 | 新疆 | <img src="hidden/profile/avatar-cn3.webp" alt="avatar-cn3 頭像" width="240" height="240"> | [查看全身照](hidden/fullbody/avatar-cn3.webp) | 象牙色緞面交襟襯衫、豹紋短裙、金色腰鏈與高跟涼鞋 |
+| avatar-cn4 | 香港 | <img src="hidden/profile/avatar-cn4.webp" alt="avatar-cn4 頭像" width="240" height="240"> | [查看全身照](hidden/fullbody/avatar-cn4.webp) | 紫紅細肩帶小可愛、牛仔熱褲、紅色尖頭高跟鞋 |
