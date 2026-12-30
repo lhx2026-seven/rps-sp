@@ -144,7 +144,9 @@
         "胸罩",
         "內褲"
       ],
-      "appearanceNotes": "虛構成年女性，高顏值、俗豔濃妝與華麗配飾造型。"
+      "appearanceNotes": "虛構成年女性，高顏值、俗豔濃妝與華麗配飾造型。",
+      "surname": "劉",
+      "name": "劉小姐"
     },
     {
       "id": "avatar-cn2",
@@ -161,7 +163,9 @@
         "胸罩",
         "內褲"
       ],
-      "appearanceNotes": "虛構成年女性，高顏值、俗豔濃妝與華麗配飾造型。"
+      "appearanceNotes": "虛構成年女性，高顏值、俗豔濃妝與華麗配飾造型。",
+      "surname": "王",
+      "name": "王小姐"
     },
     {
       "id": "avatar-cn3",
@@ -178,7 +182,9 @@
         "胸罩",
         "內褲"
       ],
-      "appearanceNotes": "虛構成年女性，高顏值、俗豔濃妝與華麗配飾造型。"
+      "appearanceNotes": "虛構成年女性，高顏值、俗豔濃妝與華麗配飾造型。",
+      "surname": "張",
+      "name": "張小姐"
     },
     {
       "id": "avatar-cn4",
@@ -195,7 +201,9 @@
         "胸罩",
         "內褲"
       ],
-      "appearanceNotes": "虛構成年女性，高顏值、俗豔濃妝與華麗配飾造型。"
+      "appearanceNotes": "虛構成年女性，高顏值、俗豔濃妝與華麗配飾造型。",
+      "surname": "陳",
+      "name": "陳小姐"
     }
   ]
 }
